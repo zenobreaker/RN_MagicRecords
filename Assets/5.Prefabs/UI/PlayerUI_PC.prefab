@@ -6575,6 +6575,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 6446727248325116274, guid: 40b07ba83b26c4940bf6e7d57aca6e63, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 6f79664019ada014e82ba3a9b0b5afd9, type: 3}
+    - target: {fileID: 6446727248325116274, guid: 40b07ba83b26c4940bf6e7d57aca6e63, type: 3}
+      propertyPath: m_FillAmount
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8276969693455913638, guid: 40b07ba83b26c4940bf6e7d57aca6e63, type: 3}
       propertyPath: m_Name
       value: GuideDroneGauge
@@ -6623,7 +6631,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3026619180207877685, guid: c73348e2075ec9d4585f6e548c2ea517, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 2170.7603
+      value: 1919.5
       objectReference: {fileID: 0}
     - target: {fileID: 3026619180207877685, guid: c73348e2075ec9d4585f6e548c2ea517, type: 3}
       propertyPath: m_SizeDelta.y
