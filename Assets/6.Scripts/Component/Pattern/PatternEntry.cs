@@ -179,7 +179,7 @@ public class PatternEntry
 
 
     // 접근할 사거리를 고를 때는 현재 거리를 제외하고 준비 상태만 검사합니다.
-    public bool IsReadyToUse(AIContext ctx)
+    public bool IsReadyToUse(AIContext ctx, bool ignoreCooldown = false)
     {
         if (IsUse == false)
         {
@@ -188,7 +188,7 @@ public class PatternEntry
 
         foreach (var cond in runtimeConditions)
         {
-            if (cond.instance is DistanceCondition)
+            if (cond.instance is DistanceCondition || (ignoreCooldown && cond.instance is CooldownCondition))
             {
                 continue;
             }

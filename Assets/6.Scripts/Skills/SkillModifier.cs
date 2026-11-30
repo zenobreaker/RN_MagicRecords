@@ -68,6 +68,7 @@ public sealed class ModifierContext
 public sealed class CastContext
 {
     public float CooldownMultiplier = 1f;
+    public bool SuppressAssistDroneReaction;
     public bool IsActionCancel;
     public bool SuppressDefensiveBenefits;
     public bool AllowsDefensiveBenefits

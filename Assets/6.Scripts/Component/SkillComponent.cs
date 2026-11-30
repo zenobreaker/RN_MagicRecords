@@ -8,6 +8,7 @@ public sealed class SkillComponent : ActionComponent
 {
     private string currentSlotName = string.Empty;
     private bool isPlayerOwner;
+    private bool isMonsterOwner;
 
     [SerializeField, Min(0f)] private float subActionCancelCooldown = 7f;
 
@@ -182,7 +183,8 @@ public sealed class SkillComponent : ActionComponent
             }
 
             // Dictionary Key를 SkillSlot으로 변환
-            if (Enum.TryParse(pair.Key, out SkillSlot currentSlot) == false)
+            bool hasHudSlot = Enum.TryParse(pair.Key, out SkillSlot currentSlot);
+            if (hasHudSlot == false && isMonsterOwner == false)
             {
                 continue;
             }
@@ -191,6 +193,10 @@ public sealed class SkillComponent : ActionComponent
             skill.Update(Time.deltaTime);
 
             skill.Update_Cooldown(Time.deltaTime);
+            if (hasHudSlot == false)
+            {
+                continue;
+            }
             GetDisplayedCooldown(currentSlot, skill, out float remaining, out _);
             NotifyCooldownState(currentSlot, skill, remaining > 0f);
             if (remaining > 0f)
@@ -619,6 +625,7 @@ public sealed class SkillComponent : ActionComponent
         var character = GetComponentInParent<Character>(true);
         rootObject = character != null ? character.gameObject : null;
         isPlayerOwner = character is Player;
+        isMonsterOwner = character is Enemy;
     }
 
 

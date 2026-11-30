@@ -75,6 +75,10 @@ public class AssistDrone
         {
             return;
         }
+        if (actionData.droneReactionType == DroneAttackType.None)
+        {
+            return;
+        }
 
         CancelToken(ref cts);
         cts = new CancellationTokenSource();

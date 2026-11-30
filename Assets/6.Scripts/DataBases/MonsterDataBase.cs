@@ -43,7 +43,7 @@ public class MonsterStatJson
     public int monsterID;
     public int hp;
     public int attack;
-    public int defense;
+    public float defense;
     public float speed;
     public int monsterGrade;
 }

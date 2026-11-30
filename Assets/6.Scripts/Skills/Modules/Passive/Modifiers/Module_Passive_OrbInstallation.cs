@@ -35,6 +35,7 @@ public sealed class Module_Passive_OrbInstallation : PassiveModule
         }
 
         context.Cast.IsInstantCast = true;
+        context.Cast.SuppressAssistDroneReaction = true;
         context.Cast.AutoFireOnMaxCharge = true;
         // 충전 계산 모듈에서 시간에 대해서 처리해서 Bonus값에 대입하므로 계산식 수정
         context.Cast.ChargedTime = context.Cast.MaxChargeTime;

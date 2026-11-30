@@ -27,10 +27,15 @@ public partial class StrafeAction : Action
     private float cooldown = 0;
 
     private MovementComponent movement;
+    private AIController monsterAI;
+    private float strafeRadius;
+    private float originalStoppingDistance;
+    private bool changedStoppingDistance;
 
     protected override Status OnStart()
     {
-        if (Target == null || Target.Value == null)
+        changedStoppingDistance = false;
+        if (Self == null || Self.Value == null || Target == null || Target.Value == null)
         {
             return Status.Failure;
         }
@@ -39,6 +44,22 @@ public partial class StrafeAction : Action
         {
             return Status.Failure;
         }
+        if (agent.isActiveAndEnabled == false || agent.isOnNavMesh == false)
+        {
+            return Status.Failure;
+        }
+
+        movement = Self.Value.GetComponent<MovementComponent>();
+        monsterAI = Self.Value.GetComponent<AIController>();
+        if (monsterAI != null && monsterAI.IsMonsterAI == false)
+        {
+            monsterAI = null;
+        }
+        if (monsterAI != null && monsterAI.IsCombatMovementBlocked)
+        {
+            movement.SafeInvoke(value => value.SetDirection(Vector2.zero));
+            return Status.Success;
+        }
 
         targetPosition = Target.Value.transform.position;
         //TODO: 대상의 위치각도 기반으로 방향 변경 가능할 수 있다.
@@ -46,8 +67,9 @@ public partial class StrafeAction : Action
         cooldown = UnityEngine.Random.Range(MinCooldown.Value, MaxCooldown.Value);
 
         Vector3 center = Target.Value.transform.position;
-        points = PositionHelpers.GenerateCirclePoints(center, Radius.Value);
-        movement = Self?.Value?.GetComponent<MovementComponent>();
+        strafeRadius = monsterAI != null ? monsterAI.GetEngagementRange() : Radius.Value;
+        points = PositionHelpers.GenerateCirclePoints(center, strafeRadius);
+        prevIndex = -1;
 
         // 💡 1. Movement가 있다면 물리적 이동은 우리가 직접 제어한다고 선언!
         if (movement != null)
@@ -60,6 +82,8 @@ public partial class StrafeAction : Action
         // 직전 추적 노드에서 설정된 넓은 범위를 무시하고, 포인트에 정확히 닿아야만 다음으로 넘어가게 합니다.
         if (agent.isActiveAndEnabled)
         {
+            originalStoppingDistance = agent.stoppingDistance;
+            changedStoppingDistance = monsterAI != null;
             agent.stoppingDistance = 0.1f;
         }
 
@@ -68,9 +92,16 @@ public partial class StrafeAction : Action
 
     protected override Status OnUpdate()
     {
-        if (agent == null)
+        if (agent == null || agent.isActiveAndEnabled == false || agent.isOnNavMesh == false ||
+            Target == null || Target.Value == null)
         {
             return Status.Failure;
+        }
+        if (monsterAI != null && (monsterAI.IsCombatMovementBlocked || Target.Value.activeInHierarchy == false ||
+            Mathf.Abs(monsterAI.GetEngagementRange() - strafeRadius) > 0.1f))
+        {
+            movement.SafeInvoke(value => value.SetDirection(Vector2.zero));
+            return Status.Success;
         }
 
         // 💡 2. Movement가 이동시킨 내 실제 위치를 GPS(agent)에 실시간 동기화
@@ -197,10 +228,15 @@ public partial class StrafeAction : Action
             movement.SetDirection(Vector2.zero); // 다리 멈춰!
         }
 
-        if (agent != null && agent.isActiveAndEnabled)
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
         {
             agent.ResetPath(); // GPS 초기화
+            if (changedStoppingDistance)
+            {
+                agent.stoppingDistance = originalStoppingDistance;
+            }
         }
+        changedStoppingDistance = false;
     }
 }
 

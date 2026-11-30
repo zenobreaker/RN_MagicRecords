@@ -24,6 +24,10 @@ public class PerceptionComponent
     private void OnDisable()
     {
         forcedTarget = null;
+        if (TryGetComponent<Enemy>(out _))
+        {
+            percievedTable?.Clear();
+        }
     }
 
     public event Action<List<GameObject>> OnPerceptionUpdated;
