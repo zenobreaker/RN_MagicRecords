@@ -15,8 +15,36 @@ public class AIController : MonoBehaviour
     [Header("AI Settings")]
     [SerializeField] private AICombatStyle combatStyle = AICombatStyle.RANGE;
     [SerializeField] private float defaultStopRange = 1.5f;
+    [Tooltip("전용 패턴 순서가 없는 몬스터가 공격을 마친 뒤 다음 공격까지 확보하는 최소 빈틈입니다.")]
+    [SerializeField, Min(0f)] private float monsterRecoveryDuration = 0.5f;
+    [Tooltip("근접·혼합형 몬스터가 피격 반응을 마친 뒤 추격과 새 공격을 쉬는 시간입니다.")]
+    [SerializeField, Min(0f)] private float hitRecoveryDuration = 0.5f;
 
     [SerializeField] protected List<PatternEntry> patternEntries = new();
+
+    [Header("Ordered Monster Patterns")]
+    [Tooltip("비어 있으면 기존 우선순위 AI를 사용합니다. 지정한 몬스터만 순서대로 공격합니다.")]
+    [SerializeField] private string[] patternOrder = System.Array.Empty<string>();
+    [SerializeField] private string[] latePatternOrder = System.Array.Empty<string>();
+    [Tooltip("체력·쿨타임 조건을 만족할 때 기본 순서 사이에 사용하는 추가 패턴입니다. 대기 중에는 기본 순서를 진행합니다.")]
+    [SerializeField] private string[] supplementalPatternSlots = System.Array.Empty<string>();
+    [SerializeField, Range(0f, 1f)] private float latePatternHealth = 0.5f;
+    private int orderedPatternIndex;
+    private bool latePatternActive;
+    private bool patternsInitialized;
+    private Enemy enemy;
+    private MovementComponent movement;
+    private float recoveryRemaining;
+
+    public bool IsMonsterAI => enemy != null;
+
+    private bool IsCloseCombatHitReaction => IsMonsterAI && combatStyle == AICombatStyle.HYBRID &&
+        state != null && (state.DamagedMode || state.CurrentHitReaction != HitReactionType.None);
+
+    public bool IsCombatMovementBlocked => IsMonsterAI &&
+        (isActiveAndEnabled == false || bgAgent == null || bgAgent.isActiveAndEnabled == false ||
+         state == null || state.IdleMode == false || skill.SafeInvoke(value => value.InAction) ||
+         IsCloseCombatHitReaction || recoveryRemaining > 0f);
 
     protected AIContext context;
 
@@ -52,6 +80,8 @@ public class AIController : MonoBehaviour
         state = GetComponent<StateComponent>();
         skill = GetComponent<SkillComponent>();
         weapon = GetComponent<WeaponComponent>();
+        enemy = GetComponent<Enemy>();
+        movement = GetComponent<MovementComponent>();
 
         context = new AIContext(this.gameObject);
     }
@@ -62,16 +92,37 @@ public class AIController : MonoBehaviour
         {
             AddPattern(entry);
         }
+        patternsInitialized = true;
 
         if (skill != null)
         {
-            skill.OnEndDoAction += () =>
-            {
-                // 몬스터는 시전 시간과 별개로 행동 종료 후 패턴 쿨타임을 보장합니다.
-                // 플레이어/동료의 스킬 쿨타임 정책은 변경하지 않습니다.
-                currentPattern?.ResetCondition(resetCooldown: TryGetComponent<Enemy>(out _));
-                currentPattern = null;
-            };
+            skill.OnEndDoAction += OnSkillActionEnded;
+        }
+    }
+
+    /// <summary>패턴별 쿨타임을 유지하고 일반 AI의 연속 공격 사이에 최소 빈틈을 둡니다.</summary>
+    private void OnSkillActionEnded()
+    {
+        if (currentPattern == null)
+        {
+            return;
+        }
+
+        currentPattern.ResetCondition(resetCooldown: IsMonsterAI);
+        currentPattern = null;
+        if (IsMonsterAI && patternOrder.Length == 0 && isActiveAndEnabled)
+        {
+            recoveryRemaining = Mathf.Max(recoveryRemaining, monsterRecoveryDuration);
+            movement.SafeInvoke(value => value.SetDirection(Vector2.zero));
+        }
+    }
+
+    /// <summary>행동 종료 콜백을 해제합니다.</summary>
+    private void OnDestroy()
+    {
+        if (skill != null)
+        {
+            skill.OnEndDoAction -= OnSkillActionEnded;
         }
     }
 
@@ -83,6 +134,28 @@ public class AIController : MonoBehaviour
         }
 
         UpdateContext();
+        if (IsCloseCombatHitReaction)
+        {
+            // 경직 중에는 회복 시간을 소모하지 않아, 경직이 끝난 직후 다시 달려들지 않습니다.
+            recoveryRemaining = Mathf.Max(recoveryRemaining, hitRecoveryDuration);
+        }
+        else
+        {
+            recoveryRemaining = Mathf.Max(0f, recoveryRemaining - Time.deltaTime);
+        }
+
+        if (IsMonsterAI)
+        {
+            // 전투 매니저가 지정한 대상은 시야 밖에서도 유지합니다. 유효하지 않은 대상만 해제합니다.
+            if (aiBehaivour.SafeInvoke(value => value.GetTarget()) != context.Target)
+            {
+                aiBehaivour.SafeInvoke(value => value.SetTarget(context.Target));
+            }
+            if (IsCombatMovementBlocked || context.Target == null)
+            {
+                movement.SafeInvoke(value => value.SetDirection(Vector2.zero));
+            }
+        }
 
         if (aiBehaivour != null)
         {
@@ -96,7 +169,13 @@ public class AIController : MonoBehaviour
             pattern.Update(Time.deltaTime, context);
         }
 
-        if (perception == null || aiBehaivour == null)
+        // 모든 몬스터는 긴 배회와 별개로 준비된 공격을 검사합니다. 쿨타임과 후딜은 DoAction에서 보장합니다.
+        if (patternsInitialized && (IsMonsterAI || patternOrder.Length > 0) && context.Target != null)
+        {
+            DoAction();
+        }
+
+        if (IsMonsterAI || perception == null || aiBehaivour == null)
         {
             return;
         }
@@ -123,12 +202,21 @@ public class AIController : MonoBehaviour
         currentPattern = patternEntry;
         currentPattern?.UsePattern();
 
+        if (IsMonsterAI)
+        {
+            movement.SafeInvoke(value => value.SetDirection(Vector2.zero));
+        }
+
         skill.UseSkill(patternEntry.slotName.ToUpper());
     }
 
     public void DoAction()
     {
         if (SceneLoadingController.IsLoading || ObjectPooler.IsPrewarming)
+        {
+            return;
+        }
+        if (IsMonsterAI && (patternsInitialized == false || IsCombatMovementBlocked))
         {
             return;
         }
@@ -146,6 +234,15 @@ public class AIController : MonoBehaviour
         }
 
         UpdateContext();
+        if (IsMonsterAI && context.Target == null)
+        {
+            return;
+        }
+        if (patternOrder.Length > 0)
+        {
+            ExecuteOrderedPattern();
+            return;
+        }
         foreach (var pattern in patternEntries)
         {
             if (pattern.CheckUsePattern(context) &&
@@ -157,6 +254,76 @@ public class AIController : MonoBehaviour
         }
     }
 
+    /// <summary>현재 공격을 마친 뒤 체력 구간에 맞는 고정 순서로 다음 패턴을 선택합니다.</summary>
+    private void ExecuteOrderedPattern()
+    {
+        if (patternsInitialized == false || context.Target == null)
+        {
+            return;
+        }
+
+        bool useLate = latePatternOrder.Length > 0 && context.CurrentHP <= latePatternHealth;
+        if (useLate && latePatternActive == false)
+        {
+            latePatternActive = true;
+            orderedPatternIndex = 0;
+        }
+
+        PatternEntry supplemental = GetReadySupplementalPattern();
+        if (supplemental != null && supplemental.CheckUsePattern(context))
+        {
+            ExecutePattern(supplemental);
+            return;
+        }
+
+        string[] order = latePatternActive ? latePatternOrder : patternOrder;
+        string slot = order[orderedPatternIndex % order.Length];
+        PatternEntry next = patternEntries.Find(entry => entry.slotName == slot);
+        if (next != null && next.CheckUsePattern(context) && skill.CanUseSkill(slot.ToUpper()))
+        {
+            orderedPatternIndex = (orderedPatternIndex + 1) % order.Length;
+            ExecutePattern(next);
+        }
+    }
+
+    /// <summary>추가 패턴의 거리 외 조건을 검사합니다. 기본 순서와 추적 사거리가 같은 선택을 사용합니다.</summary>
+    private PatternEntry GetReadySupplementalPattern()
+    {
+        if (patternsInitialized == false || skill == null)
+        {
+            return null;
+        }
+
+        foreach (string slot in supplementalPatternSlots)
+        {
+            PatternEntry entry = patternEntries.Find(pattern => pattern.slotName == slot);
+            if (entry != null && entry.IsReadyToUse(context) && skill.CanUseSkill(slot.ToUpper()))
+            {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>풀에서 재등장할 때 이전 전투의 순서와 재사용 대기 상태를 초기화합니다.</summary>
+    private void OnEnable()
+    {
+        if (IsMonsterAI == false && patternOrder.Length == 0)
+        {
+            return;
+        }
+
+        orderedPatternIndex = 0;
+        latePatternActive = false;
+        currentPattern = null;
+        recoveryRemaining = 0f;
+        foreach (var entry in patternEntries)
+        {
+            entry.ResetCondition();
+        }
+    }
+
     private void UpdateContext()
     {
         if (context == null)
@@ -164,6 +331,25 @@ public class AIController : MonoBehaviour
             context = new AIContext(this.gameObject);
         }
         context.Target = perception.SafeInvoke(value => value.GetTarget());
+        if (IsMonsterAI)
+        {
+            // 감지는 전투 대상의 유일한 공급원이 아닙니다. 전투 참가 시 지정된 추적 대상을 재사용합니다.
+            if (IsValidCombatTarget(context.Target) == false)
+            {
+                context.Target = aiBehaivour.SafeInvoke(value => value.GetTarget());
+            }
+            if (IsValidCombatTarget(context.Target) == false)
+            {
+                context.Target = null;
+            }
+        }
+    }
+
+    /// <summary>시야 이탈은 추적 종료 사유가 아니며, 비활성화되거나 사망한 대상만 제외합니다.</summary>
+    private bool IsValidCombatTarget(GameObject target)
+    {
+        return target != null && target.activeInHierarchy &&
+            target.GetComponent<StateComponent>().SafeInvoke(value => value.DeadMode) == false;
     }
 
     private void AddPattern(PatternEntry entry)
@@ -235,6 +421,20 @@ public class AIController : MonoBehaviour
     // 현재 가진 스킬 중 '가장 긴 사거리'를 몬스터의 기본 포지션으로 잡습니다.
     public float GetEngagementRange()
     {
+        if (patternOrder.Length > 0)
+        {
+            PatternEntry supplemental = GetReadySupplementalPattern();
+            if (supplemental != null)
+            {
+                return supplemental.GetAttackRange();
+            }
+
+            string[] order = latePatternActive ? latePatternOrder : patternOrder;
+            string slot = order[orderedPatternIndex % order.Length];
+            PatternEntry next = patternEntries.Find(entry => entry.slotName == slot);
+            return next != null ? next.GetAttackRange() : defaultStopRange;
+        }
+
         if (combatStyle == AICombatStyle.HYBRID)
         {
             // [마법검사 성향] : 지금 당장 때릴 수 있는 스킬의 사거리로 계속 파고듭니다.
@@ -253,6 +453,10 @@ public class AIController : MonoBehaviour
         float maxRange = defaultStopRange;
         foreach (var pattern in patternEntries)
         {
+            if (IsMonsterAI && (pattern.skill == null || pattern.IsReadyToUse(context, ignoreCooldown: true) == false))
+            {
+                continue;
+            }
             float range = pattern.GetAttackRange();
             if (range > maxRange)
             {
@@ -276,7 +480,8 @@ public class AIController : MonoBehaviour
             }
         }
 
-        return defaultStopRange; // 최후의 기본값 (안전 장치)
+        // 근접·혼합형은 준비된 원거리 공격이 없으면 기존 근접 접근 거리를 사용합니다.
+        return defaultStopRange;
     }
 
 }
