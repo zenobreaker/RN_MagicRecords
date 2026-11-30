@@ -73,6 +73,9 @@ public class Module_SpawnObject : SkillModule
     [Tooltip("투사체 발사마다 동료 공격을 알립니다. 이 페이즈의 애니메이션 공격 알림은 대체됩니다.")]
     public bool broadcastAttackOnSpawn;
 
+    [Tooltip("지정 몬스터의 포물선 포탄을 스킬 취소 시 경고와 함께 회수합니다.")]
+    public bool cancelMortarWithSkill;
+
     #endregion
 
 
@@ -416,6 +419,10 @@ public class Module_SpawnObject : SkillModule
             if (obj.TryGetComponent<ITargetableEffect>(
                     out var targetable))
             {
+                if (cancelMortarWithSkill && obj.TryGetComponent<ParabolicProjectile_UniTask>(out var mortar))
+                {
+                    mortar.BindSkillLifetime(skill);
+                }
                 targetable.SetTargetPosition(
                     skill.Runtime.Spawn.TargetPosition);
             }

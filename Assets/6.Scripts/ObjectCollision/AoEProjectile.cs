@@ -20,6 +20,8 @@ public class AoEProjectile : BaseProjectile
     [SerializeField] private float coneAngle = 90f;
 
     [Header("Hit Settings")]
+    [SerializeField, Tooltip("생성 후 피해 판정을 유지하는 시간입니다. 음수이면 기존처럼 이펙트 수명 동안 판정합니다.")]
+    private float damageDuration = -1f;
     [SerializeField] private bool isMultiHit = false;
 
     [Tooltip("지속 장판의 데미지 간격")]
@@ -38,6 +40,7 @@ public class AoEProjectile : BaseProjectile
     private float expandTimer;
     private float tickTimer;
     private float hitCheckTimer;
+    private float damageElapsed;
 
     private float currentRadius;
 
@@ -52,6 +55,7 @@ public class AoEProjectile : BaseProjectile
         expandTimer = 0f;
         tickTimer = 0f;
         hitCheckTimer = 0f;
+        damageElapsed = 0f;
 
         currentRadius = 0f;
 
@@ -72,12 +76,17 @@ public class AoEProjectile : BaseProjectile
     protected override void Update()
     {
         base.Update();
+        if (isActiveAndEnabled == false)
+        {
+            return;
+        }
 
         // ---------------------------------------------------------
         // 1. 전체 수명
         // ---------------------------------------------------------
 
         lifeTimer -= Time.deltaTime;
+        damageElapsed += Time.deltaTime;
 
         if (lifeTimer <= 0f)
         {
@@ -112,6 +121,12 @@ public class AoEProjectile : BaseProjectile
         // ---------------------------------------------------------
         // 3. 공격 판정
         // ---------------------------------------------------------
+
+        // 표시 수명과 별개로 지정한 시간 뒤에는 새 대상도 피격되지 않습니다.
+        if (damageDuration >= 0f && damageElapsed >= damageDuration)
+        {
+            return;
+        }
 
         hitCheckTimer -= Time.deltaTime;
 

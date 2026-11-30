@@ -21,6 +21,8 @@ public class RadialAoEProjectile : BaseProjectile
 
     [Header("Expansion")]
     [SerializeField] private float expandDuration = 0.5f;
+    [SerializeField, Min(0f), Tooltip("피해 확장이 끝나도 남아 있는 파티클을 표시하는 오브젝트 수명입니다.")]
+    private float lifeTime = 2f;
 
     [SerializeField]
     private AnimationCurve expandCurve =
@@ -40,6 +42,8 @@ public class RadialAoEProjectile : BaseProjectile
     private float expandTimer;
     private float tickTimer;
     private float hitCheckTimer;
+    private float lifeTimer;
+    private bool damageFinished;
 
     private readonly HashSet<GameObject> hitTargets = new();
 
@@ -51,6 +55,8 @@ public class RadialAoEProjectile : BaseProjectile
         expandTimer = 0f;
         tickTimer = 0f;
         hitCheckTimer = 0;
+        lifeTimer = Mathf.Max(lifeTime, expandDuration);
+        damageFinished = false;
 
         hitTargets.Clear();
     }
@@ -65,40 +71,44 @@ public class RadialAoEProjectile : BaseProjectile
     protected override void Update()
     {
         base.Update();
-
-        UpdateExpansion();
-
-        hitCheckTimer -= Time.deltaTime;
-
-        if (hitCheckTimer <= 0f)
+        if (isActiveAndEnabled == false)
         {
-            hitCheckTimer = hitCheckRate;
-
-            CheckRadialHit();
+            return;
         }
 
-        if (multiHit)
+        if (damageFinished == false)
         {
-            tickTimer -= Time.deltaTime;
-
-            if (tickTimer <= 0f)
+            UpdateExpansion();
+            hitCheckTimer -= Time.deltaTime;
+            bool reachedMaxRadius = expandTimer >= expandDuration;
+            if (hitCheckTimer <= 0f || reachedMaxRadius)
             {
-                tickTimer = tickRate;
-
-                hitTargets.Clear();
+                hitCheckTimer = hitCheckRate;
+                CheckRadialHit();
             }
+
+            if (multiHit)
+            {
+                tickTimer -= Time.deltaTime;
+                if (tickTimer <= 0f)
+                {
+                    tickTimer = tickRate;
+                    hitTargets.Clear();
+                }
+            }
+            damageFinished = reachedMaxRadius;
+        }
+
+        // 확장 마지막 프레임의 판정을 마친 뒤에는 시각 효과만 남깁니다.
+        lifeTimer -= Time.deltaTime;
+        if (lifeTimer <= 0f)
+        {
+            gameObject.SetActive(false);
         }
     }
 
     private void UpdateExpansion()
     {
-        if (expandTimer >= expandDuration)
-        {
-            currentRadius = maxRadius;
-            gameObject.SetActive(false);
-            return;
-        }
-
         expandTimer += Time.deltaTime;
 
         float normalized =

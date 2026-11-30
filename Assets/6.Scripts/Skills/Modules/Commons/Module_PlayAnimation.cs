@@ -64,6 +64,15 @@ public class Module_PlayAnimation : SkillModule
             playback.ActionSpeed = 1f / Mathf.Max(0.01f, interval);
             playback.Initialize();
         }
+        if (skill != null && skill.Runtime.Cast.SuppressAssistDroneReaction)
+        {
+            // 이번 시전의 반응만 변경하고 공유된 원본 액션 데이터는 보존합니다.
+            if (ReferenceEquals(playback, actionData))
+            {
+                playback = actionData.Clone();
+            }
+            playback.droneReactionType = DroneAttackType.None;
+        }
         if (restartFromBeginning && owner.Visual != null)
         {
             float speed = owner.Status != null ? owner.Status.GetStatusValue(StatusType.ATTACKSPEED) : 1f;

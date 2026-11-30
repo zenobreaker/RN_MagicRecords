@@ -20,6 +20,15 @@ public class ParabolicProjectile_UniTask
 
     private float cachedMultiplier = 1.0f;
     private bool cachedCrit;
+    private CancellationTokenSource flightCancellation;
+    private ActiveSkill trackedSkill;
+
+    /// <summary>포격 경고와 같은 스킬 수명으로 포탄을 관리합니다.</summary>
+    public void BindSkillLifetime(ActiveSkill skill)
+    {
+        trackedSkill = skill;
+        skill.AddTrackedEffect(gameObject, untilSkillEnd: true);
+    }
 
 
     public override void SetDamageInfo(Character attacker, DamageData damageData,
@@ -35,24 +44,34 @@ public class ParabolicProjectile_UniTask
 
     public void SetTargetPosition(Vector3 targetPosition)
     {
-        // GetCancellationTokenOnDestroy()는 이 오브젝트가 파괴되거나 꺼지면 Task도 같이 죽기
-        FlyAndExplodeTask(transform.position, targetPosition, this.GetCancellationTokenOnDestroy()).Forget();
+        flightCancellation?.Cancel();
+        flightCancellation?.Dispose();
+        flightCancellation = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
+        FlyAndExplodeTask(transform.position, targetPosition, flightCancellation.Token).Forget();
     }
 
     protected override void OnDisable()
     {
+        flightCancellation?.Cancel();
+        flightCancellation?.Dispose();
+        flightCancellation = null;
+        trackedSkill?.RemoveTrackedEffect(gameObject);
+        trackedSkill = null;
+        base.OnDisable();
         ObjectPooler.ReturnToPool(this.gameObject);
     }
 
     // 2. 비동기 흐름 제어
     private async UniTaskVoid FlyAndExplodeTask(Vector3 start, Vector3 target, CancellationToken token)
     {
+        float startedAt = Time.time;
         float progress = 0f;
 
         // while문이 Update를 대체
         while (progress < 1f)
         {
-            progress += Time.deltaTime / flightTime;
+            // 발사 프레임의 deltaTime을 선반영하지 않아 예고 시간보다 먼저 착탄하지 않습니다.
+            progress = Mathf.Clamp01((Time.time - startedAt) / Mathf.Max(0.01f, flightTime));
 
             Vector3 currentPos = Vector3.Lerp(start, target, progress);
             currentPos.y += Mathf.Sin(progress * Mathf.PI) * arcHeight;
@@ -66,7 +85,12 @@ public class ParabolicProjectile_UniTask
             transform.position = currentPos;
 
             // 3. 다음 프레임까지 대기
-            await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken: token);
+            bool cancelled = await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken: token)
+                .SuppressCancellationThrow();
+            if (cancelled)
+            {
+                return;
+            }
         }
 
         // 4. 루프가 끝났다? = 도착했다! 터져라!
