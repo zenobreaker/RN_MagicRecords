@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mosnter_AngerWheeler
+  m_Controller: {fileID: 9100000, guid: c427e47516b89934daa889aa7f52f4a9, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 55806c12db909714693ce580759e6c32, type: 2}
+    m_OverrideClip: {fileID: 6204233828937629434, guid: 8604f5b064954de39097070c67c4d8a3, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: b450ce35743e71549bd637d307f9639f, type: 2}
+    m_OverrideClip: {fileID: -6183669816438128695, guid: 8604f5b064954de39097070c67c4d8a3, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 6521e519a97de564fbf704a3d6aa8938, type: 2}
+    m_OverrideClip: {fileID: -6474883675052711573, guid: 8604f5b064954de39097070c67c4d8a3, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 6b0097b577f44084e820f641962140ae, type: 2}
+    m_OverrideClip: {fileID: 4793797056382500085, guid: 8604f5b064954de39097070c67c4d8a3, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: e3781421b8d7b8c44a4c2797fe82bc0e, type: 2}
+    m_OverrideClip: {fileID: 7102866213767947832, guid: 8604f5b064954de39097070c67c4d8a3, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 6f79d1b88542b664483278e807a5ae49, type: 2}
+    m_OverrideClip: {fileID: 1137623180771474616, guid: 8604f5b064954de39097070c67c4d8a3, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 43bafe56a7c703948b66814a69f42277, type: 2}
+    m_OverrideClip: {fileID: 7974779833875346432, guid: 8604f5b064954de39097070c67c4d8a3, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 41586878038fa5348b8cce51bd0b3cda, type: 2}
+    m_OverrideClip: {fileID: -2995738274987593410, guid: 8604f5b064954de39097070c67c4d8a3, type: 3}
