@@ -118,6 +118,11 @@ public sealed class UIExplorationSkills : UiBase
     private void SelectSkill(SkillRuntimeData data)
     {
         selectedSkill = data;
+        if (slotChosen == false && IsReady)
+        {
+            var slots = AppManager.Instance.GetEquippedActiveSkillListByCharID(context.SelectedCharacterId);
+            selectedSlot = slots.FindIndex(skill => skill?.GetSkillID() == data.GetSkillID());
+        }
         skillChosen = true;
         TryEquipSelection();
     }

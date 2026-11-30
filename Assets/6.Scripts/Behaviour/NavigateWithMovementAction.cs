@@ -20,12 +20,27 @@ public partial class NavigateWithMovementAction : Action
 
     private NavMeshAgent m_NavMeshAgent;
     private Vector3 lastTargetPos; // 💡 타겟이 움직였는지 확인하기 위한 변수
+    private AIController monsterAI;
+    private float originalStoppingDistance;
+    private bool changedStoppingDistance;
 
     protected override Status OnStart()
     {
         if (Agent.Value == null || Target.Value == null || Movement.Value == null)
         {
             return Status.Failure;
+        }
+
+        changedStoppingDistance = false;
+        monsterAI = Agent.Value.GetComponent<AIController>();
+        if (monsterAI != null && monsterAI.IsMonsterAI == false)
+        {
+            monsterAI = null;
+        }
+        if (monsterAI != null && monsterAI.IsCombatMovementBlocked)
+        {
+            Movement.Value.SetDirection(Vector2.zero);
+            return Status.Success;
         }
 
         m_NavMeshAgent = Agent.Value.GetComponent<NavMeshAgent>();
@@ -35,8 +50,20 @@ public partial class NavigateWithMovementAction : Action
         }
 
         m_NavMeshAgent.enabled = true;
+        if (m_NavMeshAgent.isOnNavMesh == false)
+        {
+            Movement.Value.SetDirection(Vector2.zero);
+            return Status.Failure;
+        }
         m_NavMeshAgent.updatePosition = false;
         m_NavMeshAgent.updateRotation = false;
+        if (monsterAI != null)
+        {
+            originalStoppingDistance = m_NavMeshAgent.stoppingDistance;
+            changedStoppingDistance = true;
+            // 에이전트는 경로 방향만 제공합니다. 실제 공격 거리 정지는 아래 거리 판정이 담당합니다.
+            m_NavMeshAgent.stoppingDistance = 0.1f;
+        }
 
         // 시작할 때 타겟의 위치를 저장하고 목적지로 설정
         lastTargetPos = Target.Value.transform.position;
@@ -48,9 +75,15 @@ public partial class NavigateWithMovementAction : Action
     protected override Status OnUpdate()
     {
         if (Agent.Value == null || Target.Value == null || Movement.Value == null ||
-            m_NavMeshAgent.enabled == false)
+            m_NavMeshAgent == null || m_NavMeshAgent.isActiveAndEnabled == false || m_NavMeshAgent.isOnNavMesh == false)
         {
             return Status.Failure;
+        }
+
+        if (monsterAI != null && (monsterAI.IsCombatMovementBlocked || Target.Value.activeInHierarchy == false))
+        {
+            Movement.Value.SetDirection(Vector2.zero);
+            return Status.Success;
         }
 
         Vector3 currentAgentPos = Agent.Value.transform.position;
@@ -76,7 +109,7 @@ public partial class NavigateWithMovementAction : Action
         float distance = Vector3.Distance(agentPos2D, targetPos2D);
 
         // 4. 사정거리 안에 들어오면 정지
-        if (distance <= DistanceThreshold.Value)
+        if (distance <= GetApproachDistance())
         {
             Movement.Value.SetDirection(Vector2.zero); // 브레이크 콱!
             return Status.Success;
@@ -85,6 +118,10 @@ public partial class NavigateWithMovementAction : Action
         // 5. 경로 계산 중 대기
         if (m_NavMeshAgent.pathPending)
         {
+            if (monsterAI != null)
+            {
+                Movement.Value.SetDirection(Vector2.zero);
+            }
             return Status.Running;
         }
 
@@ -101,6 +138,12 @@ public partial class NavigateWithMovementAction : Action
         return Status.Running;
     }
 
+    /// <summary>몬스터는 현재 공격 사거리 안쪽까지 접근해 경계에서 멈추는 오차를 방지합니다.</summary>
+    private float GetApproachDistance()
+    {
+        return monsterAI != null ? Mathf.Max(0.1f, monsterAI.GetEngagementRange() - 0.15f) : DistanceThreshold.Value;
+    }
+
     protected override void OnEnd()
     {
         if (Movement.Value != null)
@@ -108,9 +151,14 @@ public partial class NavigateWithMovementAction : Action
             Movement.Value.SetDirection(Vector2.zero);
         }
 
-        if (m_NavMeshAgent != null && m_NavMeshAgent.isOnNavMesh)
+        if (m_NavMeshAgent != null && m_NavMeshAgent.isActiveAndEnabled && m_NavMeshAgent.isOnNavMesh)
         {
             m_NavMeshAgent.ResetPath();
+            if (changedStoppingDistance)
+            {
+                m_NavMeshAgent.stoppingDistance = originalStoppingDistance;
+            }
         }
+        changedStoppingDistance = false;
     }
 }

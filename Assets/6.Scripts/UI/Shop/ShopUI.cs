@@ -251,7 +251,7 @@ public class ShopUI : UiBase
                 offerPopup = popup;
                 if (popup != null)
                 {
-                    popup.SetShopData(explore.ShopSwapChoice, offer.price,
+                    popup.SetShopData(explore.ShopSwapChoice, offer,
                     total => explore.PayForShopSwap(shopNode, offer, total), () =>
                     {
                         explore.CompleteShopSwap(offer);

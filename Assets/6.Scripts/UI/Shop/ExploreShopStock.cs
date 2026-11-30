@@ -15,9 +15,12 @@ public sealed class ExploreShopOffer
     public int price = -1; // Unconfigured is never a free purchase.
     public bool sold;
     public int purchases;
+    public List<int> swapCandidateIds;
     public ExploreShopOffer Copy()
     {
-        return (ExploreShopOffer)MemberwiseClone();
+        var copy = (ExploreShopOffer)MemberwiseClone();
+        copy.swapCandidateIds = swapCandidateIds?.ToList();
+        return copy;
     }
 }
 

@@ -241,10 +241,13 @@ public class RecordUI : UIPopUp
             return;
         }
 
-        selectCard = null;
-
         List<RecordData> replacedRecords = rm.RerollAllCurrentRecords();
+        if (replacedRecords == null)
+        {
+            return;
+        }
 
+        selectCard = null;
         SetData(replacedRecords, cachedRerollFlag, currentMode);
         RefreshUI();
     }

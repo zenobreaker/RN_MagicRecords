@@ -83,12 +83,12 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
         InitializeSession(choice, 0, null, null);
     }
 
-    public void SetShopData(EventChoice choice, int price, System.Func<int, bool> pay, System.Action onCommitted)
+    public void SetShopData(EventChoice choice, ExploreShopOffer offer, System.Func<int, bool> pay, System.Action onCommitted)
     {
-        InitializeSession(choice, price, pay, onCommitted);
+        InitializeSession(choice, offer.price, pay, onCommitted, offer);
     }
 
-    private void InitializeSession(EventChoice choice, int price, System.Func<int, bool> pay, System.Action onCommitted)
+    private void InitializeSession(EventChoice choice, int price, System.Func<int, bool> pay, System.Action onCommitted, ExploreShopOffer offer = null)
     {
         shopMode = pay != null;
         shopCommitted = onCommitted;
@@ -131,10 +131,22 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
         }
 
         draftMode = choice?.ActionParam == EventActionParam.DRAFT_3;
-        candidates = session.Skills.Where(s => s.template is SO_ActiveSkillData && session.Slots.Contains(s.GetSkillID()) == false &&
+        if (offer?.swapCandidateIds != null && offer.swapCandidateIds.Count > 0)
+        {
+            candidates = offer.swapCandidateIds.Where(id => session.GetSkill(id) != null).ToHashSet();
+        }
+        else
+        {
+            candidates = session.Skills.Where(s => s.template is SO_ActiveSkillData && session.Slots.Contains(s.GetSkillID()) == false &&
             (draftMode || s.isUnlocked || s.currentLevel > 0))
             .OrderBy(_ => Random.value).Take(draftMode ? (choice.ActionValue > 0 ? choice.ActionValue : 3) : int.MaxValue)
             .Select(s => s.GetSkillID()).ToHashSet();
+            if (offer != null)
+            {
+                offer.swapCandidateIds = candidates.ToList();
+                app.SafeInvoke(value => value.SaveExploreMap());
+            }
+        }
 
         if (shopMode)
         {
@@ -166,6 +178,7 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
         {
             if (entry != null)
             {
+                entry.gameObject.SetActive(false);
                 Destroy(entry.gameObject);
             }
         }
@@ -219,6 +232,10 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
         }
 
         selectedSkill = id;
+        if (shopMode && slotChosen == false)
+        {
+            selectedSlot = System.Array.IndexOf(session.Slots, id);
+        }
         skillChosen = true;
         shopFeedback = null;
 

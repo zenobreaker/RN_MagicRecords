@@ -38,6 +38,24 @@ public sealed partial class ExploreManager
         var stock = node.shopStock;
         if (stock != null && stock.recordSlotCount > 0)
         {
+            // 이전 저장의 중복 진열은 구매 완료 항목을 우선 보존합니다.
+            var names = new HashSet<string>();
+            var duplicates = new List<ExploreShopOffer>();
+            foreach (var offer in stock.offers.Where(item => item.kind == ExploreShopKind.Record).OrderByDescending(item => item.sold))
+            {
+                var record = records.GetShopRecord(offer.recordId);
+                if (record != null && names.Add(ShopRecordName(record)) == false)
+                {
+                    duplicates.Add(offer);
+                }
+            }
+            if (duplicates.Count > 0)
+            {
+                stock.offers.RemoveAll(duplicates.Contains);
+                var retained = stock.offers.Where(item => item.kind == ExploreShopKind.Record).ToList();
+                stock.offers.AddRange(RollShopRecords(records, policy, stock, retained, out _, out _));
+                SaveExploreMap();
+            }
             UpdateShopOffers(stock);
             return stock;
         }
@@ -74,13 +92,22 @@ public sealed partial class ExploreManager
         return stock;
     }
 
-    /// <summary>한 진열 전체에 같은 보정을 사용하며 ID가 같은 카드는 두 번 뽑지 않습니다.</summary>
+    private static string ShopRecordName(RecordData record)
+    {
+        string name = LocalizationManager.Instance.SafeInvoke(manager => manager.GetText(record.recordName));
+        return string.IsNullOrWhiteSpace(name) ? record.recordName : name;
+    }
+
+    /// <summary>한 진열에서 ID나 표시 이름이 같은 카드는 두 번 뽑지 않습니다.</summary>
     private static List<ExploreShopOffer> RollShopRecords(RecordManager manager, ShopJsonAllData policy,
         ExploreShopStock stock, List<ExploreShopOffer> existing, out bool highestEligible, out bool highestShown)
     {
         var excluded = new HashSet<int>(existing.Select(offer => offer.recordId));
+        var names = existing.Select(offer => manager.GetShopRecord(offer.recordId))
+            .Where(record => record != null).Select(ShopRecordName).ToHashSet();
         var candidates = manager.GetShopCandidates()
-            .Where(record => excluded.Contains(record.id) == false && policy.GetRecordPrice(record.rarity) != null).ToList();
+            .Where(record => excluded.Contains(record.id) == false && names.Contains(ShopRecordName(record)) == false &&
+                policy.GetRecordPrice(record.rarity) != null).ToList();
         var result = new List<ExploreShopOffer>();
         highestEligible = false;
         highestShown = false;
@@ -99,7 +126,8 @@ public sealed partial class ExploreManager
                 recordId = record.id,
                 price = policy.GetRecordPrice(record.rarity).Roll(record.type)
             });
-            candidates.RemoveAll(candidate => candidate.id == record.id);
+            string name = ShopRecordName(record);
+            candidates.RemoveAll(candidate => candidate.id == record.id || ShopRecordName(candidate) == name);
         }
         return result;
     }

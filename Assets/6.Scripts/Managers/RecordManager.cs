@@ -1035,6 +1035,8 @@ public sealed class RecordManager : MonoBehaviour
 
         // 4. 데이터 갱신 및 UI 트리거
         CurrentOptions = newOptions;
+        // 잠긴 카드는 후보로 유지하되, 이전 후보 목록에서의 선택은 해제합니다.
+        SelectedRecords.Clear();
         SaveIfDirty();
 
         return newOptions;
