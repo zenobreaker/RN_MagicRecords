@@ -3,210 +3,208 @@
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 0
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a45f9791fc77e874c9cfd4fd8604a80c, type: 3}
-  m_Name: iceburst
-  m_EditorClassIdentifier: 
+  m_Script:
+    fileID: 11500000
+    guid: "a45f9791fc77e874c9cfd4fd8604a80c"
+    type: 3
+  m_Name: "iceburst"
+  m_EditorClassIdentifier: ""
   id: 7082
-  skillName: IceBurst
-  skillDescription: 
-  learnableLevel: 0
-  maxLevel: 0
-  skillUpgradeCost: 
-  skillImage: {fileID: 0}
-  leadingSkillList: 
+  skillName: "iceburst"
+  skillDescription: ""
+  maxLevel: 1
   levelDatas: []
-  range: 12
+  range: 14
+  manaCost: 0
   isConcurrentSkill: 0
   actionData:
-    subStateName: 
-    stateName: 
-    layerName: 
+    subStateName: ""
+    stateName: ""
+    layerName: ""
     actionSpeed: 1
-    droneReactionType: 1
-    weaponActionName: 
-    SoundName: 
-    impulseDirection: {x: 0, y: 0, z: 0}
-    csp: {fileID: 0}
+    droneReactionType: 0
     bCanMove: 0
   phaseList:
-  - phaseName: 
+  - phaseName: "Radial warning"
     isInstant: 0
     modules:
-    - rid: 9167118924576456796
-    - rid: 9167119229834494040
-    - rid: 9167118924576456797
-    - rid: 9167118950637502464
-  - phaseName: 
+    - rid: 100
+    - rid: 101
+    - rid: 102
+    - rid: 103
+    - rid: 104
+  - phaseName: "Single radial burst"
     isInstant: 0
     modules:
-    - rid: 9167118950637502551
-    - rid: 9167119229834494030
-    - rid: 1371895074986917888
-    - rid: 9167118950637502571
-    - rid: 9167119229834494031
-    - rid: 9167118950637502552
+    - rid: 105
+    - rid: 106
+    - rid: 107
+    - rid: 108
+    - rid: 109
+  - phaseName: "Recovery"
+    isInstant: 0
+    modules:
+    - rid: 110
+    - rid: 111
   references:
     version: 2
     RefIds:
-    - rid: 1371895074986917888
-      type: {class: Module_SpawnObject, ns: , asm: Assembly-CSharp}
+    - rid: 100
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
       data:
         triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        damageApplyType: 2
-        damageMultiplier: 1
-        damageData:
-          damageType: 0
-          baseDamage: 24
-          statCoefficient: 0.15
-          bDownable: 0
-          bLauncher: 0
-          SoundName: 
-          impulseDirection: {x: 0, y: 0, z: 0}
-          csp: {fileID: 0}
-          hitData:
-            Reaction: 2
-            DamageType: 0
-            Distance: 0
-            HeightValue: 0
-            StopFrame: 0
-            HitImpactIndex: 0
-            HitSoundName: 
-            HitParticle: {fileID: 0}
-            HitParticlePositionOffset: {x: 0, y: 0, z: 0}
-            HitParticleScaleOffset: {x: 1, y: 1, z: 1}
-          ignoreDefenseRate: 0
-        spawnPosition: {x: 0, y: 0, z: 0}
-        spawnRotation: {x: 0, y: 0, z: 0}
-        patternType: 0
-        baseSpawnCount: 1
-        baseAngleBetween: 0
-        spawnObj: {fileID: 0}
-        objectName: IceBurst
-        baseLifeTime: -1
-    - rid: 9167118924576456796
-      type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
-      data:
-        triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        parameterName: IsCasting
-        paramType: 0
-        boolValue: 1
-        floatValue: 0
-        intValue: 0
-    - rid: 9167118924576456797
-      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
-      data:
-        triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
         controlType: 0
-        speedMultiplier: 0.5
-    - rid: 9167118950637502464
-      type: {class: Module_SpawnWarningSign, ns: , asm: Assembly-CSharp}
+        unlockOnPhaseExit: 1
+    - rid: 101
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
       data:
         triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        useBlackboardPattern: 1
+        resistance: 7
+    - rid: 102
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 103
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 10
+        angleBetween: 36
+    - rid: 104
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
         signType: 2
-        duration: 5
+        duration: 1.6
         isSetTargetPos: 0
         fillMode: 0
         spawnPattern: 1
         fallbackSpawnCount: 10
-        fallbackAngleBetween: 17
+        fallbackAngleBetween: 0
         startAngleOffset: 15
         endPhaseOnFinish: 1
         waitForSignBeforeSkillEnd: 1
         onSignEndModules: []
-        radius: 17
-        rectSize: {x: 1, y: 1}
-        maxRectSize: {x: 1, y: 1}
-        fanRadius: 7
+        radius: 14
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.4
+        fanRadius: 14
         fanAngle: 15
-    - rid: 9167118950637502551
-      type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
+    - rid: 105
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
       data:
         triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        parameterName: IsCasting
-        paramType: 0
-        boolValue: 0
-        floatValue: 0
-        intValue: 0
-    - rid: 9167118950637502552
-      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
-      data:
-        triggerTime: 4
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        controlType: 1
-        speedMultiplier: 0.5
-    - rid: 9167118950637502571
-      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 106
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
       data:
         triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        transitionType: 2
-        targetPhaseIndex: 0
-        delayTime: 0
-    - rid: 9167119229834494030
-      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+        resistance: 7
+    - rid: 107
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
       data:
         triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        soundName: Ice_Spell_03
-    - rid: 9167119229834494031
-      type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 108
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
       data:
         triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        parameterName: IsCasting
-        paramType: 0
-        boolValue: 0
-        floatValue: 0
-        intValue: 0
-    - rid: 9167119229834494040
-      type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
+        damageApplyType: 2
+        damageData:
+          baseDamage: 8
+          statCoefficient: 0.55
+          hitData:
+            Reaction: 3
+            DamageType: 0
+            Distance: 6
+            PushDistance: 6
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "IceBurst"
+        damageMultiplier: 1
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnPosition:
+          x: 0
+          y: 0
+          z: 0
+        baseLifeTime: -1
+    - rid: 109
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
       data:
         triggerTime: 0
-        triggerDelay: 0
-        movementRepeatInterval: 0.1
-        executeOncePerPhase: 0
-        useFireIntervalMultiplier: 0
-        parameterName: Casting
-        paramType: 3
-        boolValue: 0
-        floatValue: 0
-        intValue: 0
+        transitionType: 0
+        delayTime: 1
+    - rid: 110
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 111
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 1.6

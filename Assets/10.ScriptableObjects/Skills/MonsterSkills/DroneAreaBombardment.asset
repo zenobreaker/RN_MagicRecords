@@ -1,0 +1,919 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 0
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script:
+    fileID: 11500000
+    guid: "a45f9791fc77e874c9cfd4fd8604a80c"
+    type: 3
+  m_Name: "DroneAreaBombardment"
+  m_EditorClassIdentifier: ""
+  id: 7912
+  skillName: "DroneAreaBombardment"
+  skillDescription: ""
+  maxLevel: 1
+  levelDatas: []
+  range: 12
+  manaCost: 0
+  isConcurrentSkill: 0
+  actionData:
+    subStateName: ""
+    stateName: ""
+    layerName: ""
+    actionSpeed: 1
+    droneReactionType: 0
+    bCanMove: 0
+  phaseList:
+  - phaseName: "Mortar 1"
+    isInstant: 0
+    modules:
+    - rid: 100
+    - rid: 101
+    - rid: 102
+    - rid: 103
+    - rid: 104
+    - rid: 105
+    - rid: 106
+    - rid: 107
+    - rid: 108
+    - rid: 109
+  - phaseName: "Mortar 2"
+    isInstant: 0
+    modules:
+    - rid: 110
+    - rid: 111
+    - rid: 112
+    - rid: 113
+    - rid: 114
+    - rid: 115
+    - rid: 116
+    - rid: 117
+    - rid: 118
+  - phaseName: "Mortar 3"
+    isInstant: 0
+    modules:
+    - rid: 119
+    - rid: 120
+    - rid: 121
+    - rid: 122
+    - rid: 123
+    - rid: 124
+    - rid: 125
+    - rid: 126
+    - rid: 127
+  - phaseName: "Mortar 4"
+    isInstant: 0
+    modules:
+    - rid: 128
+    - rid: 129
+    - rid: 130
+    - rid: 131
+    - rid: 132
+    - rid: 133
+    - rid: 134
+    - rid: 135
+    - rid: 136
+  - phaseName: "Mortar 5"
+    isInstant: 0
+    modules:
+    - rid: 137
+    - rid: 138
+    - rid: 139
+    - rid: 140
+    - rid: 141
+    - rid: 142
+    - rid: 143
+    - rid: 144
+    - rid: 145
+  - phaseName: "Mortar 6"
+    isInstant: 0
+    modules:
+    - rid: 146
+    - rid: 147
+    - rid: 148
+    - rid: 149
+    - rid: 150
+    - rid: 151
+    - rid: 152
+    - rid: 153
+    - rid: 154
+  - phaseName: "Recovery"
+    isInstant: 0
+    modules:
+    - rid: 155
+    - rid: 156
+  references:
+    version: 2
+    RefIds:
+    - rid: 100
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 101
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 102
+      type:
+        class: "Module_SetTargetByPerception"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        isAutoTarget: 1
+        defaultDistance: 12
+    - rid: 103
+      type:
+        class: "Module_MonsterBombardmentTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        generatePositions: 1
+        count: 6
+        areaRadius: 12
+        impactRadius: 3
+        safeGap: 1.5
+        targetIndex: 0
+    - rid: 104
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 105
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 106
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 107
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 0
+        duration: 1.4
+        isSetTargetPos: 1
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 0
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 3
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.4
+        fanRadius: 3
+        fanAngle: 70
+    - rid: 108
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 8
+        damageApplyType: 2
+        damageData:
+          baseDamage: 6
+          statCoefficient: 0.5
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "ParabolicShell"
+        damageMultiplier: 1
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnPosition:
+          x: 0
+          y: 1.5
+          z: 0
+        baseLifeTime: -1
+        cancelMortarWithSkill: 1
+        triggerDelay: 0.4
+    - rid: 109
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 0.45
+    - rid: 110
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 111
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 112
+      type:
+        class: "Module_MonsterBombardmentTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        generatePositions: 0
+        count: 6
+        areaRadius: 12
+        impactRadius: 3
+        safeGap: 1.5
+        targetIndex: 1
+    - rid: 113
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 114
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 115
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 116
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 0
+        duration: 1.4
+        isSetTargetPos: 1
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 0
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 3
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.4
+        fanRadius: 3
+        fanAngle: 70
+    - rid: 117
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 8
+        damageApplyType: 2
+        damageData:
+          baseDamage: 6
+          statCoefficient: 0.5
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "ParabolicShell"
+        damageMultiplier: 1
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnPosition:
+          x: 0
+          y: 1.5
+          z: 0
+        baseLifeTime: -1
+        cancelMortarWithSkill: 1
+        triggerDelay: 0.4
+    - rid: 118
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 0.45
+    - rid: 119
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 120
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 121
+      type:
+        class: "Module_MonsterBombardmentTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        generatePositions: 0
+        count: 6
+        areaRadius: 12
+        impactRadius: 3
+        safeGap: 1.5
+        targetIndex: 2
+    - rid: 122
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 123
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 124
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 125
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 0
+        duration: 1.4
+        isSetTargetPos: 1
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 0
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 3
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.4
+        fanRadius: 3
+        fanAngle: 70
+    - rid: 126
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 8
+        damageApplyType: 2
+        damageData:
+          baseDamage: 6
+          statCoefficient: 0.5
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "ParabolicShell"
+        damageMultiplier: 1
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnPosition:
+          x: 0
+          y: 1.5
+          z: 0
+        baseLifeTime: -1
+        cancelMortarWithSkill: 1
+        triggerDelay: 0.4
+    - rid: 127
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 0.45
+    - rid: 128
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 129
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 130
+      type:
+        class: "Module_MonsterBombardmentTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        generatePositions: 0
+        count: 6
+        areaRadius: 12
+        impactRadius: 3
+        safeGap: 1.5
+        targetIndex: 3
+    - rid: 131
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 132
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 133
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 134
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 0
+        duration: 1.4
+        isSetTargetPos: 1
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 0
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 3
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.4
+        fanRadius: 3
+        fanAngle: 70
+    - rid: 135
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 8
+        damageApplyType: 2
+        damageData:
+          baseDamage: 6
+          statCoefficient: 0.5
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "ParabolicShell"
+        damageMultiplier: 1
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnPosition:
+          x: 0
+          y: 1.5
+          z: 0
+        baseLifeTime: -1
+        cancelMortarWithSkill: 1
+        triggerDelay: 0.4
+    - rid: 136
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 0.45
+    - rid: 137
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 138
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 139
+      type:
+        class: "Module_MonsterBombardmentTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        generatePositions: 0
+        count: 6
+        areaRadius: 12
+        impactRadius: 3
+        safeGap: 1.5
+        targetIndex: 4
+    - rid: 140
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 141
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 142
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 143
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 0
+        duration: 1.4
+        isSetTargetPos: 1
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 0
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 3
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.4
+        fanRadius: 3
+        fanAngle: 70
+    - rid: 144
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 8
+        damageApplyType: 2
+        damageData:
+          baseDamage: 6
+          statCoefficient: 0.5
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "ParabolicShell"
+        damageMultiplier: 1
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnPosition:
+          x: 0
+          y: 1.5
+          z: 0
+        baseLifeTime: -1
+        cancelMortarWithSkill: 1
+        triggerDelay: 0.4
+    - rid: 145
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 0.45
+    - rid: 146
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 147
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 148
+      type:
+        class: "Module_MonsterBombardmentTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        generatePositions: 0
+        count: 6
+        areaRadius: 12
+        impactRadius: 3
+        safeGap: 1.5
+        targetIndex: 5
+    - rid: 149
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 150
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 151
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 152
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 0
+        duration: 1.4
+        isSetTargetPos: 1
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 0
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 3
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.4
+        fanRadius: 3
+        fanAngle: 70
+    - rid: 153
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 8
+        damageApplyType: 2
+        damageData:
+          baseDamage: 6
+          statCoefficient: 0.5
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "ParabolicShell"
+        damageMultiplier: 1
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnPosition:
+          x: 0
+          y: 1.5
+          z: 0
+        baseLifeTime: -1
+        cancelMortarWithSkill: 1
+        triggerDelay: 0.4
+    - rid: 154
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 2.4
+    - rid: 155
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 156
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 1.5

@@ -24,20 +24,9 @@ MonoBehaviour:
   jobID: 1
   Modules:
   - rid: 7840629633543569503
-  - rid: 7840629633543569500
   references:
     version: 2
     RefIds:
-    - rid: 7840629633543569500
-      type: {class: Module_Passive_HomingProjectile, ns: , asm: Assembly-CSharp}
-      data:
-        triggerTime: 3
-        targetSkillID: 1001
-        searchRadius: 7
-        turnSpeed: 30
-        enemyLayer:
-          serializedVersion: 2
-          m_Bits: 256
     - rid: 7840629633543569503
       type: {class: Module_Passive_BonusPierce, ns: , asm: Assembly-CSharp}
       data:

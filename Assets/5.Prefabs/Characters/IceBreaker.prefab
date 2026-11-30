@@ -658,7 +658,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
+  preserveBossReactionResistance: 0
+  baseReactionResistance: 1
 --- !u!114 &4521403041618493788
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -731,55 +733,103 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1a6b0daebc84d94a85c987321f2ae8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  combatStyle: 1
-  defaultStopRange: 10
+  combatStyle: 0
+  defaultStopRange: 8
+  patternOrder:
+  - "fall"
+  - "rush"
+  - "wave"
+  latePatternOrder:
+  - "burst"
+  - "triple"
+  - "fall"
+  - "wave"
+  - "triple"
+  supplementalPatternSlots:
+  - "fatal"
+  latePatternHealth: 0.5
   patternEntries:
-  - slotName: slot3
+  - slotName: "fall"
     defaultIsUse: 1
     conditions:
     - type: 0
       ctype: 4
-      value: 5
+      value: 0.6
     - type: 3
       ctype: 5
-      value: 25
+      value: 14
+    skill:
+      fileID: 11400000
+      guid: "84f1d093ad2f48e5b2872c8c51597542"
+      type: 2
+  - slotName: "wave"
+    defaultIsUse: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 0.6
+    - type: 3
+      ctype: 5
+      value: 3.25
+    skill:
+      fileID: 11400000
+      guid: "083733ac215d4b55a2f942fb4195a783"
+      type: 2
+  - slotName: "rush"
+    defaultIsUse: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 0.6
+    - type: 3
+      ctype: 5
+      value: 15
+    skill:
+      fileID: 11400000
+      guid: "7ba8b1c9070294a49ae6640180bb14cb"
+      type: 2
+  - slotName: "burst"
+    defaultIsUse: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 0.6
+    - type: 3
+      ctype: 5
+      value: 14
+    skill:
+      fileID: 11400000
+      guid: "1ebd485649b3fc14ab134fd18826e723"
+      type: 2
+  - slotName: "triple"
+    defaultIsUse: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 0.6
+    - type: 3
+      ctype: 5
+      value: 15
+    skill:
+      fileID: 11400000
+      guid: "4d0d3e2aa7a141ed9c150b47e8c5c547"
+      type: 2
+  - slotName: "fatal"
+    defaultIsUse: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 10
+    - type: 3
+      ctype: 5
+      value: 50
     - type: 1
       ctype: 5
       value: 0.7
-    skill: {fileID: 11400000, guid: 1ebd485649b3fc14ab134fd18826e723, type: 2}
-  - slotName: slot2
-    defaultIsUse: 1
-    conditions:
-    - type: 0
-      ctype: 4
-      value: 7
-    - type: 3
-      ctype: 5
-      value: 20
-    skill: {fileID: 11400000, guid: b8626d04137768a489f6ca93738912d3, type: 2}
-  - slotName: default
-    defaultIsUse: 1
-    conditions:
-    - type: 0
-      ctype: 4
-      value: 5
-    - type: 3
-      ctype: 5
-      value: 13
-    skill: {fileID: 11400000, guid: f64db3351c60ec5429a86c5b4f8eb5b5, type: 2}
-  - slotName: BreakRush
-    defaultIsUse: 1
-    conditions:
-    - type: 0
-      ctype: 4
-      value: 15
-    - type: 3
-      ctype: 5
-      value: 100
-    - type: 1
-      ctype: 5
-      value: 0.8
-    skill: {fileID: 11400000, guid: 7ba8b1c9070294a49ae6640180bb14cb, type: 2}
+    skill:
+      fileID: 11400000
+      guid: "5527914fb2213c7458c5f72d7fb5a79b"
+      type: 2
 --- !u!114 &253665532066184430
 MonoBehaviour:
   m_ObjectHideFlags: 0

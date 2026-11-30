@@ -431,7 +431,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
+  preserveBossReactionResistance: 0
+  baseReactionResistance: 1
 --- !u!114 &6579142094367719303
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -507,38 +509,43 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   combatStyle: 0
+  defaultStopRange: 8
+  patternOrder:
+  - "mortar"
+  - "mortar"
+  - "barrage"
+  latePatternOrder:
+  - "barrage"
+  - "mortar"
+  - "barrage"
+  latePatternHealth: 0.5
   patternEntries:
-  - slotName: slot1
+  - slotName: "mortar"
+    defaultIsUse: 1
     conditions:
     - type: 0
       ctype: 4
-      value: 10
+      value: 0.6
     - type: 3
       ctype: 5
-      value: 10
-    skill: {fileID: 11400000, guid: 1105d551c74d81541a4f31f384357d05, type: 2}
-  - slotName: slot2
+      value: 12
+    skill:
+      fileID: 11400000
+      guid: "0a07912aeb6647aa878b00efdebd4e05"
+      type: 2
+  - slotName: "barrage"
+    defaultIsUse: 1
     conditions:
     - type: 0
       ctype: 4
-      value: 7
+      value: 0.6
     - type: 3
       ctype: 5
-      value: 5
-    skill: {fileID: 11400000, guid: 7d2440c2ca5e9a746907242493d0e015, type: 2}
-  - slotName: slot3
-    conditions:
-    - type: 0
-      ctype: 4
-      value: 3
-    - type: 3
-      ctype: 5
-      value: 3
-    skill: {fileID: 11400000, guid: 6e8b4be588fe44e42a58e0595d82506e, type: 2}
-  defaultAttack:
-    slotName: 
-    conditions: []
-    skill: {fileID: 0}
+      value: 12
+    skill:
+      fileID: 11400000
+      guid: "adbe4c533e7c41d9b4608755f700250f"
+      type: 2
 --- !u!114 &4440592410547144305
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -4918,7 +4918,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AoEProjectile
   explosionRadius: 4
-  expandDuration: 0.5
+  expandDuration: 0.15
+  damageDuration: 0.25
   expandCurve:
     serializedVersion: 2
     m_Curve:

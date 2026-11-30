@@ -1,0 +1,582 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 0
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script:
+    fileID: 11500000
+    guid: "a45f9791fc77e874c9cfd4fd8604a80c"
+    type: 3
+  m_Name: "BreakerTripleRush"
+  m_EditorClassIdentifier: ""
+  id: 7933
+  skillName: "BreakerTripleRush"
+  skillDescription: ""
+  maxLevel: 1
+  levelDatas: []
+  range: 15
+  manaCost: 0
+  isConcurrentSkill: 0
+  actionData:
+    subStateName: ""
+    stateName: ""
+    layerName: ""
+    actionSpeed: 1
+    droneReactionType: 0
+    bCanMove: 0
+  phaseList:
+  - phaseName: "Lock rush 1"
+    isInstant: 0
+    modules:
+    - rid: 100
+    - rid: 101
+    - rid: 102
+    - rid: 103
+    - rid: 104
+    - rid: 105
+    - rid: 106
+  - phaseName: "Rush 1"
+    isInstant: 0
+    modules:
+    - rid: 107
+    - rid: 108
+    - rid: 109
+    - rid: 110
+    - rid: 111
+  - phaseName: "Lock rush 2"
+    isInstant: 0
+    modules:
+    - rid: 112
+    - rid: 113
+    - rid: 114
+    - rid: 115
+    - rid: 116
+    - rid: 117
+    - rid: 118
+  - phaseName: "Rush 2"
+    isInstant: 0
+    modules:
+    - rid: 119
+    - rid: 120
+    - rid: 121
+    - rid: 122
+    - rid: 123
+  - phaseName: "Lock rush 3"
+    isInstant: 0
+    modules:
+    - rid: 124
+    - rid: 125
+    - rid: 126
+    - rid: 127
+    - rid: 128
+    - rid: 129
+    - rid: 130
+  - phaseName: "Rush 3"
+    isInstant: 0
+    modules:
+    - rid: 131
+    - rid: 132
+    - rid: 133
+    - rid: 134
+    - rid: 135
+  - phaseName: "Recovery"
+    isInstant: 0
+    modules:
+    - rid: 136
+    - rid: 137
+  references:
+    version: 2
+    RefIds:
+    - rid: 100
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 101
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 102
+      type:
+        class: "Module_SetTargetByPerception"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        isAutoTarget: 1
+        defaultDistance: 12
+    - rid: 103
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 104
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCharging"
+        triggerName: "Charging"
+        exitState: "Idle"
+    - rid: 105
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 106
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 1
+        duration: 1
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 1
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 4
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.7
+        fanRadius: 4
+        fanAngle: 70
+    - rid: 107
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 108
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 109
+      type:
+        class: "Module_SetDamageData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        DamageData:
+          baseDamage: 8
+          statCoefficient: 0.4
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+    - rid: 110
+      type:
+        class: "Module_HitDetection"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 9
+        shape: 0
+        localCenter:
+          x: 0
+          y: 0.8
+          z: 1
+        radius: 1
+        detectionDuration: 0
+        CheckInterval: 0.02
+        preventDuplicateHit: 1
+        targetLayer:
+          serializedVersion: 2
+          m_Bits: 264
+        detectImmediately: 1
+    - rid: 111
+      type:
+        class: "Module_Dash"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        distance: 15
+        duration: 0.45
+        directionType: 2
+        useTargetPosition: 0
+        advancePhaseOnFinish: 1
+        bIsMoveOverTime: 1
+        bIsGhostMode: 1
+    - rid: 112
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 113
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 114
+      type:
+        class: "Module_SetTargetByPerception"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        isAutoTarget: 1
+        defaultDistance: 12
+    - rid: 115
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 116
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCharging"
+        triggerName: "Charging"
+        exitState: "Idle"
+    - rid: 117
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 118
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 1
+        duration: 0.8
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 1
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 4
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.7
+        fanRadius: 4
+        fanAngle: 70
+    - rid: 119
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 120
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 121
+      type:
+        class: "Module_SetDamageData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        DamageData:
+          baseDamage: 8
+          statCoefficient: 0.4
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+    - rid: 122
+      type:
+        class: "Module_HitDetection"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 9
+        shape: 0
+        localCenter:
+          x: 0
+          y: 0.8
+          z: 1
+        radius: 1
+        detectionDuration: 0
+        CheckInterval: 0.02
+        preventDuplicateHit: 1
+        targetLayer:
+          serializedVersion: 2
+          m_Bits: 264
+        detectImmediately: 1
+    - rid: 123
+      type:
+        class: "Module_Dash"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        distance: 15
+        duration: 0.45
+        directionType: 2
+        useTargetPosition: 0
+        advancePhaseOnFinish: 1
+        bIsMoveOverTime: 1
+        bIsGhostMode: 1
+    - rid: 124
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 125
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 126
+      type:
+        class: "Module_SetTargetByPerception"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        isAutoTarget: 1
+        defaultDistance: 12
+    - rid: 127
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 128
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCharging"
+        triggerName: "Charging"
+        exitState: "Idle"
+    - rid: 129
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 130
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 1
+        duration: 0.8
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 1
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 4
+        rectSize:
+          x: 0.2
+          y: 0
+        maxRectSize:
+          x: 0.2
+          y: 1.7
+        fanRadius: 4
+        fanAngle: 70
+    - rid: 131
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 132
+      type:
+        class: "Module_HitReactionResistance"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        resistance: 7
+    - rid: 133
+      type:
+        class: "Module_SetDamageData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        DamageData:
+          baseDamage: 8
+          statCoefficient: 0.4
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+    - rid: 134
+      type:
+        class: "Module_HitDetection"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 9
+        shape: 0
+        localCenter:
+          x: 0
+          y: 0.8
+          z: 1
+        radius: 1
+        detectionDuration: 0
+        CheckInterval: 0.02
+        preventDuplicateHit: 1
+        targetLayer:
+          serializedVersion: 2
+          m_Bits: 264
+        detectImmediately: 1
+    - rid: 135
+      type:
+        class: "Module_Dash"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        distance: 15
+        duration: 0.45
+        directionType: 2
+        useTargetPosition: 0
+        advancePhaseOnFinish: 1
+        bIsMoveOverTime: 1
+        bIsGhostMode: 1
+    - rid: 136
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 137
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 2
