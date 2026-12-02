@@ -28,6 +28,7 @@ public class NodeReplacer
 
     private int nodeIdCounter = 0;
     private int maxLevel = 6;
+    private int minBranchCount = 2;
     private int maxBranchCount = 3;
     private int finalNodeId = -1;
 
@@ -55,6 +56,16 @@ public class NodeReplacer
     public void SetMaxBranchCount(int count)
     {
         maxBranchCount = Mathf.Clamp(count, 2, 3);
+    }
+
+    /// <summary>
+    /// 갈래 길에 배치되는 노드 수의 최소/최대 범위 설정
+    /// </summary>
+    public void SetBranchCountRange(int min, int max)
+    {
+        // 상점 연결 검증이 한 단계 최대 3개 노드를 기준으로 하므로 1~3으로 제한한다.
+        minBranchCount = Mathf.Clamp(min, 1, 3);
+        maxBranchCount = Mathf.Clamp(max, minBranchCount, 3);
     }
 
 
@@ -104,7 +115,7 @@ public class NodeReplacer
             }
             else
             {
-                nodeCount = UnityEngine.Random.Range(2, maxBranchCount + 1);
+                nodeCount = UnityEngine.Random.Range(minBranchCount, Mathf.Max(minBranchCount, maxBranchCount) + 1);
             }
 
             List<MapNode> currentLevel = new List<MapNode>();

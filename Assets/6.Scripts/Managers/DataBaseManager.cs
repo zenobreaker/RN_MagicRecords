@@ -89,6 +89,17 @@ public class DataBaseManager : Singleton<DataBaseManager>
         return stageDataBase.GetRandomStageIDByChater(chapter);
     }
 
+    /// <summary>챕터 일반 전투 스테이지 중 조건을 만족하는 스테이지 ID를 무작위로 반환합니다.</summary>
+    public int GetRandomStageID(int chapter, Predicate<int> filter)
+    {
+        if (stageDataBase == null)
+        {
+            return -1;
+        }
+
+        return stageDataBase.GetRandomStageIDByChapter(chapter, filter);
+    }
+
     public StageInfo GetStageInfo(int stageID)
     {
         if (stageDataBase == null)
@@ -335,5 +346,16 @@ public class DataBaseManager : Singleton<DataBaseManager>
     public int GetRandomEventID(int chapter)
     {
         return eventDataBase.GetRandomEventID(chapter);
+    }
+
+    /// <summary>이벤트별 가중치를 적용해 챕터에 등장 가능한 이벤트 ID를 반환합니다.</summary>
+    public int GetRandomEventID(int chapter, Func<int, float> weightSelector)
+    {
+        if (eventDataBase == null)
+        {
+            return -1;
+        }
+
+        return eventDataBase.GetRandomEventID(chapter, weightSelector);
     }
 }

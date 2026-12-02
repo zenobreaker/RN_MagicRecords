@@ -19,4 +19,16 @@ public sealed class SO_GameSettings : SO_Singleton<SO_GameSettings>
             return recordRarityTable;
         }
     }
+
+    [Tooltip("탐사 맵 노드 생성 규칙입니다. 비어 있으면 기본 규칙을 사용합니다.")]
+    [SerializeField] private SO_ExploreNodeSettings exploreNodeSettings;
+
+    /// <summary>탐사 맵 노드 생성 설정을 반환합니다. 연결되지 않았으면 null을 반환합니다.</summary>
+    public SO_ExploreNodeSettings ExploreNodeSettings
+    {
+        get
+        {
+            return exploreNodeSettings;
+        }
+    }
 }

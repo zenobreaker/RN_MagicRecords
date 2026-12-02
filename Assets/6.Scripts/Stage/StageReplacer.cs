@@ -6,7 +6,7 @@ public class StageReplacer
     private int currentChapter; // 스테이지 ID를 뽑기 위한 챕터 기억용
     private NodeReplacer nodeReplacer;
     private Dictionary<int, MapNodeInfo> nodeInfoDict = new(); // key : node id value : stage
-    private float eventChance;
+    private ExploreChapterNodeSettings nodeSettings = new();
     private MapNodeInfo cheatUnlockedBoss;
 
     public bool UnlockFinalBossForCheat()
@@ -35,15 +35,15 @@ public class StageReplacer
     }
 
     public void StartChapter(int chapter,
-        float eventChance = 0.25f,
         float width = 0.0f,
         float height = 0.0f)
     {
         currentChapter = chapter;
-        this.eventChance = eventChance;
+        nodeSettings = ResolveNodeSettings(chapter);
         cheatUnlockedBoss = null;
         nodeReplacer ??= new NodeReplacer();
-        nodeReplacer.SetMaxNodeLevel(6);
+        nodeReplacer.SetMaxNodeLevel(nodeSettings.LevelCount);
+        nodeReplacer.SetBranchCountRange(nodeSettings.MinBranchCount, nodeSettings.MaxBranchCount);
         nodeReplacer?.ClearMap();
         nodeReplacer?.GenerateNodeMap(width, height);
 
@@ -260,30 +260,102 @@ public class StageReplacer
                 else
                 {
                     // 이벤트 vs 전투 분기
-                    if (level > 1 && UnityEngine.Random.value < eventChance)
+                    if (TryAssignNormalLevelNode(info, level) == false)
                     {
-                        info.type = StageType.Event;
-                        info.contentId = DataBaseManager.Instance.GetRandomEventID(currentChapter);
-                        info.mapIndex = -1;
-                    }
-                    else
-                    {
-                        info.type = StageType.Combat;
-                        int randid = DataBaseManager.Instance.GetRandomStageID(currentChapter);
-                        StageInfo stage = DataBaseManager.Instance.GetStageInfo(randid);
-                        if (stage == null)
-                        {
-                            continue;
-                        }
-
-                        info.contentId = stage.id;
-                        info.mapIndex = stage.mapIndex;
-                        info.clearRewardId = stage.clearRewardId;
+                        continue;
                     }
                 }
 
                 nodeInfoDict[node.id] = info;
             }
         }
+    }
+
+    /// <summary>
+    /// 챕터의 노드 생성 설정을 가져옵니다. 설정 에셋이 없으면 기존 고정 규칙과 같은 기본값을 사용합니다.
+    /// </summary>
+    private static ExploreChapterNodeSettings ResolveNodeSettings(int chapter)
+    {
+        SO_ExploreNodeSettings settings = SO_GameSettings.Instance.ExploreNodeSettings;
+        if (settings == null)
+        {
+            return new ExploreChapterNodeSettings();
+        }
+
+        return settings.GetChapterSettings(chapter);
+    }
+
+    /// <summary>
+    /// 일반 단계 노드에 이벤트 또는 전투 스테이지를 배정합니다. 배정할 콘텐츠가 없으면 false를 반환합니다.
+    /// </summary>
+    private bool TryAssignNormalLevelNode(MapNodeInfo info, int level)
+    {
+        if (level >= nodeSettings.EventMinLevel && UnityEngine.Random.value < nodeSettings.EventChance)
+        {
+            int eventId = DataBaseManager.Instance.GetRandomEventID(currentChapter, nodeSettings.GetEventWeight);
+            if (eventId > 0)
+            {
+                info.type = StageType.Event;
+                info.contentId = eventId;
+                info.mapIndex = -1;
+                return true;
+            }
+
+            // 등장 가능한 이벤트가 없으면 빈 이벤트 노드 대신 전투 노드로 배정한다.
+        }
+
+        bool isElite = level >= nodeSettings.EliteMinLevel &&
+            nodeSettings.HasEliteStages &&
+            UnityEngine.Random.value < nodeSettings.EliteChance;
+        int stageId = PickCombatStageId(isElite);
+        StageInfo stage = DataBaseManager.Instance.GetStageInfo(stageId);
+        if (stage == null)
+        {
+            return false;
+        }
+
+        info.type = StageType.Combat;
+        info.contentId = stage.id;
+        info.mapIndex = stage.mapIndex;
+        info.clearRewardId = stage.clearRewardId;
+        return true;
+    }
+
+    /// <summary>
+    /// 엘리트 여부에 맞는 전투 스테이지 ID를 선택합니다. 후보가 없으면 챕터 전체 전투 스테이지에서 선택합니다.
+    /// </summary>
+    private int PickCombatStageId(bool isElite)
+    {
+        DataBaseManager dataBase = DataBaseManager.Instance;
+
+        // 엘리트 스테이지가 지정되지 않았으면 기존처럼 챕터 전투 스테이지 전체에서 선택한다.
+        if (nodeSettings.HasEliteStages == false)
+        {
+            return dataBase.GetRandomStageID(currentChapter);
+        }
+
+        if (isElite)
+        {
+            int eliteStageId = dataBase.GetRandomStageID(currentChapter, nodeSettings.IsEliteStage);
+            if (eliteStageId >= 0)
+            {
+                return eliteStageId;
+            }
+        }
+
+        // 엘리트로 지정된 스테이지는 일반 전투 후보에서 제외한다.
+        int normalStageId = dataBase.GetRandomStageID(currentChapter, IsNormalCombatStage);
+        if (normalStageId >= 0)
+        {
+            return normalStageId;
+        }
+
+        return dataBase.GetRandomStageID(currentChapter);
+    }
+
+    /// <summary>엘리트로 지정되지 않은 일반 전투 스테이지인지 확인합니다.</summary>
+    private bool IsNormalCombatStage(int stageId)
+    {
+        return nodeSettings.IsEliteStage(stageId) == false;
     }
 }

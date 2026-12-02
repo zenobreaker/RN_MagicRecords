@@ -265,6 +265,14 @@ public sealed class EventDataBase : DataBase
 
     public int GetRandomEventID(int chapter)
     {
+        return GetRandomEventID(chapter, null);
+    }
+
+    /// <summary>
+    /// 챕터에 등장 가능한 이벤트 중 하나를 반환합니다. 가중치 함수가 없으면 균등 확률로 선택합니다.
+    /// </summary>
+    public int GetRandomEventID(int chapter, Func<int, float> weightSelector)
+    {
         // 이번 맵 생성에서 뽑힐 수 있는 후보군 풀(Pool)
         List<int> validEventPool = new List<int>();
 
@@ -288,7 +296,57 @@ public sealed class EventDataBase : DataBase
         }
 
         // 4. 합쳐진 후보군 중에서 무작위로 하나 픽!
-        int randomIndex = UnityEngine.Random.Range(0, validEventPool.Count);
-        return validEventPool[randomIndex];
+        if (weightSelector == null)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, validEventPool.Count);
+            return validEventPool[randomIndex];
+        }
+
+        return PickWeightedEventID(chapter, validEventPool, weightSelector);
+    }
+
+    /// <summary>가중치가 0 이하인 이벤트를 제외하고 남은 가중치 비율로 이벤트를 선택합니다.</summary>
+    private static int PickWeightedEventID(int chapter, List<int> eventPool, Func<int, float> weightSelector)
+    {
+        List<float> weights = new List<float>(eventPool.Count);
+        float totalWeight = 0f;
+        foreach (int eventId in eventPool)
+        {
+            float weight = weightSelector(eventId);
+            if (float.IsNaN(weight) || float.IsInfinity(weight) || weight < 0f)
+            {
+                weight = 0f;
+            }
+
+            weights.Add(weight);
+            totalWeight += weight;
+        }
+
+        if (totalWeight <= 0f)
+        {
+            Debug.LogWarning($"[EventDataBase] 챕터 {chapter}의 이벤트 가중치 합이 0입니다.");
+            return -1;
+        }
+
+        float roll = UnityEngine.Random.value * totalWeight;
+        for (int i = 0; i < eventPool.Count; i++)
+        {
+            roll -= weights[i];
+            if (roll < 0f)
+            {
+                return eventPool[i];
+            }
+        }
+
+        // Random.value가 1이거나 부동소수 오차로 남은 경우 마지막 유효 후보를 사용한다.
+        for (int i = eventPool.Count - 1; i >= 0; i--)
+        {
+            if (weights[i] > 0f)
+            {
+                return eventPool[i];
+            }
+        }
+
+        return -1;
     }
 }

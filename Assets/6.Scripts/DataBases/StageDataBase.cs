@@ -375,6 +375,31 @@ public sealed class StageDataBase : DataBase
         return -1;
     }
 
+    /// <summary>
+    /// 챕터 일반 전투 스테이지 중 조건을 만족하는 스테이지 ID를 무작위로 반환합니다. 없으면 -1입니다.
+    /// </summary>
+    public int GetRandomStageIDByChapter(int chapter, System.Predicate<int> filter)
+    {
+        if (filter == null)
+        {
+            return GetRandomStageIDByChater(chapter);
+        }
+
+        if (stageChapterTable.TryGetValue(chapter, out List<int> ids) == false)
+        {
+            return -1;
+        }
+
+        List<int> candidates = ids.FindAll(filter);
+        if (candidates.Count == 0)
+        {
+            return -1;
+        }
+
+        int randIndex = Random.Range(0, candidates.Count);
+        return candidates[randIndex];
+    }
+
     public StageInfo GetStageInfo(int stageID)
     {
         if (stageInfoTable.TryGetValue(stageID, out StageInfo stageInfo))
