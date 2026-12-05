@@ -56,12 +56,14 @@ public class MovementComponent : MonoBehaviour
     private StateComponent state;
     private Rigidbody rigid;
     private LaunchComponent launch;
+    private SkillComponent skills;
     private bool IsStateMovementBlocked
     {
         get
         {
-            return state != null &&
-        (state.DamagedMode || state.DeadMode || state.StopMode);
+            return (state != null &&
+                (state.ActionMode || state.DamagedMode || state.DeadMode || state.StopMode)) ||
+                skills.SafeInvoke(value => value.IsCurrentSkillCasting);
         }
     }
     #endregion
@@ -90,6 +92,7 @@ public class MovementComponent : MonoBehaviour
         visual = GetComponentInChildren<CharacterVisual>();
         rigid = GetComponent<Rigidbody>();
         launch = GetComponent<LaunchComponent>();
+        skills = GetComponent<SkillComponent>();
 
         ownerColliders = GetComponentsInChildren<Collider>();
 

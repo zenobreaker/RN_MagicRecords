@@ -20,6 +20,7 @@ public class PiercingDrillProjectile
     private GameObject attachedTarget;
     private bool drillDefaultsCached;
     private float defaultDrillingSpeedRatio;
+    private float shotSpeed;
     private readonly List<Collider> tickTargets = new List<Collider>();
 
     public bool IsAttached
@@ -34,7 +35,7 @@ public class PiercingDrillProjectile
         get
         {
             return isAttached ? 0f :
-        force * (currentTargets.Count > 0 ? drillingSpeedRatio : 1f);
+                shotSpeed * (currentTargets.Count > 0 ? drillingSpeedRatio : 1f);
         }
     }
 
@@ -63,6 +64,10 @@ public class PiercingDrillProjectile
         tickTimer = 0f;
         isAttached = false;
         attachedTarget = null;
+        // 풀 재사용 횟수와 무관하게 매 발사의 기준 속도를 원본 값에서 확정합니다.
+        shotSpeed = DefaultForce;
+        rigid.linearVelocity = transform.forward * shotSpeed;
+        rigid.angularVelocity = Vector3.zero;
     }
 
     protected override void OnProjectileDespawned()
@@ -74,6 +79,7 @@ public class PiercingDrillProjectile
         drillingSpeedRatio = defaultDrillingSpeedRatio;
         isAttached = false;
         attachedTarget = null;
+        shotSpeed = 0f;
     }
 
     protected override void OnProjectileUpdate()

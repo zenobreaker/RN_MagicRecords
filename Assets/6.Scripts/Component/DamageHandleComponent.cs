@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 public class DamageHandleComponent : MonoBehaviour
@@ -72,6 +72,13 @@ public class DamageHandleComponent : MonoBehaviour
             }
         }
         health.SafeInvoke(v => v.Damage(value));
+        // 실제 체력이 줄어든 직접 타격만 피드백을 주며 지속 피해에는 진동하지 않습니다.
+        if (previousHealth > health.GetCurrentHP && damageEvent.IsDOTEffect() == false &&
+            damageEvent.IsStatusEffectDamage == false &&
+            (character is Player || (character is Enemy && attacker != null && attacker.GetComponent<Player>() != null)))
+        {
+            MovableCameraShaker.Instance.SafeInvoke(shaker => shaker.PlayHitImpulse());
+        }
         damageEvent.KilledTarget = previousHealth > 0f && health.GetCurrentHP <= 0f;
         if (attacker != null && attacker.TryGetComponent<ManaComponent>(out var mana))
         {

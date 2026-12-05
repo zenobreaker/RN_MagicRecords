@@ -8,14 +8,17 @@ public class ApplyDamageAction
 {
     private DamageType type;
     private float power;
+    private bool fixedDamage;
     public float Power => power;
 
 
 
-    public ApplyDamageAction(DamageType type = DamageType.NORMAL, float power = 0.0f)
+    /// <param name="fixedDamage">true이면 중독도 최대 체력 비례 대신 고정 피해(power * 중첩)를 줍니다.</param>
+    public ApplyDamageAction(DamageType type = DamageType.NORMAL, float power = 0.0f, bool fixedDamage = false)
     {
         this.type = type;
         this.power = power;
+        this.fixedDamage = fixedDamage;
     }
 
     public void Execute(GameObject target, GameObject caster, int stackCount)
@@ -34,7 +37,14 @@ public class ApplyDamageAction
         {
             case DamageType.DOT_POISON:
                 evt.IgnoreDefenseRate = 1.0f;
-                evt.MaxHPRatio = (finalPower * stackCount) * 0.01f;
+                if (fixedDamage)
+                {
+                    evt.BaseDamage = finalPower * stackCount;
+                }
+                else
+                {
+                    evt.MaxHPRatio = (finalPower * stackCount) * 0.01f;
+                }
                 break;
             case DamageType.DOT_BURN:
                 evt.IgnoreDefenseRate = 0.0f;

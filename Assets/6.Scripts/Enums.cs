@@ -349,8 +349,9 @@ public enum EventRewardType
     BUFF,
 
     ARCHIVE_SAVE,
-    ARCHIVE_LOAD
+    ARCHIVE_LOAD,
 
+    CURRENCY,
 }
 
 public enum EventActionType
@@ -406,6 +407,15 @@ public enum EventActionParam
     RECORD_SHOP,
     CURSE_SHOP,
     DRAFT_3,
+
+    // Event Debuff : 다음 전투 시작 시 무작위 디버프 적용
+    RANDOM_DEBUFF,
+
+    // Combat : 보상을 먼저 지급한 뒤 전투 진행
+    STAGE_REWARD_FIRST,
+
+    MODIFY_RECORD,
+    OWNED_PASSIVE,
 }
 
 ///////////////////////////////////////////////////////////////////////////////

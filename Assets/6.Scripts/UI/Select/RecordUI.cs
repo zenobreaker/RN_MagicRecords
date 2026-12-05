@@ -18,6 +18,8 @@ public class RecordUI : UIPopUp
     private List<RecordCard> cards = new();
 
     private bool cachedRerollFlag;
+    private System.Func<RecordData, bool> selectionHandler;
+    private System.Action<RecordData> selectionCompleted;
 
     /// <summary>튜토리얼의 첫 레코드는 선택을 완료한 후에만 닫을 수 있습니다.</summary>
     public override void CloseUI()
@@ -59,6 +61,9 @@ public class RecordUI : UIPopUp
 
     public void SetData(List<RecordData> options, bool canReroll, RecordUIMode mode = RecordUIMode.DRAFT)
     {
+        selectionHandler = null;
+        selectionCompleted = null;
+        selectCard = null;
         cachedRerollFlag = canReroll;
         currentMode = mode;
         cards.Clear();
@@ -67,6 +72,7 @@ public class RecordUI : UIPopUp
         {
             rm = AppManager.Instance.GetRecordManager();
         }
+        rm.SafeInvoke(manager => manager.SelectedRecords.Clear());
 
         // 전달받은 데이터 수만큼 카드 배치
         InitReplaceContentObject(options.Count);
@@ -118,6 +124,13 @@ public class RecordUI : UIPopUp
         ShowPopUp();
     }
 
+    /// <summary>이벤트 전용 선택은 기존 카드 UI를 사용하고 확인 시에만 처리합니다.</summary>
+    public void SetSelectionHandler(System.Func<RecordData, bool> handler, System.Action<RecordData> completed)
+    {
+        selectionHandler = handler;
+        selectionCompleted = completed;
+    }
+
     private void Card_Clicked(RecordCard card)
     {
         if (card == null)
@@ -167,6 +180,23 @@ public class RecordUI : UIPopUp
 
     private void OnCompleteSelectRecord()
     {
+        if (selectionHandler != null)
+        {
+            RecordData selected = selectCard.SafeInvoke(card => card.myData);
+            if (selected == null || selectionHandler(selected) == false)
+            {
+                return;
+            }
+
+            var completed = selectionCompleted;
+            selectionHandler = null;
+            selectionCompleted = null;
+            rm.SafeInvoke(manager => manager.SelectedRecords.Clear());
+            CloseUI();
+            completed?.Invoke(selected);
+            return;
+        }
+
         if (rm == null)
         {
             return;

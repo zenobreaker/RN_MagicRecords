@@ -49,6 +49,17 @@ public sealed class SkillComponent : ActionComponent
     // 장착 스킬 정보
     private Dictionary<string, ActiveSkill> skillSlotTable;
 
+    /// <summary>동시 사용 스킬을 제외한 현재 행동의 시전 대기 여부입니다.</summary>
+    public bool IsCurrentSkillCasting
+    {
+        get
+        {
+            return string.IsNullOrEmpty(currentSlotName) == false && skillSlotTable != null &&
+                skillSlotTable.TryGetValue(currentSlotName, out var skill) &&
+                skill != null && skill.IsActive && skill.IsCasting;
+        }
+    }
+
     // 어떤 인터페이스든 구현체를 저장
     private readonly Dictionary<Type, object> capabilityTable = new();
 

@@ -15,10 +15,15 @@ public class RuntimeHomingBehaviour : MonoBehaviour
     private float currentSpeed;
     private bool prioritizeHighestGrade;
     private bool isInitialized = false;
+    private bool useFixedTargetPosition;
+    private Vector3 fixedTargetPosition;
+    private Vector3 fixedApproachDirection;
+    private Vector3 previousPosition;
 
     // 💡 패시브 모듈이 풀에서 꺼낼 때마다 호출해주는 초기화 함수
     public void Setup(float radius, float turnSpeed, LayerMask enemyLayer, HashSet<GameObject> ignores,
-        Transform targetSearchOrigin = null, bool prioritizeHighestGrade = false)
+        Transform targetSearchOrigin = null, bool prioritizeHighestGrade = false,
+        bool useFixedTargetPosition = false)
     {
         this.radius = radius;
         this.turnSpeed = turnSpeed;
@@ -26,6 +31,7 @@ public class RuntimeHomingBehaviour : MonoBehaviour
         this.ignores = ignores; // 부모 투사체의 실시간 무시 목록 참조
         this.targetSearchOrigin = targetSearchOrigin;
         this.prioritizeHighestGrade = prioritizeHighestGrade;
+        this.useFixedTargetPosition = useFixedTargetPosition;
 
         if (rb == null)
         {
@@ -39,12 +45,32 @@ public class RuntimeHomingBehaviour : MonoBehaviour
 
         FindClosestEnemy();
         isInitialized = true;
+        if (useFixedTargetPosition)
+        {
+            // 최초 대상의 지점만 기억하며, 대상이 없어도 이후 재탐색하지 않습니다.
+            isInitialized = targetEnemy != null;
+            if (targetEnemy != null)
+            {
+                fixedTargetPosition = targetEnemy.position;
+                fixedTargetPosition.y = 0f;
+                previousPosition = transform.position;
+                previousPosition.y = 0f;
+                fixedApproachDirection = (fixedTargetPosition - previousPosition).normalized;
+            }
+            targetEnemy = null;
+        }
     }
 
     private void FixedUpdate()
     {
         if (isInitialized == false || rb == null)
         {
+            return;
+        }
+
+        if (useFixedTargetPosition)
+        {
+            GuideToFixedPosition();
             return;
         }
 
@@ -101,6 +127,48 @@ public class RuntimeHomingBehaviour : MonoBehaviour
         }
     }
 
+    /// <summary>최초 목표의 수평 위치까지만 유도하고 통과 후에는 현재 방향으로 진행합니다.</summary>
+    private void GuideToFixedPosition()
+    {
+        if (drillProjectile != null && drillProjectile.IsAttached)
+        {
+            isInitialized = false;
+            return;
+        }
+
+        Vector3 position = transform.position;
+        position.y = 0f;
+        Vector3 offset = fixedTargetPosition - position;
+        Vector3 traveled = position - previousPosition;
+        float progress = traveled.sqrMagnitude > 0f
+            ? Mathf.Clamp01(Vector3.Dot(fixedTargetPosition - previousPosition, traveled) / traveled.sqrMagnitude)
+            : 0f;
+        Vector3 closest = previousPosition + traveled * progress;
+        previousPosition = position;
+
+        // 한 물리 프레임에 목표를 지나쳐도 되돌아가거나 목표 주위를 선회하지 않습니다.
+        if ((fixedTargetPosition - closest).sqrMagnitude <= 0.0625f ||
+            Vector3.Dot(offset, fixedApproachDirection) <= 0f)
+        {
+            isInitialized = false;
+            return;
+        }
+
+        Vector3 velocity = rb.linearVelocity;
+        Vector3 horizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
+        float speed = horizontalVelocity.magnitude;
+        if (speed <= 0.001f)
+        {
+            return;
+        }
+
+        Vector3 direction = Vector3.Slerp(horizontalVelocity / speed, offset.normalized,
+            Time.fixedDeltaTime * turnSpeed).normalized;
+        // 기존 탄속 및 관통 감속을 그대로 유지하고 수직 운동에는 개입하지 않습니다.
+        rb.linearVelocity = direction * speed + Vector3.up * velocity.y;
+        transform.rotation = Quaternion.LookRotation(direction);
+    }
+
     private void FindClosestEnemy()
     {
         Vector3 searchOrigin = targetSearchOrigin != null
@@ -154,5 +222,10 @@ public class RuntimeHomingBehaviour : MonoBehaviour
         targetEnemy = null;
         targetSearchOrigin = null;
         ignores = null; // 참조 해제
+        currentSpeed = 0f;
+        useFixedTargetPosition = false;
+        fixedTargetPosition = Vector3.zero;
+        fixedApproachDirection = Vector3.zero;
+        previousPosition = Vector3.zero;
     }
 }

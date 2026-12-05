@@ -151,7 +151,7 @@ public sealed class RecordMythBulletModule : RecordEventModule
         int mode = projectile.ConsumedBullets[0].recordMode;
         if (mode == 1)
         {
-            AddHoming(projectile);
+            AddHoming(projectile, true);
         }
         else if (mode == 2 && projectile is IProjectile pierce)
         {
@@ -183,13 +183,14 @@ public sealed class RecordMythBulletModule : RecordEventModule
         }
     }
 
-    private void AddHoming(BaseProjectile projectile)
+    private void AddHoming(BaseProjectile projectile, bool useFixedTargetPosition = false)
     {
         if (projectile.TryGetComponent<RuntimeHomingBehaviour>(out var homing) == false)
         {
             homing = projectile.gameObject.AddComponent<RuntimeHomingBehaviour>();
         }
-        homing.Setup(homingRadius, homingTurnSpeed, LayerMask.GetMask("Enemy"), projectile.Ignores);
+        homing.Setup(homingRadius, homingTurnSpeed, LayerMask.GetMask("Enemy"), projectile.Ignores,
+            useFixedTargetPosition: useFixedTargetPosition);
     }
 
     private void Split(BaseProjectile projectile, GameObject firstTarget, Vector3 position)
