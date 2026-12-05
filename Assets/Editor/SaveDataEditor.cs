@@ -26,6 +26,7 @@ public static class SaveDataEditor
             DeleteFile("invetory.json");
             DeleteFile("learnskill.json");
             DeleteFile("record.json");
+            DeleteFile("recordArchive.json");
             Debug.Log("<color=red><b>모든 세이브 데이터가 삭제되었습니다.</b></color>");
         }
     }
@@ -74,6 +75,7 @@ public static class SaveDataEditor
     public static void DeleteRecord()
     {
         DeleteFile("record.json");
+        DeleteFile("recordArchive.json");
         Debug.Log("레코드 데이터가 삭제되었습니다.");
     }
 

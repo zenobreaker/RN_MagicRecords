@@ -943,12 +943,12 @@
     {
       "key": "evt_1003_c1",
       "kr": "간단한 수리를 요청한다. (탐사코인 소모 20)",
-      "en": "Request a repair. (Consume Explorere Coin 20)"
+      "en": "Request a simple repair. (Consume 20 Explore Coins)"
     },
     {
       "key": "evt_1003_c2",
-      "kr": "완벽한 수리를 요청한다. (탐사코인 120개 소모)",
-      "en": "Greet and pass by."
+      "kr": "완벽한 수리를 요청한다. (탐사코인 100개 소모)",
+      "en": "Request a complete repair. (Consume 100 Explore Coins)"
     },
     {
       "key": "evt_1003_c3",
@@ -1171,6 +1171,21 @@
       "en": "Leave the place."
     },
     {
+      "key": "evt_1010_r1",
+      "kr": "정지한 거리 사이를 걸으며 흩어진 기록들을 주워 담습니다. 이 도시의 시간이 멈춘 덕분에 모든 것이 그날 그대로 남아 있군요.",
+      "en": "You walk through the frozen streets, gathering scattered Records. Because time stopped here, everything remains exactly as it was that day."
+    },
+    {
+      "key": "evt_1010_r2",
+      "kr": "측정기가 요란하게 울립니다. 도시를 붙잡아 둔 코로니움의 힘이 당신의 기술에 스며드는 것 같습니다.",
+      "en": "The gauge rattles wildly. The Coronium power holding this city in place seems to seep into your skills."
+    },
+    {
+      "key": "evt_1010_r3",
+      "kr": "멈춘 시간 속에 오래 머물 이유는 없겠죠. 뒤를 돌아보니 도시는 여전히 숨을 죽이고 있습니다.",
+      "en": "There's no reason to linger in frozen time. When you look back, the city is still holding its breath."
+    },
+    {
       "key": "evt_1011_c1",
       "kr": "조사한다.",
       "en": "Investigate."
@@ -1203,127 +1218,127 @@
     {
       "key": "evt_name_1012",
       "kr": "기억의 환승역",
-      "en": ""
+      "en": "Memory Transfer Station"
     },
     {
       "key": "evt_desc_1012",
       "kr": "오래된 환승 시설에 도착했습니다. 수많은 메모리 드론들이 멈춰 선 채, 주인을 잃은 기록을 품고 있습니다. 아직 작동하는 단말기 하나가 당신의 접속을 기다립니다.",
-      "en": ""
+      "en": "You arrive at an old transfer facility. Countless Memory Drones stand frozen, holding records that have lost their owners. A single terminal, still running, awaits your connection."
     },
     {
       "key": "evt_1012_c1",
       "kr": "다른 기억으로 접속한다. (탐사 코인 50 소모)",
-      "en": ""
+      "en": "Connect to another memory. (Consume 50 Explore Coins)"
     },
     {
       "key": "evt_1012_c2",
       "kr": "남겨진 기록을 회수한다.",
-      "en": ""
+      "en": "Retrieve the records left behind."
     },
     {
       "key": "evt_1012_c3",
       "kr": "접속을 해제하고 떠난다.",
-      "en": ""
+      "en": "Disconnect and leave."
     },
     {
       "key": "evt_1012_r1",
       "kr": "낯선 기억이 당신의 회로를 타고 흐릅니다. 방금 전까지 익숙했던 동작이 어쩐지 생소하군요. 그래도 곧 익숙해질 겁니다.",
-      "en": ""
+      "en": "Unfamiliar memories flow through your circuits. Movements that felt natural a moment ago now seem strange. Still, you'll get used to them soon."
     },
     {
       "key": "evt_1012_r2",
       "kr": "주인을 기다리던 기록들은 끝내 전달되지 못했습니다. 쓸 만한 부품만이라도 챙겨두죠. 어쩌면 누군가에게 도움이 될지도 모릅니다.",
-      "en": ""
+      "en": "The records waiting for their owners were never delivered. You might as well take the usable parts. Perhaps they will help someone."
     },
     {
       "key": "evt_1012_r3",
       "kr": "모든 기억을 들여다볼 필요는 없겠죠. 당신은 낯선 목소리들을 뒤로하고 발걸음을 옮깁니다.",
-      "en": ""
+      "en": "There's no need to look into every memory. You leave the unfamiliar voices behind and move on."
     },
     {
       "key": "evt_name_1013",
       "kr": "돌아오지 못한 메모리 드론",
-      "en": ""
+      "en": "The Memory Drone That Never Returned"
     },
     {
       "key": "evt_desc_1013",
       "kr": "부서진 메모리 드론 한 기가 나무뿌리 사이에 끼어 있습니다. 수백 년은 지났을 법한 기체에서 희미한 신호가 반복됩니다. 중앙 아카이브로 향하던 기록이 아직 남아 있는 모양입니다.",
-      "en": ""
+      "en": "A broken Memory Drone is wedged between tree roots. A faint signal repeats from a frame that must be centuries old. It seems the records bound for the Central Archive still remain."
     },
     {
       "key": "evt_1013_c1",
       "kr": "미전송 기록을 재생한다.",
-      "en": ""
+      "en": "Play the untransmitted records."
     },
     {
       "key": "evt_1013_c2",
       "kr": "봉인된 기록을 복구한다. (탐사 코인 60 소모)",
-      "en": ""
+      "en": "Restore the sealed records. (Consume 60 Explore Coins)"
     },
     {
       "key": "evt_1013_c3",
       "kr": "드론을 그대로 둔다.",
-      "en": ""
+      "en": "Leave the drone as it is."
     },
     {
       "key": "evt_1013_r1",
       "kr": "드론의 마지막 임무가 당신에게 전달됩니다. 누군가 끝내 전하지 못한 이야기가 이제야 목적지를 찾았군요.",
-      "en": ""
+      "en": "The drone's final mission is passed on to you. A story someone never managed to deliver has finally found its destination."
     },
     {
       "key": "evt_1013_r2",
       "kr": "손상된 기록을 복구하자 오래된 기술이 모습을 드러냅니다. 아카이브에 도착하지 못한 것이 오히려 다행이었을지도 모르겠군요.",
-      "en": ""
+      "en": "As you restore the damaged records, an old technology reveals itself. Perhaps it was fortunate that they never reached the Archive."
     },
     {
       "key": "evt_1013_r3",
       "kr": "드론은 여전히 같은 신호를 반복합니다. 언젠가 이 기록을 기다리는 누군가가 찾아올지도 모르죠.",
-      "en": ""
+      "en": "The drone keeps repeating the same signal. Someday, someone waiting for these records may come to find it."
     },
     {
       "key": "evt_name_1014",
       "kr": "미정산 복구 보수",
-      "en": ""
+      "en": "Unsettled Restoration Pay"
     },
     {
       "key": "evt_desc_1014",
       "kr": "버려진 복구 작업소에서 아직 작동하는 정산 단말기를 발견했습니다. 화면에는 오래전에 완료된 작업들의 보수가 수령되지 않은 채 남아 있습니다. 단말기는 당신을 새로운 작업자로 인식한 모양입니다.",
-      "en": ""
+      "en": "In an abandoned restoration workshop, you find a payment terminal that still works. The screen shows unclaimed pay for jobs completed long ago. The terminal seems to recognize you as a new worker."
     },
     {
       "key": "evt_1014_c1",
       "kr": "확인된 보수를 수령한다.",
-      "en": ""
+      "en": "Collect the confirmed pay."
     },
     {
       "key": "evt_1014_c2",
       "kr": "미확인 보수까지 청구한다. (성공 확률 55%)",
-      "en": ""
+      "en": "Claim the unconfirmed pay as well. (55% success chance)"
     },
     {
       "key": "evt_1014_c3",
       "kr": "정산 기록을 무시한다.",
-      "en": ""
+      "en": "Ignore the payment records."
     },
     {
       "key": "evt_1014_r1",
       "kr": "정산이 완료되었습니다. 수백 년 묵은 보수치고는 적은 편이지만, 없는 것보다는 낫겠죠.",
-      "en": ""
+      "en": "Payment complete. It's not much for pay that is centuries old, but it's better than nothing."
     },
     {
       "key": "evt_1014_r2",
       "kr": "단말기가 잠시 멈추더니 승인 표시를 띄웁니다. 예상보다 많은 보수가 지급되었습니다. 오래된 시스템도 가끔은 너그러워지는군요.",
-      "en": ""
+      "en": "The terminal pauses, then displays an approval mark. You have been paid more than expected. Even old systems can be generous sometimes."
     },
     {
       "key": "evt_1014_f2",
       "kr": "정산 오류. 미확인 작업 내역이 모두 삭제되었습니다. 단말기는 아무 일도 없었다는 듯 대기 화면으로 돌아갑니다.",
-      "en": ""
+      "en": "Payment error. All unconfirmed job records have been deleted. The terminal returns to its standby screen as if nothing happened."
     },
     {
       "key": "evt_1014_r3",
       "kr": "남의 보수를 함부로 가져갈 필요는 없겠죠. 단말기는 여전히 오래된 작업자의 귀환을 기다립니다.",
-      "en": ""
+      "en": "There's no need to take someone else's pay. The terminal still awaits the return of its old workers."
     },
     {
       "key": "record_name_1",

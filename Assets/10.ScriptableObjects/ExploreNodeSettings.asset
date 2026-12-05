@@ -25,7 +25,7 @@ MonoBehaviour:
     eliteStageIds: 
   chapters:
   - chapter: 1
-    levelCount: 6
+    levelCount: 8
     minBranchCount: 2
     maxBranchCount: 3
     eventChance: 0.25
@@ -41,6 +41,6 @@ MonoBehaviour:
     eventChance: 0.25
     eventMinLevel: 2
     eventWeights: []
-    eliteChance: 0
+    eliteChance: 0.2
     eliteMinLevel: 2
-    eliteStageIds: 
+    eliteStageIds: 411f0000
