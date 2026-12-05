@@ -200,6 +200,14 @@ public class UIPopupEventScreen : UIPopUp
             return;
         }
 
+        if (choice.ActionType == EventActionType.ARCHIVE_SAVE ||
+            choice.ActionType == EventActionType.ARCHIVE_LOAD ||
+            choice.ActionParam == EventActionParam.OWNED_PASSIVE)
+        {
+            OpenEventRecordSelection(choice);
+            return;
+        }
+
         currentResult =
                     EventChoiceExecutor.Execute(choice);
 
@@ -210,6 +218,100 @@ public class UIPopupEventScreen : UIPopUp
 
         isProcessingChoice = true;
         ProcessRewardAndResult(currentResult);
+    }
+
+    /// <summary>보관·인계·패시브 강화는 대상 선택을 확정한 뒤 비용과 결과를 처리합니다.</summary>
+    private void OpenEventRecordSelection(EventChoice choice)
+    {
+        if (recordManager == null || EventCostChecker.CanAfford(choice) == false)
+        {
+            return;
+        }
+
+        List<RecordData> options = choice.ActionType == EventActionType.ARCHIVE_SAVE
+            ? recordManager.GetArchivableRecords()
+            : choice.ActionType == EventActionType.ARCHIVE_LOAD
+                ? recordManager.GetInheritableRecords()
+                : recordManager.GetUpgradeablePassiveRecords();
+        if (options.Count == 0)
+        {
+            return;
+        }
+
+        var popup = UIManager.Instance.SafeInvoke(ui => ui.OpenUI<RecordUI>(true));
+        if (popup == null)
+        {
+            return;
+        }
+
+        isProcessingChoice = true;
+        popup.SetData(options, false, RecordUIMode.SELECT_OWNED);
+        Action onClosed = null;
+        onClosed = () =>
+        {
+            popup.SafeInvoke(ui => ui.UIClosed -= onClosed);
+            if (currentResult == null)
+            {
+                isProcessingChoice = false;
+            }
+        };
+        popup.UIClosed += onClosed;
+        popup.SetSelectionHandler(selected =>
+        {
+            if (EventCostChecker.CanAfford(choice) == false)
+            {
+                return false;
+            }
+
+            bool applied;
+            if (choice.ActionType == EventActionType.ARCHIVE_SAVE)
+            {
+                applied = recordManager.TryArchiveRecord(selected);
+            }
+            else if (choice.ActionType == EventActionType.ARCHIVE_LOAD)
+            {
+                applied = recordManager.TryInheritRecord(selected);
+            }
+            else
+            {
+                applied = selected.type == RecordType.PASSIVE && recordManager.TryUpgradeEventRecord(selected);
+            }
+            if (applied == false)
+            {
+                return false;
+            }
+
+            EventCostProcessor.PayCost(choice, null);
+            AppManager.Instance.SafeInvoke(app => app.SaveIfDirty());
+            currentResult = new EventExecutionResult
+            {
+                IsSuccess = true,
+                Choice = choice,
+                NeedCombat = false
+            };
+            return true;
+        }, selected =>
+        {
+            string detail = choice.ActionParam == EventActionParam.OWNED_PASSIVE
+                ? UpgradeResultText(selected) : null;
+            ProcessRewardAndResult(currentResult, true, detail);
+        });
+    }
+
+    /// <summary>강화 결과에 실제 대상 이름과 강화 후 레벨을 표시합니다.</summary>
+    private static string UpgradeResultText(RecordData record)
+    {
+        int level = Mathf.Max(1, record.ownedLevels);
+        var records = AppManager.Instance.SafeInvoke(app => app.GetRecordManager());
+        if (records != null)
+        {
+            // 최대 레벨에서는 강화 가능 여부가 false여도 현재 레벨은 반환됩니다.
+            records.TryGetUpgradeLevel(record, out int currentLevel, out _);
+            level = Mathf.Max(level, currentLevel);
+        }
+        string name = LocalizationManager.Instance.SafeInvoke(localization => localization.GetText(record.recordName), record.recordName);
+        string format = UIRecordSkillUpPopUp.Text("ui_event_record_upgraded", "{0} 강화 완료 · Lv.{1}");
+        return string.Format(format, name, level);
     }
 
     private void ResumePendingChoice()
@@ -228,7 +330,7 @@ public class UIPopupEventScreen : UIPopUp
     }
 
     private void ProcessRewardAndResult(
-        EventExecutionResult result)
+        EventExecutionResult result, bool actionAlreadyHandled = false, string detail = null)
     {
         string resultKey =
             result.IsSuccess
@@ -238,17 +340,32 @@ public class UIPopupEventScreen : UIPopUp
         string resultText =
             LocalizationManager.Instance.GetText(resultKey);
 
-        ShowResultPhaseAsync(resultText,
-            result.Choice.ResultButtonTextKey).Forget();
-
         if (result.NeedCombat == false)
         {
             if (result.IsSuccess)
             {
-                EventActionProcessor.Execute(result.Choice);
+                if (actionAlreadyHandled == false)
+                {
+                    EventActionProcessor.Execute(result.Choice, record => detail = UpgradeResultText(record));
+                }
                 EventRewardProcessor.GiveReward(result.Choice);
             }
+            else
+            {
+                EventRewardProcessor.GiveFailPenalty(result.Choice);
+            }
         }
+        else if (result.Choice.ActionParam == EventActionParam.STAGE_REWARD_FIRST)
+        {
+            // 보상을 먼저 지급하고, 팝업을 닫을 때 전투로 진입합니다.
+            EventRewardProcessor.GiveReward(result.Choice);
+        }
+
+        if (string.IsNullOrEmpty(detail) == false)
+        {
+            resultText += "\n\n" + detail;
+        }
+        ShowResultPhaseAsync(resultText, result.Choice.ResultButtonTextKey).Forget();
     }
 
 
@@ -348,7 +465,9 @@ public class UIPopupEventScreen : UIPopUp
 
         isClosing = true; // 이후 로직 진입 잠금
         CancelTypingTask();
-        UIManager.Instance.CloseTopUI();
+        // OnDisable에서 동일 노드를 다시 완료하지 않도록 먼저 완료 책임을 가져옵니다.
+        isStageCleared = true;
+        UIManager.Instance.CloseSpecificUI(this);
         // 💡 팝업이 완전히 닫힐 때, 보류해둔 전투가 있다면 ExploreManager에게 지시합니다!
         var exploreManager = AppManager.Instance.GetExploreManager();
         if (exploreManager != null)
