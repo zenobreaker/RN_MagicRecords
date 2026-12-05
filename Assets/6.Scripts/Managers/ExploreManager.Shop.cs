@@ -10,14 +10,22 @@ public sealed partial class ExploreManager
     private readonly Dictionary<int, HealthPointComponent> liveHealth = new();
     private bool purchasing;
 
-    // Reuse event 1012's candidates. Shop entry/replacement is free; upgrades retain their own cost.
+    [Tooltip("상점 스킬 교체 화면에 처음 제시할 후보 수입니다. 교체 자체는 무료이며 강화 비용은 별도로 계산합니다.")]
+    [SerializeField, Min(1)] private int shopSwapCandidateCount = 3;
+
+    /// <summary>상점 교체 설정은 탐사 이벤트의 선택지 변경과 독립적으로 구성합니다.</summary>
     public EventChoice ShopSwapChoice
     {
         get
         {
-            return DataBaseManager.Instance.SafeInvoke(database => database.GetEventInfo(1012, includeInactive: true))?.eventChoices
-        .FirstOrDefault(c => c.ChoiceIsActive && c.ActionType == EventActionType.RECORD_SKILL_UP &&
-            c.ActionParam == EventActionParam.DRAFT_3);
+            return new EventChoice
+            {
+                ChoiceIsActive = true,
+                ActionType = EventActionType.RECORD_SKILL_UP,
+                ActionParam = EventActionParam.DRAFT_3,
+                ActionValue = Mathf.Max(1, shopSwapCandidateCount),
+                CostType = EventCostType.NONE
+            };
         }
     }
 
@@ -304,10 +312,6 @@ public sealed partial class ExploreManager
                     AppManager.Instance.GetRecordManager().GetShopCandidates().Any(r => r.id == offer.recordId) == false)
         {
             error = "현재 구매할 수 없는 레코드입니다.";
-        }
-        else if (offer.kind == ExploreShopKind.SkillSwap && ShopSwapChoice == null)
-        {
-            error = "스킬 교체 정보를 불러올 수 없습니다.";
         }
         else if (offer.kind == ExploreShopKind.CharacterLevelUp &&
                     (RunStatus != RunStatus.MidRun || CurrentSetupData == null || CurrentSetupData.HasCharacter == false ||

@@ -172,6 +172,10 @@ public sealed class StageManager : MonoBehaviour
                 {
                     await UniTask.NextFrame(cancellationToken: token);
                     await SceneLoadingController.CompleteStagePreparationAsync(token);
+
+                    // 탐사 이벤트에서 예약한 버프·디버프는 로딩이 끝난 첫 웨이브부터 적용합니다.
+                    explore.ApplyReservedBattleEffects(
+                        PlayerManager.Instance.SafeInvoke(manager => manager.GetCurrentPlayer()));
                 }
                 stageState = StageState.Battle;
                 OnProcessBattle?.Invoke();

@@ -118,6 +118,13 @@ public sealed class RecordSaveListData
     public int highestRarityMissCount;
 }
 
+[System.Serializable]
+public sealed class RecordArchiveSaveData
+{
+    public int catalogVersion = 1;
+    public List<RecordSaveData> records = new();
+}
+
 public static class SaveManager
 {
     private const string TutorialCompletedKey = "Tutorial.Completed.v1";
@@ -153,6 +160,37 @@ public static class SaveManager
     }
 
     private static string playerDataPath => Path.Combine(SaveDirectory, "playerdata.json");
+    private static string recordArchivePath => Path.Combine(SaveDirectory, "recordArchive.json");
+
+    /// <summary>보관 레코드는 탐사 초기화와 분리하여 플레이어 데이터와 같은 위치에 저장합니다.</summary>
+    public static void SaveRecordArchive(RecordArchiveSaveData data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(SaveDirectory);
+        File.WriteAllText(recordArchivePath, JsonUtility.ToJson(data, true));
+    }
+
+    /// <summary>별도 보관 파일이 없을 때만 기존 record.json의 인계 목록을 이전합니다.</summary>
+    public static RecordArchiveSaveData LoadRecordArchive(RecordSaveListData legacy)
+    {
+        if (File.Exists(recordArchivePath))
+        {
+            return JsonUtility.FromJson<RecordArchiveSaveData>(File.ReadAllText(recordArchivePath))
+                ?? new RecordArchiveSaveData();
+        }
+
+        var data = new RecordArchiveSaveData
+        {
+            catalogVersion = legacy?.catalogVersion ?? 1,
+            records = legacy?.transferedrecordIDs ?? new List<RecordSaveData>()
+        };
+        SaveRecordArchive(data);
+        return data;
+    }
 
     /// <summary>튜토리얼 이력을 별도 파일에서 읽고 이전 저장 형식은 최초 한 번만 이전합니다.</summary>
     public static PlayerData LoadPlayerData()

@@ -117,6 +117,13 @@ public sealed class RecordManager : MonoBehaviour
         {
             ApplySavedRecords(saveData);
         }
+
+        RecordArchiveSaveData archive = SaveManager.LoadRecordArchive(saveData);
+        transferInventory.ClearAll();
+        foreach (RecordSaveData saved in archive.records ?? new List<RecordSaveData>())
+        {
+            transferInventory.AddRecord(RestoreRecord(saved, archive.catalogVersion));
+        }
     }
 
     private void ApplySavedRecords(RecordSaveListData saveData)
@@ -139,12 +146,6 @@ public sealed class RecordManager : MonoBehaviour
             {
                 recordInventory.AddRecord(restored);
             }
-        }
-
-        // 다음 회차로 인계된 레코드 복구
-        foreach (RecordSaveData transferInfo in saveData.transferedrecordIDs)
-        {
-            transferInventory.AddRecord(RestoreRecord(transferInfo, saveData.catalogVersion));
         }
 
         isReceived = saveData.isReceived;
@@ -242,20 +243,132 @@ public sealed class RecordManager : MonoBehaviour
     // 특정 레코드를 다음 회차에 사용할 수 있도록 보내는 함수
     public void SetTranferRecord(RecordData target)
     {
-        if (target == null)
+        TryArchiveRecord(target);
+    }
+
+    /// <summary>현재 탐사에서 보관 가능한 실물 카드만 반환합니다.</summary>
+    public List<RecordData> GetArchivableRecords()
+    {
+        return recordInventory.Records.Where(record => record.id != RecordDataBase.EmptyRecordId &&
+            transferInventory.Records.Any(saved => saved.id == record.id) == false).ToList();
+    }
+
+    /// <summary>현재 직업과 보유·배타 조건에 맞는 보관 레코드만 반환합니다.</summary>
+    public List<RecordData> GetInheritableRecords()
+    {
+        return FilterDraftCandidates(transferInventory.Records, false);
+    }
+
+    /// <summary>선택한 레코드를 효과와 함께 회수하고 다음 탐사를 위한 파일에 보관합니다.</summary>
+    public bool TryArchiveRecord(RecordData record)
+    {
+        if (record == null || GetArchivableRecords().Contains(record) == false)
         {
-            return;
+            return false;
         }
 
-        var find = recordInventory.GetRecord(target.uniqueID);
-        if (find == null)
+        RecordData snapshot = record.GetData();
+        snapshot.ownedLevels = record.ownedLevels;
+        if (TrySellOwned(record) == false)
         {
-            return; // 없는 대상은 실패 TODO: 토스트 문자 띄우기
+            return false;
         }
 
-        RemoveOwnedRecord(find);
-        transferInventory.AddRecord(find);
+        transferInventory.AddRecord(snapshot);
         SaveIfDirty();
+        AppManager.Instance.SafeInvoke(app => app.SaveExploreMap());
+        return true;
+    }
+
+    /// <summary>수령에 성공한 보관 카드만 삭제해 중복 수령을 막습니다.</summary>
+    public bool TryInheritRecord(RecordData record)
+    {
+        if (record == null || GetInheritableRecords().Contains(record) == false)
+        {
+            return false;
+        }
+
+        RecordData restored = record.GetData();
+        int levels = Mathf.Max(1, record.ownedLevels);
+        restored.ownedLevels = record.ownedLevels;
+        if (GrantRecord(restored) == null)
+        {
+            return false;
+        }
+
+        if (IsRuntimePassiveRecord(record))
+        {
+            for (int i = 1; i < levels && IsRewardCandidate(restored); i++)
+            {
+                if (GrantRecord(restored) == null)
+                {
+                    break;
+                }
+            }
+        }
+
+        RemoveTransferedRecord(record);
+        AppManager.Instance.SafeInvoke(app => app.SaveExploreMap());
+        return true;
+    }
+
+    /// <summary>기존 직업·보유·배타·장착 스킬 조건을 통과한 모디파이어 후보입니다.</summary>
+    private List<RecordData> GetModifierRewardCandidates()
+    {
+        return FilterDraftCandidates(GetAllEnrichedRecordData(), true)
+            .Where(record => record.type == RecordType.MODIFY).ToList();
+    }
+
+    /// <summary>모디파이어 출력 조건을 만족하는 후보가 하나 이상 있는지 확인합니다.</summary>
+    public bool HasModifierRewardCandidate()
+    {
+        return GetModifierRewardCandidates().Count > 0;
+    }
+
+    /// <summary>기존 직업·보유·배타·장착 스킬 조건을 통과한 모디파이어를 추첨합니다.</summary>
+    public void GenerateModifierRewards(int count)
+    {
+        var candidates = GetModifierRewardCandidates();
+        SelectedRecords.Clear();
+        CurrentOptions.Clear();
+        for (int i = 0; i < Mathf.Max(1, count) && candidates.Count > 0; i++)
+        {
+            RecordData selected = PickRandomRewardRecord(candidates);
+            if (selected == null)
+            {
+                break;
+            }
+            CurrentOptions.Add(selected);
+            candidates.RemoveAll(record => record.id == selected.id);
+        }
+        if (CurrentOptions.Count == 0)
+        {
+            CurrentOptions.Add(GetEmptyRecord());
+        }
+
+        SaveIfDirty();
+        // 드래프트 선택 완료 시 RequestResume을 호출하므로 일반 드래프트와 같이 일시 정지를 요청합니다.
+        PauseManager.RequestPause();
+        UIManager.Instance.SafeInvoke(ui => ui.OpenRecordSelectPopUp(CurrentOptions, false, RecordUIMode.DRAFT));
+    }
+
+    /// <summary>실제로 보유하고 다음 레벨로 강화 가능한 패시브 레코드입니다.</summary>
+    public List<RecordData> GetUpgradeablePassiveRecords()
+    {
+        return GetUpgradeableRecords().Where(record => record.type == RecordType.PASSIVE).ToList();
+    }
+
+    /// <summary>기존 강화 로직을 적용한 뒤 레코드와 탐사 레벨을 함께 저장합니다.</summary>
+    public bool TryUpgradeEventRecord(RecordData record)
+    {
+        if (TryGetUpgradeLevel(record, out int level, out _) == false || TryUpgradeOwned(record, level) == false)
+        {
+            return false;
+        }
+
+        SaveIfDirty();
+        AppManager.Instance.SafeInvoke(app => app.SaveExploreMap());
+        return true;
     }
 
 
@@ -1186,7 +1299,10 @@ public sealed class RecordManager : MonoBehaviour
 
         foreach (RecordData data in selectedRecords)
         {
-            SetTranferRecord(data);
+            if (TryArchiveRecord(data) == false)
+            {
+                return false;
+            }
             Debug.Log($"[{data.recordName}] 레코드가 아카이브에 저장되었습니다!");
         }
 
@@ -1213,13 +1329,10 @@ public sealed class RecordManager : MonoBehaviour
 
         foreach (RecordData data in selectedRecords)
         {
-            var granted = GrantRecord(data);
-            if (granted == null)
+            if (TryInheritRecord(data) == false)
             {
-                continue;
+                return false;
             }
-
-            RemoveTransferedRecord(data);
         }
 
 
@@ -1249,10 +1362,11 @@ public sealed class RecordManager : MonoBehaviour
             });
         }
 
-        // 2. 인계된 레코드 저장
+        // 인계 목록은 탐사 저장과 별도 파일에서 관리합니다.
+        RecordArchiveSaveData archive = new RecordArchiveSaveData();
         foreach (RecordData data in transferInventory.Records)
         {
-            save.transferedrecordIDs.Add(new RecordSaveData()
+            archive.records.Add(new RecordSaveData()
             {
                 ownedLevels = data.ownedLevels,
                 recordID = data.id,
@@ -1263,6 +1377,7 @@ public sealed class RecordManager : MonoBehaviour
         save.isReceived = isReceived;
         save.highestRarityMissCount = highestRarityMissCount;
         SaveManager.SaveRecordData(save);
+        SaveManager.SaveRecordArchive(archive);
         isDirty = false;
     }
 }

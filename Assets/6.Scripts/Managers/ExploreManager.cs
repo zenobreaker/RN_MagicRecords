@@ -233,6 +233,7 @@ public sealed partial class ExploreManager : MonoBehaviour
         bCreate = false;
         eventCombatChoice = null;
         pendingEventCombatReward = null;
+        ClearReservedBattleDebuff();
         bAllCleared = false;
         Chapter = 1;
         MapNodeID = 0;
@@ -666,7 +667,9 @@ public sealed partial class ExploreManager : MonoBehaviour
             return;
         }
 
-        if (choice.ActionParam != EventActionParam.STAGE || IsEventCombat ||
+        bool isStageCombat = choice.ActionParam == EventActionParam.STAGE ||
+            choice.ActionParam == EventActionParam.STAGE_REWARD_FIRST;
+        if (isStageCombat == false || IsEventCombat ||
             GameManager.Instance == null || SceneLoadingController.IsLoading)
         {
             return;
@@ -700,7 +703,11 @@ public sealed partial class ExploreManager : MonoBehaviour
                 node.isCleared = true;
             }
 
-            pendingEventCombatReward = choice;
+            // 보상을 먼저 지급한 선택지는 전투 승리 후 보상을 다시 지급하지 않습니다.
+            if (choice.ActionParam != EventActionParam.STAGE_REWARD_FIRST)
+            {
+                pendingEventCombatReward = choice;
+            }
         }
         SaveExploreMap();
     }

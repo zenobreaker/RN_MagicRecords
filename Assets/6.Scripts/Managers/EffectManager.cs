@@ -22,6 +22,20 @@ public class EffectManager : Singleton<EffectManager>
     }
 
 
+    /// <summary>
+    /// 등록된 효과 정의(아이콘, 틱 간격 등)를 ID로 찾습니다.
+    /// </summary>
+    public bool TryGetEffectDefinition(string effectID, out SO_BaseEffect definition)
+    {
+        definition = null;
+        if (string.IsNullOrEmpty(effectID))
+        {
+            return false;
+        }
+
+        return effectsDict.TryGetValue(effectID, out definition) && definition != null;
+    }
+
     public void RegisterEffect(GameObject target, GameObject appliedBy, BaseEffect effect)
     {
         if (target == null || effect == null || target.TryGetComponent<EffectComponent>(out var component) == false)
