@@ -8,6 +8,8 @@ public class RecordUI : UIPopUp
     [Header("Reroll UI")]
     [SerializeField] private Button rerollButton;
     [SerializeField] private TextMeshProUGUI rerollText;
+    [Tooltip("리롤 가능할 때만 표시하는 '리롤 유지' 안내 문구")]
+    [SerializeField] private GameObject rerollHint;
 
     [Header("Confirm UI")]
     [SerializeField] private Button completeButton;
@@ -114,6 +116,12 @@ public class RecordUI : UIPopUp
         if (rerollText != null)
         {
             rerollText.gameObject.SetActive(canReroll);
+        }
+
+        // 리롤 유지 안내는 리롤이 가능한 화면에서만 보여준다.
+        if (rerollHint != null)
+        {
+            rerollHint.SetActive(canReroll);
         }
 
         if (canReroll)
