@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -39,9 +39,11 @@ public sealed class RecordManager : MonoBehaviour
     private bool filterStartingSkills;
 
     private bool isDirty = false;
-    private const float HighestRarityBonusPerMiss = 0.002f;
+    private const float HighestRarityBonusPerMiss = 0.0001f;
     private const int MaximumRarityMissCount = 500;
     private int highestRarityMissCount;
+    private int legendaryRarityMissCount;
+    private const float LegendaryRarityBonusPerMiss = 0.00025f;
 
     public float HighestRarityBonus => highestRarityMissCount * HighestRarityBonusPerMiss;
 
@@ -73,6 +75,7 @@ public sealed class RecordManager : MonoBehaviour
         isReceived = false;
         filterStartingSkills = false;
         SetHighestRarityMissCount(0);
+        legendaryRarityMissCount = 0;
         rerollCount = maxRerollCount;
         recordInventory.ClearAll();
         SelectedRecords.Clear();
@@ -150,6 +153,7 @@ public sealed class RecordManager : MonoBehaviour
 
         isReceived = saveData.isReceived;
         highestRarityMissCount = Mathf.Clamp(saveData.highestRarityMissCount, 0, MaximumRarityMissCount);
+        legendaryRarityMissCount = Mathf.Clamp(saveData.legendaryRarityMissCount, 0, MaximumRarityMissCount);
     }
 
     private RecordData RestoreRecord(RecordSaveData saved, int catalogVersion = 0)
@@ -586,9 +590,15 @@ public sealed class RecordManager : MonoBehaviour
     }
 
     /// <summary>등급별 가중치에 최고 등급 미등장 보정을 적용하고 해당 등급 안에서 균등 추첨합니다.</summary>
-    public RecordData PickRandomRewardRecord(List<RecordData> candidates)
+    public RecordData PickRandomRewardRecord(List<RecordData> candidates, bool eliteReward = false)
     {
-        var selected = PickWeightedRecord(candidates, highestRarityMissCount, out bool hasHighest, out var highestRarity);
+        var selected = PickWeightedRecord(candidates, highestRarityMissCount, out bool hasHighest, out var highestRarity, legendaryRarityMissCount, eliteReward);
+        int nextLegendaryMisses = NextLegendaryMissCount(candidates, selected, legendaryRarityMissCount);
+        if (legendaryRarityMissCount != nextLegendaryMisses)
+        {
+            legendaryRarityMissCount = nextLegendaryMisses;
+            isDirty = true;
+        }
         SetHighestRarityMissCount(hasHighest && selected != null && selected.rarity != highestRarity
             ? highestRarityMissCount + 1 : 0);
         return selected;
@@ -596,7 +606,7 @@ public sealed class RecordManager : MonoBehaviour
 
     /// <summary>전달받은 보정으로 추첨만 하고 탐사 보상 및 상점의 상태를 변경하지 않습니다.</summary>
     internal static RecordData PickWeightedRecord(List<RecordData> candidates, int misses, out bool hasHighest,
-        out RecordRarity highestRarity)
+        out RecordRarity highestRarity, int legendaryMisses = 0, bool eliteReward = false)
     {
         var rarityTable = SO_GameSettings.Instance.RecordRarityTable;
         var groups = (candidates ?? new List<RecordData>())
@@ -613,30 +623,75 @@ public sealed class RecordManager : MonoBehaviour
             return null;
         }
 
-        float highestBaseChance = hasHighest ? rarityTable.GetWeight(highestRarity) / totalWeight : 0f;
-        float highestChance = hasHighest ? Mathf.Clamp01(highestBaseChance + Mathf.Clamp(misses, 0, MaximumRarityMissCount) * HighestRarityBonusPerMiss) : 0f;
-        float lowerScale = hasHighest && highestBaseChance < 1f
-            ? (1f - highestChance) / (1f - highestBaseChance) : 1f;
+        var chances = groups.ToDictionary(group => group.Key,
+            group => rarityTable.GetWeight(group.Key) / totalWeight);
+        if (eliteReward)
+        {
+            float mythChance = chances.TryGetValue(RecordRarity.MYTH, out float myth) ? myth : 0f;
+            foreach (var rarity in new[] { RecordRarity.UNIQUE, RecordRarity.LEGENDARY })
+            {
+                if (chances.ContainsKey(rarity))
+                {
+                    chances[rarity] *= rarityTable.EliteHighRarityWeightMultiplier;
+                }
+            }
+            float eliteTotal = chances.Where(pair => pair.Key != RecordRarity.MYTH).Sum(pair => pair.Value);
+            foreach (var rarity in chances.Keys.ToList())
+            {
+                if (rarity != RecordRarity.MYTH && eliteTotal > 0f)
+                {
+                    chances[rarity] *= (1f - mythChance) / eliteTotal;
+                }
+            }
+        }
+
+        // 두 등급의 누적 확률을 각각 더하고 나머지 등급에서 비례 차감합니다.
+        float lowerTotal = chances.Where(pair => pair.Key != highest && pair.Key != RecordRarity.LEGENDARY)
+            .Sum(pair => pair.Value);
+        float mythBonus = hasHighest ? Mathf.Clamp(misses, 0, MaximumRarityMissCount) * HighestRarityBonusPerMiss : 0f;
+        float legendaryBonus = chances.ContainsKey(RecordRarity.LEGENDARY)
+            ? Mathf.Clamp(legendaryMisses, 0, MaximumRarityMissCount) * LegendaryRarityBonusPerMiss : 0f;
+        float bonus = mythBonus + legendaryBonus;
+        float bonusScale = bonus > lowerTotal && bonus > 0f ? lowerTotal / bonus : 1f;
+        if (hasHighest)
+        {
+            chances[highest] += mythBonus * bonusScale;
+        }
+        if (chances.ContainsKey(RecordRarity.LEGENDARY))
+        {
+            chances[RecordRarity.LEGENDARY] += legendaryBonus * bonusScale;
+        }
+        foreach (var rarity in chances.Keys.ToList())
+        {
+            if (rarity != highest && rarity != RecordRarity.LEGENDARY && lowerTotal > 0f)
+            {
+                chances[rarity] *= 1f - bonus * bonusScale / lowerTotal;
+            }
+        }
         float roll = Random.value;
         RecordRarity selectedRarity = groups[groups.Count - 1].Key;
         foreach (var group in groups)
         {
-            float chance = group.Key == highestRarity && hasHighest
-                ? highestChance : rarityTable.GetWeight(group.Key) / totalWeight * lowerScale;
-            if (chance <= 0f)
-            {
-                continue;
-            }
-            selectedRarity = group.Key;
-            roll -= chance;
+            roll -= chances[group.Key];
             if (roll < 0f)
             {
+                selectedRarity = group.Key;
                 break;
             }
         }
 
         var recordsOfRarity = groups.First(group => group.Key == selectedRarity).ToList();
         return recordsOfRarity[Random.Range(0, recordsOfRarity.Count)];
+    }
+
+    /// <summary>레전더리 후보가 있었는데 등장하지 않은 추첨만 누적합니다.</summary>
+    internal static int NextLegendaryMissCount(List<RecordData> candidates, RecordData selected, int misses)
+    {
+        bool eligible = candidates != null && candidates.Any(record => record != null &&
+            record.rarity == RecordRarity.LEGENDARY) &&
+            SO_GameSettings.Instance.RecordRarityTable.GetWeight(RecordRarity.LEGENDARY) > 0f;
+        return eligible && selected != null && selected.rarity != RecordRarity.LEGENDARY
+            ? Mathf.Clamp(misses + 1, 0, MaximumRarityMissCount) : 0;
     }
 
     public RecordData GetEmptyRecord()
@@ -1376,6 +1431,7 @@ public sealed class RecordManager : MonoBehaviour
 
         save.isReceived = isReceived;
         save.highestRarityMissCount = highestRarityMissCount;
+        save.legendaryRarityMissCount = legendaryRarityMissCount;
         SaveManager.SaveRecordData(save);
         SaveManager.SaveRecordArchive(archive);
         isDirty = false;

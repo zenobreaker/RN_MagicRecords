@@ -116,6 +116,7 @@ public sealed class RecordSaveListData
     public List<RecordSaveData> transferedrecordIDs = new();
     public bool isReceived = false;
     public int highestRarityMissCount;
+    public int legendaryRarityMissCount;
 }
 
 [System.Serializable]

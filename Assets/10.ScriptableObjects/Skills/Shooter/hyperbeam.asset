@@ -27,7 +27,7 @@ MonoBehaviour:
     limitMinCooldown: 3
     cooldown: 15
     castingTime: 0
-    chargeTime: 3
+    chargeTime: 2
     duration: 0
     damageData:
       damageType: 0
@@ -58,7 +58,7 @@ MonoBehaviour:
     limitMinCooldown: 3
     cooldown: 15
     castingTime: 0
-    chargeTime: 3
+    chargeTime: 2
     duration: 0
     damageData:
       damageType: 0
@@ -89,7 +89,7 @@ MonoBehaviour:
     limitMinCooldown: 3
     cooldown: 13.5
     castingTime: 0
-    chargeTime: 3
+    chargeTime: 2
     duration: 0
     damageData:
       damageType: 0
@@ -120,7 +120,7 @@ MonoBehaviour:
     limitMinCooldown: 3
     cooldown: 11
     castingTime: 0
-    chargeTime: 3
+    chargeTime: 2
     duration: 0
     damageData:
       damageType: 0
@@ -151,7 +151,7 @@ MonoBehaviour:
     limitMinCooldown: 3
     cooldown: 9
     castingTime: 0
-    chargeTime: 3
+    chargeTime: 2
     duration: 0
     damageData:
       damageType: 0
@@ -461,15 +461,15 @@ MonoBehaviour:
             time: 0
             value: 1
             inSlope: 0
-            outSlope: 0.33333334
+            outSlope: 0.5
             tangentMode: 0
             weightedMode: 0
             inWeight: 0
             outWeight: 0
           - serializedVersion: 3
-            time: 3
+            time: 2
             value: 2
-            inSlope: 0.33333334
+            inSlope: 0.5
             outSlope: 0
             tangentMode: 0
             weightedMode: 0

@@ -137,6 +137,7 @@ public abstract class ActiveSkill
     protected float maxCooldown;
     protected float castingTime;
     protected float currentCastingTime;
+    private float castingStartedAt;
     private float castAttackSpeed = 1f;
     protected bool isCasting = false;
     protected int expectedAnimEventPhaseIndex = 0;
@@ -155,6 +156,27 @@ public abstract class ActiveSkill
         }
     }
     public event Action<ActiveSkill> OnCastingCompleted;
+
+    /// <summary>실제 시전·충전 시간에서 HUD 진행률을 계산합니다.</summary>
+    public bool TryGetCastProgress(out float progress)
+    {
+        progress = 0f;
+        if (IsActive == false || IsEnding || concurrentCast)
+        {
+            return false;
+        }
+        if (isCasting && currentCastingTime > 0f)
+        {
+            progress = Mathf.Clamp01((Time.time - castingStartedAt) / currentCastingTime);
+            return true;
+        }
+        if (isWaitingForRelease && Runtime.Cast.MaxChargeTime > 0f)
+        {
+            progress = Mathf.Clamp01(Runtime.Cast.ChargedTime / Runtime.Cast.MaxChargeTime);
+            return true;
+        }
+        return false;
+    }
     public float CurrentCooldown
     {
         get
@@ -478,7 +500,16 @@ public abstract class ActiveSkill
         if (status != null)
         {
             Runtime.Cast.CastingTime /= Mathf.Max(0.01f, 1f + status.GetStatusValue(StatusType.CAST_SPEED_BONUS));
-            Runtime.Cast.MaxChargeTime *= Mathf.Clamp01(1f - status.GetStatusValue(StatusType.CHARGE_TIME_REDUCTION));
+            // 피해 커브의 충전 기준 시간은 유지하고 누적 속도를 높여 최대 위력도 빨리 도달하게 합니다.
+            float chargeTimeRatio = Mathf.Clamp01(1f - status.GetStatusValue(StatusType.CHARGE_TIME_REDUCTION));
+            if (chargeTimeRatio <= 0f)
+            {
+                Runtime.Cast.IsInstantCast = true;
+            }
+            else
+            {
+                Runtime.Cast.ChargeSpeedMultiplier /= chargeTimeRatio;
+            }
         }
 
         Runtime.Cast.MaxCastingTime = Runtime.Cast.CastingTime;
@@ -568,6 +599,7 @@ public abstract class ActiveSkill
         if (Runtime.Cast.CastingTime > 0f)
         {
             isCasting = true;
+            castingStartedAt = Time.time;
             currentCastingTime = Runtime.Cast.CastingTime;
             WaitForCastingAsync(Runtime.Cast.CastingTime, SkillToken).Forget();
         }

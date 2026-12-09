@@ -49,6 +49,21 @@ public sealed class SkillComponent : ActionComponent
     // 장착 스킬 정보
     private Dictionary<string, ActiveSkill> skillSlotTable;
 
+    /// <summary>현재 조작 중인 스킬의 시전·충전 표시 정보를 반환합니다.</summary>
+    public bool TryGetCastProgress(out string skillName, out float progress)
+    {
+        skillName = string.Empty;
+        progress = 0f;
+        if (string.IsNullOrEmpty(currentSlotName) || skillSlotTable == null ||
+            skillSlotTable.TryGetValue(currentSlotName, out var skill) == false || skill == null ||
+            skill.TryGetCastProgress(out progress) == false)
+        {
+            return false;
+        }
+        skillName = skill.Name;
+        return true;
+    }
+
     /// <summary>동시 사용 스킬을 제외한 현재 행동의 시전 대기 여부입니다.</summary>
     public bool IsCurrentSkillCasting
     {

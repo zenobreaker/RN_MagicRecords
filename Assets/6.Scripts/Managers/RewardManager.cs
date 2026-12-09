@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public interface IReward
@@ -104,6 +104,11 @@ public class RecordReward : IReward
         private set;
     }
     private readonly RecordRewardMode mode;
+    public bool IsEliteStageReward
+    {
+        get;
+        set;
+    }
 
     private readonly int recordId;
     private readonly RecordRarity rarity;
@@ -191,7 +196,7 @@ public class RecordReward : IReward
             case RecordRewardMode.RandomAll:
                 {
                     var records = AppManager.Instance.GetRecordManager();
-                    record = records.PickRandomRewardRecord(records.GetRewardCandidates()) ?? records.GetEmptyRecord();
+                    record = records.PickRandomRewardRecord(records.GetRewardCandidates(), IsEliteStageReward) ?? records.GetEmptyRecord();
                 }
                 break;
         }
@@ -403,13 +408,28 @@ public class RewardManager
 
     public void GiveStageReward(int rewardID)
     {
+        var explore = AppManager.Instance.SafeInvoke(app => app.GetExploreManager());
+        var node = explore.SafeInvoke(manager => manager.GetReplacedNodeInfo());
+        var settings = SO_GameSettings.Instance.SafeInvoke(game => game.ExploreNodeSettings);
+        bool eliteReward = explore != null && node != null && node.type == StageType.Combat &&
+            settings != null && settings.GetChapterSettings(explore.Chapter).IsEliteStage(node.contentId);
         var clearRewardData = AppManager.Instance.SafeInvoke(v => v.GetStageClearRewardData(rewardID));
         if (clearRewardData != null)
         {
             foreach (var rewardid in clearRewardData.rewardIds)
             {
                 var reward = AppManager.Instance.GetRewardData(rewardid);
-                AddReward(reward);
+                if (eliteReward && reward != null && reward.rewardType == RewardType.RECORD &&
+                    RewardFactory.Create(reward) is RecordReward recordReward)
+                {
+                    recordReward.IsEliteStageReward = true;
+                    rewards.Add(recordReward);
+                    bIsRewardPending = true;
+                }
+                else
+                {
+                    AddReward(reward);
+                }
             }
         }
     }

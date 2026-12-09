@@ -31,6 +31,7 @@ public sealed class ExploreShopStock
     public int recordSlotCount;
     public int rerollCount;
     public int rarityMissCount;
+    public int legendaryRarityMissCount;
 
     public int RerollPrice
     {
@@ -52,6 +53,7 @@ public sealed class ExploreShopStock
             recordSlotCount = recordSlotCount,
             rerollCount = rerollCount,
             rarityMissCount = rarityMissCount,
+            legendaryRarityMissCount = legendaryRarityMissCount,
             offers = offers?.Where(offer => offer != null).Select(offer => offer.Copy()).ToList() ?? new()
         };
     }

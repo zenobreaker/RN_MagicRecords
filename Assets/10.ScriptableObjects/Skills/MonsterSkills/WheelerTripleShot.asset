@@ -43,11 +43,11 @@ MonoBehaviour:
     - rid: 102
     - rid: 103
     - rid: 104
+    - rid: 106
   - phaseName: "Fire"
     isInstant: 0
     modules:
     - rid: 105
-    - rid: 106
     - rid: 107
     - rid: 108
   - phaseName: "Recovery"
@@ -138,7 +138,9 @@ MonoBehaviour:
         ns: ""
         asm: "Assembly-CSharp"
       data:
-        triggerTime: 0
+        triggerTime: 8
+        triggerDelay: 0.65
+        restartFromBeginning: 1
         actionData:
           subStateName: "Skill01"
           stateName: "Skill"

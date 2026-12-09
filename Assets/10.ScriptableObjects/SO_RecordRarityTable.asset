@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee2c395207cf49f989eefc20a7b2be68, type: 3}
   m_Name: SO_RecordRarityTable
   m_EditorClassIdentifier:
+  eliteHighRarityWeightMultiplier: 2
   entries:
   - rarity: 0
-    weight: 50
+    weight: 52
   - rarity: 1
     weight: 30
   - rarity: 2
@@ -22,4 +23,4 @@ MonoBehaviour:
   - rarity: 3
     weight: 7
   - rarity: 4
-    weight: 3
+    weight: 1

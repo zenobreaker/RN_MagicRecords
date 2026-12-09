@@ -61,7 +61,7 @@ public sealed partial class ExploreManager
             {
                 stock.offers.RemoveAll(duplicates.Contains);
                 var retained = stock.offers.Where(item => item.kind == ExploreShopKind.Record).ToList();
-                stock.offers.AddRange(RollShopRecords(records, policy, stock, retained, out _, out _));
+                stock.offers.AddRange(RollShopRecords(records, policy, stock, retained, out _, out _, out _, out _));
                 SaveExploreMap();
             }
             UpdateShopOffers(stock);
@@ -82,7 +82,7 @@ public sealed partial class ExploreManager
                 offer.price = range.Roll(record.type);
             }
         }
-        var additional = RollShopRecords(records, policy, stock, existing, out _, out _);
+        var additional = RollShopRecords(records, policy, stock, existing, out _, out _, out _, out _);
         stock.offers.AddRange(additional);
         foreach (var kind in new[] { ExploreShopKind.SkillSwap, ExploreShopKind.Heal15, ExploreShopKind.Heal60 })
         {
@@ -108,7 +108,7 @@ public sealed partial class ExploreManager
 
     /// <summary>한 진열에서 ID나 표시 이름이 같은 카드는 두 번 뽑지 않습니다.</summary>
     private static List<ExploreShopOffer> RollShopRecords(RecordManager manager, ShopJsonAllData policy,
-        ExploreShopStock stock, List<ExploreShopOffer> existing, out bool highestEligible, out bool highestShown)
+        ExploreShopStock stock, List<ExploreShopOffer> existing, out bool highestEligible, out bool highestShown, out bool legendaryEligible, out bool legendaryShown)
     {
         var excluded = new HashSet<int>(existing.Select(offer => offer.recordId));
         var names = existing.Select(offer => manager.GetShopRecord(offer.recordId))
@@ -119,15 +119,20 @@ public sealed partial class ExploreManager
         var result = new List<ExploreShopOffer>();
         highestEligible = false;
         highestShown = false;
+        legendaryEligible = false;
+        legendaryShown = false;
         while (result.Count + existing.Count < stock.recordSlotCount && candidates.Count > 0)
         {
-            var record = RecordManager.PickWeightedRecord(candidates, stock.rarityMissCount, out bool eligible, out var highest);
+            var record = RecordManager.PickWeightedRecord(candidates, stock.rarityMissCount, out bool eligible, out var highest, stock.legendaryRarityMissCount);
+            legendaryEligible |= candidates.Any(candidate => candidate.rarity == RecordRarity.LEGENDARY) &&
+                SO_GameSettings.Instance.RecordRarityTable.GetWeight(RecordRarity.LEGENDARY) > 0f;
             highestEligible |= eligible;
             if (record == null)
             {
                 break;
             }
             highestShown |= eligible && record.rarity == highest;
+            legendaryShown |= record.rarity == RecordRarity.LEGENDARY;
             result.Add(new ExploreShopOffer
             {
                 kind = ExploreShopKind.Record,
@@ -164,7 +169,7 @@ public sealed partial class ExploreManager
         try
         {
             var stock = node.shopStock;
-            var next = RollShopRecords(manager, policy, stock, new List<ExploreShopOffer>(), out bool eligible, out bool shown);
+            var next = RollShopRecords(manager, policy, stock, new List<ExploreShopOffer>(), out bool eligible, out bool shown, out bool legendaryEligible, out bool legendaryShown);
             if (next.Count == 0)
             {
                 UIManager.Instance.SafeInvoke(ui => ui.ShowToast("진열할 레코드가 없습니다."));
@@ -178,6 +183,8 @@ public sealed partial class ExploreManager
             stock.offers.AddRange(next);
             stock.rerollCount++;
             stock.rarityMissCount = eligible && shown == false ? Mathf.Min(stock.rarityMissCount + 1, 500) : 0;
+            stock.legendaryRarityMissCount = legendaryEligible && legendaryShown == false
+                ? Mathf.Clamp(stock.legendaryRarityMissCount + 1, 0, 500) : 0;
             AppManager.Instance.SaveIfDirty();
             return true;
         }

@@ -16,6 +16,10 @@ public sealed class SO_RecordRarityTable : ScriptableObject
 {
     [Tooltip("등급당 한 행을 설정합니다. 후보가 없는 등급은 추첨에서 제외됩니다.")]
     [SerializeField] private List<RecordRarityWeight> entries = new();
+    [Tooltip("엘리트 스테이지 보상의 유니크·레전더리 가중치 배율입니다. 신화 기본 확률은 유지합니다.")]
+    [SerializeField, Min(1f)] private float eliteHighRarityWeightMultiplier = 2f;
+
+    public float EliteHighRarityWeightMultiplier => Mathf.Max(1f, eliteHighRarityWeightMultiplier);
 
     /// <summary>추첨에 설정된 최고 등급을 반환하며 후보 소진으로 하위 등급을 승격하지 않습니다.</summary>
     public bool TryGetHighestRarity(out RecordRarity rarity)
