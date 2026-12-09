@@ -19,6 +19,16 @@ public class RecordCard : MonoBehaviour
     [SerializeField] private Button lockButton;
     [SerializeField] private TextMeshProUGUI lockText;
 
+    [Header("Lock State Colors")]
+    [Tooltip("리롤 유지(잠금) 상태의 버튼 배경색")]
+    [SerializeField] private Color lockedButtonColor = new Color(0.7882f, 0.6431f, 0.4157f, 1f);
+    [Tooltip("리롤 유지(잠금) 상태의 버튼 글자색")]
+    [SerializeField] private Color lockedTextColor = new Color(0.102f, 0.0706f, 0.0235f, 1f);
+    [Tooltip("일반 상태의 버튼 배경색")]
+    [SerializeField] private Color unlockedButtonColor = new Color(0.1686f, 0.2353f, 0.2745f, 1f);
+    [Tooltip("일반 상태의 버튼 글자색")]
+    [SerializeField] private Color unlockedTextColor = new Color(0.9098f, 0.9333f, 0.9412f, 1f);
+
     [Header("Description / Keywords")]
     [SerializeField] private List<string> keywords = new();
     [SerializeField] private Button keywordToggleButton;
@@ -255,6 +265,7 @@ public class RecordCard : MonoBehaviour
             rarity, keywords: record.keywords, recordType: record.type);
         SetupBuildEntry(entry, click);
         selectButton.interactable = available;
+        ApplyLockColors(false);
         lockText.text = label;
         lockButton.gameObject.SetActive(true);
         lockButton.interactable = available;
@@ -358,7 +369,22 @@ public class RecordCard : MonoBehaviour
             return;
         }
 
-        lockText.text = LocalizationManager.Instance != null ? LocalizationManager.Instance.GetText(myData.isLocked ? "ui_record_unlock" : "ui_record_lock") : (myData.isLocked ? "Unlock" : "Lock");
+        lockText.text = LocalizationManager.Instance != null ? LocalizationManager.Instance.GetText(myData.isLocked ? "ui_record_unlock" : "ui_record_lock") : (myData.isLocked ? "Release" : "Keep");
+        ApplyLockColors(myData.isLocked);
+    }
+
+    /// <summary>리롤 유지 여부에 맞춰 잠금 버튼의 배경색과 글자색을 바꿉니다.</summary>
+    private void ApplyLockColors(bool isLocked)
+    {
+        if (lockButton != null && lockButton.image != null)
+        {
+            lockButton.image.color = isLocked ? lockedButtonColor : unlockedButtonColor;
+        }
+
+        if (lockText != null)
+        {
+            lockText.color = isLocked ? lockedTextColor : unlockedTextColor;
+        }
     }
 
     public void SetDisabled(bool disabled)
