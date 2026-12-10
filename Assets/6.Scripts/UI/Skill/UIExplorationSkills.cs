@@ -14,14 +14,14 @@ public sealed class UIExplorationSkills : UiBase
     [SerializeField] private TMP_Text skillNameText, detailText, statusText;
     [SerializeField] private ScrollRect skillScroll;
     [Header("Selection Colors")]
-    [Tooltip("선택되지 않은 스킬 버튼 배경색")]
-    [SerializeField] private Color normalEntryColor = new Color(0.1686f, 0.2353f, 0.2745f, 1f);
-    [Tooltip("선택된 스킬 버튼 배경색")]
+    [Tooltip("선택되지 않은 스킬 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
+    [SerializeField] private Color normalEntryColor = new Color(0.3765f, 0.4431f, 0.4784f, 1f);
+    [Tooltip("선택된 스킬 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
     [SerializeField] private Color selectedEntryColor = new Color(0.4392f, 0.8392f, 0.7647f, 1f);
     [Tooltip("선택되지 않은 스킬 버튼 글자색")]
-    [SerializeField] private Color normalEntryTextColor = new Color(0.9098f, 0.9333f, 0.9412f, 1f);
+    [SerializeField] private Color normalEntryTextColor = new Color(0.7725f, 0.8157f, 0.8392f, 1f);
     [Tooltip("선택된 스킬 버튼 글자색")]
-    [SerializeField] private Color selectedEntryTextColor = new Color(0.0235f, 0.1373f, 0.1255f, 1f);
+    [SerializeField] private Color selectedEntryTextColor = new Color(0.9098f, 0.9333f, 0.9412f, 1f);
     [Tooltip("선택되지 않은 스킬 항목의 '장착 중' 표시 색")]
     [SerializeField] private Color equippedTagColor = new Color(0.4392f, 0.8392f, 0.7647f, 1f);
 
