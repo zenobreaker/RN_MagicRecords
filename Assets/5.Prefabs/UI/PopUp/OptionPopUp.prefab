@@ -232,7 +232,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.6588, g: 0.7333, b: 0.7725, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -650,8 +650,8 @@ MonoBehaviour:
   audioButtonImage: {fileID: 7667695969149746792}
   audioValueSlider: {fileID: 3599570714650345500}
   audioMixer: {fileID: 24100000, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}
-  muteImage: {fileID: 21300000, guid: 17d0c93579f582c408ca772dd6dd7e0a, type: 3}
-  unmuteImage: {fileID: 21300000, guid: 40b81eaaa9bc10445822afdd58647e2d, type: 3}
+  muteImage: {fileID: 21300000, guid: 004ae3a7f741448682fdf95d306f069a, type: 3}
+  unmuteImage: {fileID: 21300000, guid: a22c15cb663f4ca296e5beb8d044769f, type: 3}
 --- !u!114 &5648839197361721719
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1304,8 +1304,8 @@ MonoBehaviour:
   audioButtonImage: {fileID: 7455815057217525974}
   audioValueSlider: {fileID: 1149526765139857109}
   audioMixer: {fileID: 24100000, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}
-  muteImage: {fileID: 21300000, guid: 17d0c93579f582c408ca772dd6dd7e0a, type: 3}
-  unmuteImage: {fileID: 21300000, guid: 40b81eaaa9bc10445822afdd58647e2d, type: 3}
+  muteImage: {fileID: 21300000, guid: 004ae3a7f741448682fdf95d306f069a, type: 3}
+  unmuteImage: {fileID: 21300000, guid: a22c15cb663f4ca296e5beb8d044769f, type: 3}
 --- !u!114 &5267538926809809808
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1441,7 +1441,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9098, g: 0.9333, b: 0.9412, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1516,7 +1516,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9098, g: 0.9333, b: 0.9412, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1965,7 +1965,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.6588, g: 0.7333, b: 0.7725, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2084,7 +2084,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9528302, g: 0.8669076, b: 0.049439307, a: 1}
+  m_Color: {r: 0.4392, g: 0.8392, b: 0.7647, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2159,7 +2159,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.1059, g: 0.1569, b: 0.1882, a: 1}
+  m_Color: {r: 0.1686, g: 0.2353, b: 0.2745, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2414,7 +2414,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9528302, g: 0.8669076, b: 0.049439307, a: 1}
+  m_Color: {r: 0.4392, g: 0.8392, b: 0.7647, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2615,7 +2615,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.9528302, g: 0.8669076, b: 0.049439307, a: 1}
+  m_Color: {r: 0.4392, g: 0.8392, b: 0.7647, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2953,7 +2953,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.6588, g: 0.7333, b: 0.7725, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3144,7 +3144,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.1059, g: 0.1569, b: 0.1882, a: 1}
+  m_Color: {r: 0.1686, g: 0.2353, b: 0.2745, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3219,7 +3219,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9098, g: 0.9333, b: 0.9412, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3433,7 +3433,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.1059, g: 0.1569, b: 0.1882, a: 1}
+  m_Color: {r: 0.1686, g: 0.2353, b: 0.2745, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3537,8 +3537,8 @@ MonoBehaviour:
   audioButtonImage: {fileID: 6963145728169248572}
   audioValueSlider: {fileID: 4455625142707242370}
   audioMixer: {fileID: 24100000, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}
-  muteImage: {fileID: 21300000, guid: 17d0c93579f582c408ca772dd6dd7e0a, type: 3}
-  unmuteImage: {fileID: 21300000, guid: 40b81eaaa9bc10445822afdd58647e2d, type: 3}
+  muteImage: {fileID: 21300000, guid: 004ae3a7f741448682fdf95d306f069a, type: 3}
+  unmuteImage: {fileID: 21300000, guid: a22c15cb663f4ca296e5beb8d044769f, type: 3}
 --- !u!114 &7629319202175096752
 MonoBehaviour:
   m_ObjectHideFlags: 0
