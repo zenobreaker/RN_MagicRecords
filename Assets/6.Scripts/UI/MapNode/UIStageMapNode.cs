@@ -15,10 +15,10 @@ public sealed class UIStageMapNode : UIMapNode
     [SerializeField] private Color lockedNodeColor = new Color(0.2275f, 0.2824f, 0.3137f, 1f);
     [Tooltip("잠긴 노드 아이콘 색")]
     [SerializeField] private Color lockedIconColor = new Color(0.3020f, 0.3529f, 0.3804f, 1f);
-    [Tooltip("선택 가능한 노드의 틴트색")]
-    [SerializeField] private Color selectableNodeColor = new Color(0.3765f, 0.4431f, 0.4784f, 1f);
+    [Tooltip("선택 가능한 노드의 틴트색. 테두리는 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
+    [SerializeField] private Color selectableNodeColor = new Color(0.8667f, 0.9020f, 0.9176f, 1f);
     [Tooltip("선택 가능한 노드 아이콘 색")]
-    [SerializeField] private Color selectableIconColor = new Color(0.9098f, 0.9333f, 0.9412f, 1f);
+    [SerializeField] private Color selectableIconColor = Color.white;
     [Tooltip("지나온 노드의 틴트색")]
     [SerializeField] private Color clearedNodeColor = new Color(0.3216f, 0.4196f, 0.4706f, 0.6f);
     [Tooltip("지나온 노드 아이콘 색")]

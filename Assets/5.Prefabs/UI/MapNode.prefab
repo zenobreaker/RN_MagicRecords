@@ -238,6 +238,12 @@ MonoBehaviour:
   stageIcon: {fileID: 4873810808644882504}
   nodeImage: {fileID: 2266294392211901203}
   currentColor: {r: 0.4392, g: 0.8392, b: 0.7647, a: 1}
+  lockedNodeColor: {r: 0.2275, g: 0.2824, b: 0.3137, a: 1}
+  lockedIconColor: {r: 0.302, g: 0.3529, b: 0.3804, a: 1}
+  selectableNodeColor: {r: 0.8667, g: 0.902, b: 0.9176, a: 1}
+  selectableIconColor: {r: 1, g: 1, b: 1, a: 1}
+  clearedNodeColor: {r: 0.3216, g: 0.4196, b: 0.4706, a: 0.6}
+  clearedIconColor: {r: 0.6588, g: 0.7333, b: 0.7725, a: 0.6}
 --- !u!114 &8784023484581861942
 MonoBehaviour:
   m_ObjectHideFlags: 0
