@@ -8,6 +8,10 @@ public class UISkillOnlyReplaceSlots : MonoBehaviour
 {
     [SerializeField] private Button[] slots;
     [SerializeField] private Sprite emptySlotSprite;
+    [Tooltip("선택된 슬롯 아이콘 틴트색")]
+    [SerializeField] private Color selectedSlotColor = new Color(0.7216f, 0.9608f, 0.9176f, 1f);
+    [Tooltip("선택되지 않은 슬롯 아이콘 틴트색")]
+    [SerializeField] private Color normalSlotColor = Color.white;
 
     private SkillTreeManager stManager;
     private bool selectionOnly;
@@ -23,7 +27,7 @@ public class UISkillOnlyReplaceSlots : MonoBehaviour
     {
         for (int i = 0; i < slots.Length; i++)
         {
-            slots[i].image.color = i == selected ? new Color(.6f, .9f, 1f) : Color.white;
+            slots[i].image.color = i == selected ? selectedSlotColor : normalSlotColor;
         }
     }
 

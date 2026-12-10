@@ -18,6 +18,17 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
     [SerializeField] private Button[] slotButtons;
     [SerializeField] private Button upgradeButton, replaceButton, closeButton;
     [SerializeField] private TMP_Text currencyText, detailText, statusText;
+    [Header("Selection Colors")]
+    [Tooltip("선택되지 않은 스킬/슬롯 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
+    [SerializeField] private Color normalEntryColor = new Color(0.3765f, 0.4431f, 0.4784f, 1f);
+    [Tooltip("선택된 스킬/슬롯 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
+    [SerializeField] private Color selectedEntryColor = new Color(0.4392f, 0.8392f, 0.7647f, 1f);
+    [Tooltip("선택되지 않은 스킬/슬롯 버튼 글자색")]
+    [SerializeField] private Color normalEntryTextColor = new Color(0.7725f, 0.8157f, 0.8392f, 1f);
+    [Tooltip("선택된 스킬/슬롯 버튼 글자색")]
+    [SerializeField] private Color selectedEntryTextColor = new Color(0.9098f, 0.9333f, 0.9412f, 1f);
+    [Tooltip("선택되지 않은 스킬 항목의 '장착 중' 표시 색")]
+    [SerializeField] private Color equippedTagColor = new Color(0.4392f, 0.8392f, 0.7647f, 1f);
     private readonly List<Button> entries = new();
     private HashSet<int> candidates = new();
     private SkillEventSession session;
@@ -46,11 +57,17 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
 
     public static string SkillEntryText(SkillRuntimeData data, int equippedSlot)
     {
+        return SkillEntryText(data, equippedSlot, "#8FF0B0");
+    }
+
+    /// <summary>장착 표시 줄의 색을 지정해 스킬 항목 문구를 만듭니다.</summary>
+    public static string SkillEntryText(SkillRuntimeData data, int equippedSlot, string equippedColorHex)
+    {
         string label = $"{Text(data.GetSkillName(), data.GetSkillName())}\nLv.{data.currentLevel}";
         if (equippedSlot >= 0)
         {
             string equipped = string.Format(Text("ui_skill_equipped_slot", "장착 중 · {0}번"), equippedSlot + 1);
-            label += $"\n<size=80%><color=#8FF0B0>{equipped}</color></size>";
+            label += $"\n<size=80%><color={equippedColorHex}>{equipped}</color></size>";
         }
         return label;
     }
@@ -264,15 +281,21 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
             var data = session.GetSkill(int.Parse(button.name));
             // Preview the current draft loadout, including moves/removals before applying.
             int equippedSlot = System.Array.IndexOf(session.Slots, data.GetSkillID());
-            button.GetComponentInChildren<TMP_Text>().text = SkillEntryText(data, equippedSlot);
-            button.image.color = data.GetSkillID() == selectedSkill ? new Color(.6f, .9f, 1f) : Color.white;
+            bool isSelectedEntry = data.GetSkillID() == selectedSkill;
+            // 선택 배경 위에서도 읽히도록 장착 표시 색을 배경에 맞춘다.
+            Color equippedColor = isSelectedEntry ? selectedEntryTextColor : equippedTagColor;
+            string equippedHex = "#" + ColorUtility.ToHtmlStringRGB(equippedColor);
+            TMP_Text entryLabel = button.GetComponentInChildren<TMP_Text>();
+            entryLabel.text = SkillEntryText(data, equippedSlot, equippedHex);
+            ApplyEntryColors(button, entryLabel, isSelectedEntry);
         }
 
         for (int i = 0; i < slotButtons.Length; i++)
         {
             var data = i < session.Slots.Length ? session.GetSkill(session.Slots[i]) : null;
-            slotButtons[i].GetComponentInChildren<TMP_Text>().text = $"{(shopMode && i == selectedSlot ? "선택 " : "")}{i + 1}\n{(data == null ? "-" : Text(data.GetSkillName(), data.GetSkillName()))}";
-            slotButtons[i].image.color = i == selectedSlot ? new Color(.6f, .9f, 1f) : Color.white;
+            TMP_Text slotLabel = slotButtons[i].GetComponentInChildren<TMP_Text>();
+            slotLabel.text = $"{(shopMode && i == selectedSlot ? "선택 " : "")}{i + 1}\n{(data == null ? "-" : Text(data.GetSkillName(), data.GetSkillName()))}";
+            ApplyEntryColors(slotButtons[i], slotLabel, i == selectedSlot);
             slotButtons[i].interactable = i < session.Slots.Length;
         }
 
@@ -312,6 +335,20 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
             {
                 statusText.text = "스킬 선택됨 · 아래 장착할 슬롯을 고르세요. 레벨 업도 가능합니다.";
             }
+        }
+    }
+
+    /// <summary>선택 여부에 따라 스킬/슬롯 버튼의 배경색과 글자색을 바꿉니다.</summary>
+    private void ApplyEntryColors(Button button, TMP_Text label, bool isSelected)
+    {
+        if (button != null && button.image != null)
+        {
+            button.image.color = isSelected ? selectedEntryColor : normalEntryColor;
+        }
+
+        if (label != null)
+        {
+            label.color = isSelected ? selectedEntryTextColor : normalEntryTextColor;
         }
     }
 

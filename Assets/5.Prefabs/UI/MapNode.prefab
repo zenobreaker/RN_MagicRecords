@@ -137,16 +137,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3765, g: 0.4431, b: 0.4784, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 6a66bf1516dd8f94d98f1079772f7c96, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 97d2b04137344c25a1ab0bbba2d545c7, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -237,7 +237,13 @@ MonoBehaviour:
     clearRewardId: 0
   stageIcon: {fileID: 4873810808644882504}
   nodeImage: {fileID: 2266294392211901203}
-  currentColor: {r: 0.8962264, g: 0.75843126, b: 0.26633143, a: 1}
+  currentColor: {r: 0.4392, g: 0.8392, b: 0.7647, a: 1}
+  lockedNodeColor: {r: 0.2275, g: 0.2824, b: 0.3137, a: 1}
+  lockedIconColor: {r: 0.302, g: 0.3529, b: 0.3804, a: 1}
+  selectableNodeColor: {r: 0.8667, g: 0.902, b: 0.9176, a: 1}
+  selectableIconColor: {r: 1, g: 1, b: 1, a: 1}
+  clearedNodeColor: {r: 0.3216, g: 0.4196, b: 0.4706, a: 0.6}
+  clearedIconColor: {r: 0.6588, g: 0.7333, b: 0.7725, a: 0.6}
 --- !u!114 &8784023484581861942
 MonoBehaviour:
   m_ObjectHideFlags: 0

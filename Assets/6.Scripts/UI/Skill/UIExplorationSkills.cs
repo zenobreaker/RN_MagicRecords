@@ -13,6 +13,17 @@ public sealed class UIExplorationSkills : UiBase
     [SerializeField] private Button unequipButton;
     [SerializeField] private TMP_Text skillNameText, detailText, statusText;
     [SerializeField] private ScrollRect skillScroll;
+    [Header("Selection Colors")]
+    [Tooltip("선택되지 않은 스킬 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
+    [SerializeField] private Color normalEntryColor = new Color(0.3765f, 0.4431f, 0.4784f, 1f);
+    [Tooltip("선택된 스킬 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
+    [SerializeField] private Color selectedEntryColor = new Color(0.4392f, 0.8392f, 0.7647f, 1f);
+    [Tooltip("선택되지 않은 스킬 버튼 글자색")]
+    [SerializeField] private Color normalEntryTextColor = new Color(0.7725f, 0.8157f, 0.8392f, 1f);
+    [Tooltip("선택된 스킬 버튼 글자색")]
+    [SerializeField] private Color selectedEntryTextColor = new Color(0.9098f, 0.9333f, 0.9412f, 1f);
+    [Tooltip("선택되지 않은 스킬 항목의 '장착 중' 표시 색")]
+    [SerializeField] private Color equippedTagColor = new Color(0.4392f, 0.8392f, 0.7647f, 1f);
 
     private readonly List<Button> entries = new();
     private readonly List<SkillRuntimeData> availableSkills = new();
@@ -185,8 +196,14 @@ public sealed class UIExplorationSkills : UiBase
         for (int i = 0; i < availableSkills.Count; i++)
         {
             int equippedSlot = slots?.FindIndex(s => s != null && s.GetSkillID() == availableSkills[i].GetSkillID()) ?? -1;
-            entries[i].GetComponentInChildren<TMP_Text>().text = UIRecordSkillUpPopUp.SkillEntryText(availableSkills[i], equippedSlot);
-            entries[i].image.color = availableSkills[i] == selectedSkill ? new Color(.6f, .9f, 1f) : Color.white;
+            bool isSelectedEntry = availableSkills[i] == selectedSkill;
+            // 선택 배경 위에서도 읽히도록 장착 표시 색을 배경에 맞춘다.
+            Color equippedColor = isSelectedEntry ? selectedEntryTextColor : equippedTagColor;
+            string equippedHex = "#" + ColorUtility.ToHtmlStringRGB(equippedColor);
+            TMP_Text entryLabel = entries[i].GetComponentInChildren<TMP_Text>();
+            entryLabel.text = UIRecordSkillUpPopUp.SkillEntryText(availableSkills[i], equippedSlot, equippedHex);
+            entries[i].image.color = isSelectedEntry ? selectedEntryColor : normalEntryColor;
+            entryLabel.color = isSelectedEntry ? selectedEntryTextColor : normalEntryTextColor;
         }
         statusText.text = (IsReady == false) ? Local("ui_exploration_select_character_job") : availableSkills.Count == 0 ?
             Local("ui_exploration_no_learned_active") :
