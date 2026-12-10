@@ -10,6 +10,20 @@ public sealed class UIStageMapNode : UIMapNode
     [SerializeField] private Image nodeImage;
     [SerializeField] private Color currentColor;
 
+    [Header("Node State Colors")]
+    [Tooltip("잠긴 노드의 틴트색")]
+    [SerializeField] private Color lockedNodeColor = new Color(0.2275f, 0.2824f, 0.3137f, 1f);
+    [Tooltip("잠긴 노드 아이콘 색")]
+    [SerializeField] private Color lockedIconColor = new Color(0.3020f, 0.3529f, 0.3804f, 1f);
+    [Tooltip("선택 가능한 노드의 틴트색")]
+    [SerializeField] private Color selectableNodeColor = new Color(0.3765f, 0.4431f, 0.4784f, 1f);
+    [Tooltip("선택 가능한 노드 아이콘 색")]
+    [SerializeField] private Color selectableIconColor = new Color(0.9098f, 0.9333f, 0.9412f, 1f);
+    [Tooltip("지나온 노드의 틴트색")]
+    [SerializeField] private Color clearedNodeColor = new Color(0.3216f, 0.4196f, 0.4706f, 0.6f);
+    [Tooltip("지나온 노드 아이콘 색")]
+    [SerializeField] private Color clearedIconColor = new Color(0.6588f, 0.7333f, 0.7725f, 0.6f);
+
     // 선택 시 활성화 되는 UI
     // [SerializeField] private Image outlineImage;
 
@@ -49,19 +63,24 @@ public sealed class UIStageMapNode : UIMapNode
         switch (state)
         {
             case MapNodeState.Locked:
-                stageIcon.color = new Color(0.3f, 0.3f, 0.3f, 1f);
-                nodeImage.color = new Color(0.3f, 0.3f, 0.3f, 1f); // 어두운 회색 (잠김)
+                // 잠김
+                stageIcon.color = lockedIconColor;
+                nodeImage.color = lockedNodeColor;
                 break;
             case MapNodeState.Selectable:
-                stageIcon.color = Color.white;
-                nodeImage.color = Color.white; // 원래 색상 (선택 가능!)
+                // 선택 가능
+                stageIcon.color = selectableIconColor;
+                nodeImage.color = selectableNodeColor;
                 break;
             case MapNodeState.Current:
-                nodeImage.color = currentColor; // 현재 위치 (초록색 등으로 강조)
+                // 현재 위치
+                stageIcon.color = selectableIconColor;
+                nodeImage.color = currentColor;
                 break;
             case MapNodeState.Cleared:
-                stageIcon.color = new Color(0.5f, 0.5f, 0.5f, 0.5f);
-                nodeImage.color = new Color(0.5f, 0.5f, 0.5f, 0.5f); // 반투명하게 (지나온 길)
+                // 지나온 길
+                stageIcon.color = clearedIconColor;
+                nodeImage.color = clearedNodeColor;
                 break;
         }
     }

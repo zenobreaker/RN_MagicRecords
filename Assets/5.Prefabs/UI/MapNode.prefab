@@ -137,15 +137,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.3765, g: 0.4431, b: 0.4784, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 6a66bf1516dd8f94d98f1079772f7c96, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: b73426f9b491437c8d660ead5b916dcb, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -237,7 +237,7 @@ MonoBehaviour:
     clearRewardId: 0
   stageIcon: {fileID: 4873810808644882504}
   nodeImage: {fileID: 2266294392211901203}
-  currentColor: {r: 0.8962264, g: 0.75843126, b: 0.26633143, a: 1}
+  currentColor: {r: 0.4392, g: 0.8392, b: 0.7647, a: 1}
 --- !u!114 &8784023484581861942
 MonoBehaviour:
   m_ObjectHideFlags: 0
