@@ -417,11 +417,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.13, g: 0.27, b: 0.35, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_Maskable: 1
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: e8c16fc593e44d149eb0ccb7869071ec, type: 3}
+  m_Type: 1
   m_FillCenter: 1
   m_FillAmount: 1
 --- !u!114 &504
@@ -507,7 +507,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.96, b: 0.85, a: 1}
+  m_Color: {r: 0.0235, g: 0.1373, b: 0.1255, a: 1}
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4280296198
+  m_fontColor: {r: 0.0235, g: 0.1373, b: 0.1255, a: 1}
   m_RaycastTarget: 0
   m_Maskable: 1
   m_text: "계속  ▶"

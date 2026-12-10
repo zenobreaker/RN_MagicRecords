@@ -102,6 +102,9 @@ public class StageUIController
             uiMapReplacer.GetUIMapNodes(ref uiMapNodes);
             uiMapReplacer.UpdateMapUIState(exploreManager, ref uiMapNodes);
 
+            // 전투 등에서 돌아오면 현재 노드와 다음 갈림길이 함께 보이도록 스크롤합니다.
+            uiMapReplacer.FocusNode(exploreManager.MapNodeID);
+
 
             string biomeName = exploreManager.BiomeName;
             Sprite bg = DataBaseManager.Instance.GetThemeBgSptByBiome(biomeName);

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -12,6 +13,15 @@ public class UIMapReplacer : MonoBehaviour
 
     [SerializeField] private GameObject LineContainer;
     [SerializeField] private CustomLine CustomLineObject;
+
+    [Header("현재 노드 포커스")]
+    [Tooltip("현재 노드를 둘 뷰포트 가로 위치 (0 = 왼쪽 끝, 0.5 = 중앙)")]
+    [Range(0f, 1f)]
+    [SerializeField] private float focusViewportRatio = 0.35f;
+    [Tooltip("현재 노드까지 스크롤하는 시간(초). 0이면 즉시 이동합니다.")]
+    [SerializeField] private float focusScrollDuration = 0.4f;
+
+    private Coroutine focusRoutine;
 
 
     private List<MapNode> mapNodes = new List<MapNode>();
@@ -157,5 +167,94 @@ public class UIMapReplacer : MonoBehaviour
     public void GetUIMapNodes(ref List<UIMapNode> uiMapNodes)
     {
         uiMapNodes = this.uiMapNodes;
+    }
+
+    /// <summary>
+    /// 현재 노드가 뷰포트의 중앙보다 조금 왼쪽에 오도록 맵을 가로 스크롤합니다.
+    /// 시작 노드면 왼쪽 끝, 마지막 노드면 오른쪽 끝까지 스크롤합니다.
+    /// </summary>
+    public void FocusNode(int nodeId)
+    {
+        if (isActiveAndEnabled == false || Content == null)
+        {
+            return;
+        }
+
+        if (focusRoutine != null)
+        {
+            StopCoroutine(focusRoutine);
+        }
+
+        focusRoutine = StartCoroutine(FocusNodeRoutine(nodeId));
+    }
+
+    private IEnumerator FocusNodeRoutine(int nodeId)
+    {
+        // Content 크기 변경이 레이아웃에 반영된 뒤 계산합니다.
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+
+        ScrollRect scrollRect = Content.GetComponentInParent<ScrollRect>();
+        if (scrollRect == null)
+        {
+            focusRoutine = null;
+            yield break;
+        }
+
+        float target = GetFocusNormalizedPosition(nodeId, scrollRect);
+        scrollRect.StopMovement();
+
+        float start = scrollRect.horizontalNormalizedPosition;
+        float duration = Mathf.Max(0f, focusScrollDuration);
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            scrollRect.horizontalNormalizedPosition = Mathf.Lerp(start, target, t);
+            yield return null;
+        }
+
+        scrollRect.horizontalNormalizedPosition = target;
+        focusRoutine = null;
+    }
+
+    private float GetFocusNormalizedPosition(int nodeId, ScrollRect scrollRect)
+    {
+        List<List<MapNode>> levels = stageReplacer != null ? stageReplacer.GetLevels() : null;
+        int level = stageReplacer != null ? stageReplacer.GetNodeLevel(nodeId) : -1;
+
+        // 시작 전(노드 미선택)이거나 시작 노드면 왼쪽 끝으로 보냅니다.
+        if (level <= 0 || levels == null)
+        {
+            return 0f;
+        }
+
+        // 마지막 노드면 오른쪽 끝까지 보냅니다.
+        if (level >= levels.Count - 1)
+        {
+            return 1f;
+        }
+
+        UIMapNode uiNode = uiMapNodes.Find(node => node != null && node.Node != null && node.Node.id == nodeId);
+        RectTransform viewport = scrollRect.viewport != null ? scrollRect.viewport : Content.parent as RectTransform;
+        RectTransform nodeRect = uiNode != null ? uiNode.transform as RectTransform : null;
+        if (nodeRect == null || viewport == null)
+        {
+            return scrollRect.horizontalNormalizedPosition;
+        }
+
+        float viewportWidth = viewport.rect.width;
+        float scrollableWidth = Content.rect.width - viewportWidth;
+        if (scrollableWidth <= 0f)
+        {
+            return 0f;
+        }
+
+        // 노드 중심이 Content 왼쪽 끝에서 얼마나 떨어져 있는지 Content 좌표로 구합니다.
+        Vector3 nodeCenterWorld = nodeRect.TransformPoint(nodeRect.rect.center);
+        float nodeX = Content.InverseTransformPoint(nodeCenterWorld).x - Content.rect.xMin;
+        float offset = nodeX - viewportWidth * focusViewportRatio;
+        return Mathf.Clamp01(offset / scrollableWidth);
     }
 }

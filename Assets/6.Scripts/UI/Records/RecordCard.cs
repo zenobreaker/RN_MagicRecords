@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -18,16 +18,18 @@ public class RecordCard : MonoBehaviour
     [SerializeField] private Button selectButton;
     [SerializeField] private Button lockButton;
     [SerializeField] private TextMeshProUGUI lockText;
+    [Tooltip("카드 상단의 등급 표시. 비어 있으면 표시하지 않습니다.")]
+    [SerializeField] private TextMeshProUGUI rarityText;
 
     [Header("Lock State Colors")]
-    [Tooltip("리롤 유지(잠금) 상태의 버튼 배경색")]
-    [SerializeField] private Color lockedButtonColor = new Color(0.7882f, 0.6431f, 0.4157f, 1f);
+    [Tooltip("리롤 유지(잠금) 상태의 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
+    [SerializeField] private Color lockedButtonColor = new Color(0.3765f, 0.4431f, 0.4784f, 1f);
     [Tooltip("리롤 유지(잠금) 상태의 버튼 글자색")]
-    [SerializeField] private Color lockedTextColor = new Color(0.102f, 0.0706f, 0.0235f, 1f);
-    [Tooltip("일반 상태의 버튼 배경색")]
-    [SerializeField] private Color unlockedButtonColor = new Color(0.1686f, 0.2353f, 0.2745f, 1f);
+    [SerializeField] private Color lockedTextColor = new Color(0.7725f, 0.8157f, 0.8392f, 1f);
+    [Tooltip("일반 상태의 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
+    [SerializeField] private Color unlockedButtonColor = new Color(0.2275f, 0.2824f, 0.3137f, 1f);
     [Tooltip("일반 상태의 버튼 글자색")]
-    [SerializeField] private Color unlockedTextColor = new Color(0.9098f, 0.9333f, 0.9412f, 1f);
+    [SerializeField] private Color unlockedTextColor = new Color(0.5412f, 0.6078f, 0.6431f, 1f);
 
     [Header("Description / Keywords")]
     [SerializeField] private List<string> keywords = new();
@@ -214,6 +216,7 @@ public class RecordCard : MonoBehaviour
         myData = data;
         showCardText = true;
         SetKeywords(data.keywords);
+        SetRarityText(GetRarityLabel(data.rarity));
         DrawLockText();
 
         Debug.Assert(LocalizationManager.Instance != null);
@@ -252,15 +255,7 @@ public class RecordCard : MonoBehaviour
     /// <summary>상점 카드 하단 버튼에 거래 가격을 표시합니다.</summary>
     public void SetupShopEntry(RecordData record, string label, bool available, Action click)
     {
-        string rarity = record.rarity switch
-        {
-            RecordRarity.NORMAL => "노말",
-            RecordRarity.RARE => "레어",
-            RecordRarity.UNIQUE => "유니크",
-            RecordRarity.LEGENDARY => "레전더리",
-            RecordRarity.MYTH => "신화",
-            _ => ""
-        };
+        string rarity = GetRarityLabel(record.rarity);
         var entry = new BuildEntryViewData(record.recordName, record.description, record.icon,
             rarity, keywords: record.keywords, recordType: record.type);
         SetupBuildEntry(entry, click);
@@ -278,6 +273,7 @@ public class RecordCard : MonoBehaviour
         showCardText = showText;
         SetKeywords(showText ? entry.Keywords : null);
         ClearEvent();
+        SetRarityText(showText ? entry.Label : string.Empty);
         if (nameText != null)
         {
             nameText.text = entry.Name;
@@ -285,7 +281,15 @@ public class RecordCard : MonoBehaviour
 
         if (descText != null)
         {
-            descText.text = $"[{entry.Label}]\n{BuildDescriptionPreview(entry.Description)}";
+            // 등급 표시 칸이 있으면 등급은 그쪽에 두고 설명에는 붙이지 않는다.
+            if (rarityText != null)
+            {
+                descText.text = BuildDescriptionPreview(entry.Description);
+            }
+            else
+            {
+                descText.text = $"[{entry.Label}]\n{BuildDescriptionPreview(entry.Description)}";
+            }
         }
 
         SetIcon(entry.Icon, entry.Type == RecordType.MEMORY);
@@ -304,6 +308,32 @@ public class RecordCard : MonoBehaviour
             selectButton.interactable = true;
             selectButton.onClick.AddListener(() => onClick?.Invoke());
         }
+    }
+
+    /// <summary>레코드 등급을 카드에 표시할 문구로 바꿉니다.</summary>
+    private static string GetRarityLabel(RecordRarity rarity)
+    {
+        return rarity switch
+        {
+            RecordRarity.NORMAL => "노말",
+            RecordRarity.RARE => "레어",
+            RecordRarity.UNIQUE => "유니크",
+            RecordRarity.LEGENDARY => "레전더리",
+            RecordRarity.MYTH => "신화",
+            _ => ""
+        };
+    }
+
+    /// <summary>등급 표시 칸이 있을 때만 등급 문구를 넣습니다.</summary>
+    private void SetRarityText(string label)
+    {
+        if (rarityText == null)
+        {
+            return;
+        }
+
+        rarityText.text = label;
+        rarityText.gameObject.SetActive(string.IsNullOrEmpty(label) == false);
     }
 
     /// <summary>Shows a short plain-text preview; the detail popup keeps the full description.</summary>
