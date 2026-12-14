@@ -1068,6 +1068,7 @@ MonoBehaviour:
   content: {fileID: 0}
   childObject: {fileID: 0}
   titleText: {fileID: 8131095986113385036}
+  descriptionText: {fileID: 3326260455586764801}
 --- !u!114 &-6852632393262917957
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1462,7 +1463,7 @@ GameObject:
   - component: {fileID: 8146313555007759305}
   - component: {fileID: 3326260455586764801}
   m_Layer: 5
-  m_Name: RewardLabel
+  m_Name: StageDescription
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1483,10 +1484,10 @@ RectTransform:
   m_Father: {fileID: 6650888433056746572}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -200}
-  m_SizeDelta: {x: 300, y: 30}
-  m_Pivot: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: -187}
+  m_SizeDelta: {x: -80, y: 130}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8146313555007759305
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1515,7 +1516,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBCF4\uC0C1"
+  m_text:
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fcc22783f60227349a0693076a5a6b9e, type: 2}
   m_sharedMaterial: {fileID: 4097873343951361571, guid: fcc22783f60227349a0693076a5a6b9e, type: 2}
@@ -1548,9 +1549,9 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 22
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -1559,7 +1560,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 0
+  m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}

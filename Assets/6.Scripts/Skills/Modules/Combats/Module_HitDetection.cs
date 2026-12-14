@@ -13,6 +13,10 @@ public enum HitDetectionShape
 [Serializable]
 public class Module_HitDetection : SkillModule
 {
+    [Header("Attack Sounds")]
+    public bool useEnemyMeleeSounds;
+    public string impactSoundName;
+
     [Header("Detection")]
     public HitDetectionShape shape = HitDetectionShape.Sphere;
 
@@ -68,6 +72,11 @@ public class Module_HitDetection : SkillModule
         if (owner == null || skill == null)
         {
             return;
+        }
+
+        if (useEnemyMeleeSounds && owner is Enemy enemy)
+        {
+            SoundManager.Instance.SafeInvoke(manager => manager.PlaySFX(enemy.MeleeActionSound));
         }
 
         skill.Runtime.Hit.Begin();
@@ -251,6 +260,16 @@ public class Module_HitDetection : SkillModule
                 skill.damageData,
                 target,
                 hitPoint);
+
+            string soundName = impactSoundName;
+            if (useEnemyMeleeSounds && owner is Enemy enemy)
+            {
+                soundName = enemy.MeleeImpactSound;
+            }
+            if (string.IsNullOrEmpty(soundName) == false && target.TryGetComponent<IDamagable>(out _))
+            {
+                SoundManager.Instance.SafeInvoke(manager => manager.PlaySFX(soundName));
+            }
 
         }
     }

@@ -195,6 +195,11 @@ public sealed class SpawnManager : MonoBehaviour
                     }
 
                     MonsterStatData statData = AppManager.Instance.SafeInvoke(v => v.GetMonsterStatData(id));
+                    if (isEnemy && statData != null)
+                    {
+                        // 능력치 조회는 복사본을 반환하므로 이 그룹의 스폰에만 적용됩니다.
+                        statData.hp *= data.healthMultiplier;
+                    }
                     if (npc.TryGetComponent<Enemy>(out Enemy enemy))
                     {
                         spawnedEnemies.Add(enemy);

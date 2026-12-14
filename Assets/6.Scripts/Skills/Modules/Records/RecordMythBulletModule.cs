@@ -9,6 +9,7 @@ public sealed class RecordBulletModeEffect : RecordDefinedEffect
     private int fired;
     private readonly Sprite[] modeIcons;
     private readonly Sprite fallbackIcon;
+    private readonly Action<int, int> onProgressChanged;
     public override bool HasPersistentHUDState => true;
     public override bool ShowSingleStack => true;
     public override int DisplayStackCount => fired;
@@ -27,11 +28,15 @@ public sealed class RecordBulletModeEffect : RecordDefinedEffect
     };
     /// <summary>마탄 종류별 아이콘을 보관하고 현재 종류를 바로 표시합니다.</summary>
     public RecordBulletModeEffect(SO_BaseEffect definition, float rapidCooldownReduction = 0.3f,
-        Sprite[] modeIcons = null) : base(EffectID, definition, 0f)
+        Sprite[] modeIcons = null, int initialMode = 1, int initialFired = 0,
+        Action<int, int> onProgressChanged = null) : base(EffectID, definition, 0f)
     {
         RapidCooldownReduction = rapidCooldownReduction;
         this.modeIcons = modeIcons != null ? (Sprite[])modeIcons.Clone() : Array.Empty<Sprite>();
         fallbackIcon = FxIcon;
+        Mode = Mathf.Clamp(initialMode, 1, 7);
+        fired = Mathf.Clamp(initialFired, 0, 6);
+        this.onProgressChanged = onProgressChanged;
         RefreshModeDisplay();
     }
 
@@ -54,6 +59,7 @@ public sealed class RecordBulletModeEffect : RecordDefinedEffect
             RefreshModeDisplay();
         }
 
+        onProgressChanged?.Invoke(Mode, fired);
         owner.SafeInvoke(target => target.GetComponent<EffectComponent>())
             .SafeInvoke(effects => effects.RefreshEffectUI(this));
     }
@@ -84,7 +90,13 @@ public sealed class RecordMythBulletModule : RecordEventModule
     public override void OnAcquire(GameObject skillOwner, int level)
     {
         base.OnAcquire(skillOwner, level);
-        ApplyOwned(new RecordBulletModeEffect(buff, rapidCooldownReduction, modeIcons));
+        var character = skillOwner.SafeInvoke(target => target.GetComponent<Character>());
+        var records = AppManager.Instance.SafeInvoke(app => app.GetRecordManager());
+        int characterId = character.SafeInvoke(target => target.CharID);
+        var progress = records.SafeInvoke(manager => manager.GetMythBulletProgress(characterId));
+        ApplyOwned(new RecordBulletModeEffect(buff, rapidCooldownReduction, modeIcons,
+            progress?.mode ?? 1, progress?.fired ?? 0,
+            (mode, fired) => records.SafeInvoke(manager => manager.SetMythBulletProgress(characterId, mode, fired))));
     }
 
     /// <summary>동시 발사 패턴은 한 발사 단위이며 모든 투사체가 같은 버프 스냅샷을 사용합니다.</summary>

@@ -21,6 +21,7 @@ public abstract class AbstractProjectile
     private bool defaultsCached;
     private float defaultForce;
     private float defaultLife;
+    private bool isImpactSoundMuted;
 
     protected float DefaultForce
     {
@@ -51,6 +52,14 @@ public abstract class AbstractProjectile
         defaultsCached = true;
         defaultForce = force;
         defaultLife = life;
+    }
+
+    /// <summary>
+    /// 이번 발사 동안 충돌 효과음을 재생하지 않습니다. 풀로 반환되면 해제됩니다.
+    /// </summary>
+    public void MuteImpactSound()
+    {
+        isImpactSoundMuted = true;
     }
 
     public void SetLifeTime(float time)
@@ -107,6 +116,7 @@ public abstract class AbstractProjectile
         force = defaultForce;
         life = defaultLife;
         curLife = 0f;
+        isImpactSoundMuted = false;
         OnProjectileHit = null;
         ObjectPooler.ReturnToPool(gameObject);
     }
@@ -159,7 +169,10 @@ public abstract class AbstractProjectile
         }
 
         // Play Sound
-        SoundManager.Instance.SafeInvoke(v => v.PlaySFX(impactSoundName));
+        if (isImpactSoundMuted == false)
+        {
+            SoundManager.Instance.SafeInvoke(v => v.PlaySFX(impactSoundName));
+        }
 
         // 자식 클래스의 고유 충돌 로직 호출 (관통 카운트 감소, 드릴 리스트 추가 등)
         ProcessHit(other);

@@ -18,6 +18,7 @@ public sealed class RecordManager : MonoBehaviour
         private set;
     } = new();
     public event System.Action OnCostPaidSuccess; // 코스트 지불 성공 알림 이벤트
+    public event System.Action OnModifierFramesChanged;
 
     private Dictionary<int, SO_RecordData> recordsDict = new();
     private readonly Dictionary<string, PassiveSkill> recordPassives = new();
@@ -39,6 +40,31 @@ public sealed class RecordManager : MonoBehaviour
     private bool filterStartingSkills;
 
     private bool isDirty = false;
+    private readonly Dictionary<int, MythBulletProgressData> mythBulletProgress = new();
+
+    /// <summary>탐사 중 유지한 캐릭터별 마탄 진행 상태를 복사해 반환합니다.</summary>
+    public MythBulletProgressData GetMythBulletProgress(int characterId)
+    {
+        mythBulletProgress.TryGetValue(characterId, out var progress);
+        return new MythBulletProgressData
+        {
+            characterId = characterId,
+            mode = progress != null ? progress.mode : 1,
+            fired = progress != null ? progress.fired : 0
+        };
+    }
+
+    /// <summary>발사 시 메모리 상태만 갱신하고 기존 탐사 저장 시점에 함께 기록합니다.</summary>
+    public void SetMythBulletProgress(int characterId, int mode, int fired)
+    {
+        mythBulletProgress[characterId] = new MythBulletProgressData
+        {
+            characterId = characterId,
+            mode = Mathf.Clamp(mode, 1, 7),
+            fired = Mathf.Clamp(fired, 0, 6)
+        };
+        isDirty = true;
+    }
     private const float HighestRarityBonusPerMiss = 0.0001f;
     private const int MaximumRarityMissCount = 500;
     private int highestRarityMissCount;
@@ -73,6 +99,8 @@ public sealed class RecordManager : MonoBehaviour
 
         recordPassives.Clear();
         isReceived = false;
+        mythBulletProgress.Clear();
+        isDirty = true;
         filterStartingSkills = false;
         SetHighestRarityMissCount(0);
         legendaryRarityMissCount = 0;
@@ -80,6 +108,7 @@ public sealed class RecordManager : MonoBehaviour
         recordInventory.ClearAll();
         SelectedRecords.Clear();
         CurrentOptions.Clear();
+        OnModifierFramesChanged?.Invoke();
     }
 
 
@@ -154,6 +183,14 @@ public sealed class RecordManager : MonoBehaviour
         isReceived = saveData.isReceived;
         highestRarityMissCount = Mathf.Clamp(saveData.highestRarityMissCount, 0, MaximumRarityMissCount);
         legendaryRarityMissCount = Mathf.Clamp(saveData.legendaryRarityMissCount, 0, MaximumRarityMissCount);
+        mythBulletProgress.Clear();
+        foreach (var progress in saveData.mythBulletProgress ?? new List<MythBulletProgressData>())
+        {
+            if (progress != null)
+            {
+                SetMythBulletProgress(progress.characterId, progress.mode, progress.fired);
+            }
+        }
     }
 
     private RecordData RestoreRecord(RecordSaveData saved, int catalogVersion = 0)
@@ -201,6 +238,40 @@ public sealed class RecordManager : MonoBehaviour
         return recordInventory.Records.ToList();
     }
 
+    /// <summary>실제로 등록된 보유 모디파이어의 프레임을 대상 스킬별로 반환합니다.</summary>
+    public void GetSkillModifierFrames(int skillId, out Sprite first, out Sprite second)
+    {
+        first = null;
+        second = null;
+        if (skillId <= 0)
+        {
+            return;
+        }
+
+        foreach (var owned in recordInventory.Records)
+        {
+            if (owned == null || string.IsNullOrEmpty(owned.uniqueID) || recordPassives.ContainsKey(owned.uniqueID) == false ||
+                recordsDict.TryGetValue(owned.id, out var definition) == false || definition == null ||
+                definition.isImplemented == false || definition.type != RecordType.MODIFY ||
+                definition.modifierTargetSkillID != skillId || definition.modifierFrame == null)
+            {
+                continue;
+            }
+
+            // 상호배제 효과는 획득 순서에 관계없이 2번 슬롯을 사용합니다.
+            int order = string.IsNullOrEmpty(definition.mutualExclusionGroup) == false
+                ? 2 : definition.modifierFrameOrder;
+            if (order == 1)
+            {
+                first = definition.modifierFrame;
+            }
+            else if (order == 2)
+            {
+                second = definition.modifierFrame;
+            }
+        }
+    }
+
     /// <summary>현재 소유자의 기억 레코드만 재발동하며 획득, 레벨, 저장 데이터는 변경하지 않습니다.</summary>
     public void ReactivateMemoryRecords(GameObject owner)
     {
@@ -238,6 +309,7 @@ public sealed class RecordManager : MonoBehaviour
                 RegisterRecordPassive(record);
             }
         }
+        OnModifierFramesChanged?.Invoke();
     }
     public List<RecordData> GetTransferedRecordIDs()
     {
@@ -915,7 +987,8 @@ public sealed class RecordManager : MonoBehaviour
             passive.SetLevel(record.ownedLevels);
         }
         recordPassives[record.uniqueID] = passive;
-        AppManager.Instance?.GetPassiveSystem()?.Add(Constants.GLOBAL_RECORD_JOB_ID, passive);
+        AppManager.Instance.SafeInvoke(app => app.GetPassiveSystem())?.Add(Constants.GLOBAL_RECORD_JOB_ID, passive);
+        OnModifierFramesChanged?.Invoke();
     }
 
     /// <summary>실제로 소유한 카드의 효과가 다음 레벨을 지원할 때만 강화 대상으로 반환합니다.</summary>
@@ -1036,6 +1109,7 @@ public sealed class RecordManager : MonoBehaviour
             recordPassives.Remove(owned.uniqueID);
         }
         SaveIfDirty();
+        OnModifierFramesChanged?.Invoke();
         return true;
     }
 
@@ -1432,6 +1506,10 @@ public sealed class RecordManager : MonoBehaviour
         save.isReceived = isReceived;
         save.highestRarityMissCount = highestRarityMissCount;
         save.legendaryRarityMissCount = legendaryRarityMissCount;
+        foreach (int characterId in mythBulletProgress.Keys)
+        {
+            save.mythBulletProgress.Add(GetMythBulletProgress(characterId));
+        }
         SaveManager.SaveRecordData(save);
         SaveManager.SaveRecordArchive(archive);
         isDirty = false;

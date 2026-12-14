@@ -33,17 +33,21 @@ public sealed class SO_GuideDroneData : ScriptableObject
     [Min(0.01f)] public float maximumPoints = 30f;
     [Min(0.01f)] public float pointsPerSecond = 1f;
 
+    [Min(0f), Tooltip("기억 발동과 스킬 사용의 충전 획득 배율입니다. 0.7이면 기존 대비 30% 감소합니다.")]
+    public float chargeGainMultiplier = 0.7f;
+
     [Range(0f, 100f), Tooltip("액티브 스킬 사용 1회당 최대 에너지 대비 충전 비율(%)입니다.")]
     public float skillUseChargePercent = 5f;
 
     /// <summary>스킬 사용 1회에 충전할 에너지 양을 반환합니다.</summary>
     public float GetSkillUseCharge()
     {
-        if (HasValidPointSettings() == false || IsFinite(skillUseChargePercent) == false)
+        if (HasValidPointSettings() == false || IsFinite(skillUseChargePercent) == false ||
+            IsFinite(chargeGainMultiplier) == false || chargeGainMultiplier < 0f)
         {
             return 0f;
         }
-        return maximumPoints * Mathf.Clamp(skillUseChargePercent, 0f, 100f) * 0.01f;
+        return maximumPoints * Mathf.Clamp(skillUseChargePercent, 0f, 100f) * 0.01f * chargeGainMultiplier;
     }
 
     [Header("기억 발동 충전 (기본 1% + 등급 보정 %p)")]
@@ -79,13 +83,14 @@ public sealed class SO_GuideDroneData : ScriptableObject
     /// <summary>설정된 등급의 충전량을 반환합니다. 잘못되거나 누락된 값은 충전하지 않습니다.</summary>
     public float GetMemoryCharge(RecordRarity rarity)
     {
-        if (chargeMultipliers != null && HasValidPointSettings())
+        if (chargeMultipliers != null && HasValidPointSettings() &&
+            IsFinite(chargeGainMultiplier) && chargeGainMultiplier >= 0f)
         {
             foreach (var entry in chargeMultipliers)
             {
                 if (entry != null && entry.rarity == rarity && IsFinite(entry.multiplier) && entry.multiplier >= 0f)
                 {
-                    return maximumPoints * 0.01f * (1f + entry.multiplier);
+                    return maximumPoints * 0.01f * (1f + entry.multiplier) * chargeGainMultiplier;
                 }
             }
         }

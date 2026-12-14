@@ -86,6 +86,7 @@ public class MonsterGroupData
     public int id;
     public List<int> monsterIDs;
     public List<int> counts;
+    public float healthMultiplier = 1f;
 }
 
 [System.Serializable]
@@ -94,6 +95,7 @@ public class MonsterGroupJson
     public int id;
     public string monsterID;
     public string count;
+    public float healthMultiplier;
 }
 
 
@@ -215,6 +217,10 @@ public class MonsterDataBase : MonoBehaviour
                         id = json.id,
                         monsterIDs = JsonLoader.ParseIntList(json.monsterID),
                         counts = JsonLoader.ParseIntList(json.count),
+                        // 기존 JSON에 보정값이 없거나 유효하지 않으면 원래 체력을 유지합니다.
+                        healthMultiplier = float.IsNaN(json.healthMultiplier) == false &&
+                            float.IsInfinity(json.healthMultiplier) == false && json.healthMultiplier > 0f
+                            ? json.healthMultiplier : 1f,
                     };
                     return monsterGroupData;
                 },

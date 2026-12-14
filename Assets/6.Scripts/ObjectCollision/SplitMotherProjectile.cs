@@ -169,6 +169,10 @@ public class SplitMotherProjectile
                 }
             }
             ObjectPooler.FinishSpawn(childObj);
+            if (childObj != null && childObj.TryGetComponent<Projectile>(out var spawnedChild))
+            {
+                spawnedChild.IgnoreSpawnOverlaps();
+            }
         }
 
         // 다음 분사에서는 이전 전방위 패턴과 겹치지 않는 각도에서 발사합니다.

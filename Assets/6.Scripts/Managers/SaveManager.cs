@@ -117,6 +117,15 @@ public sealed class RecordSaveListData
     public bool isReceived = false;
     public int highestRarityMissCount;
     public int legendaryRarityMissCount;
+    public List<MythBulletProgressData> mythBulletProgress = new();
+}
+
+[System.Serializable]
+public sealed class MythBulletProgressData
+{
+    public int characterId;
+    public int mode = 1;
+    public int fired;
 }
 
 [System.Serializable]

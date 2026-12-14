@@ -77,7 +77,8 @@ public class DamageHandleComponent : MonoBehaviour
             damageEvent.IsStatusEffectDamage == false &&
             (character is Player || (character is Enemy && attacker != null && attacker.GetComponent<Player>() != null)))
         {
-            MovableCameraShaker.Instance.SafeInvoke(shaker => shaker.PlayHitImpulse());
+            bool strongHit = character is Player && damageEvent.hitData != null && damageEvent.hitData.StrongHitShake;
+            MovableCameraShaker.Instance.SafeInvoke(shaker => shaker.PlayHitImpulse(strongHit));
         }
         damageEvent.KilledTarget = previousHealth > 0f && health.GetCurrentHP <= 0f;
         if (attacker != null && attacker.TryGetComponent<ManaComponent>(out var mana))

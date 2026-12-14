@@ -2026,10 +2026,76 @@ MonoBehaviour:
   - soundName: Battle1
     clip: {fileID: 8300000, guid: c7d4abaf1d8185c4696bd762d482b157, type: 3}
   sfxSounds:
+  - soundName: Ice_Spell_01
+    clip: {fileID: 8300000, guid: 906d24a46de5d7f4aab48da8d2c5dd29, type: 3}
   - soundName: Gun_Normal1
     clip: {fileID: 8300000, guid: ef1aa073dba5df24886ea9765dc5893f, type: 3}
+  - soundName: sfx_mon_bodyslam_action
+    clip: {fileID: 8300000, guid: 89764cf78d4e4fc298fe36a8885c0cef, type: 3}
+  - soundName: sfx_mon_bodyslam_hit
+    clip: {fileID: 8300000, guid: 9dfd5b707b0f40f6a0888e24db4f6803, type: 3}
+  - soundName: sfx_mon_charge_action
+    clip: {fileID: 8300000, guid: ab19beaea6e342638d597af8f2c6c52a, type: 3}
+  - soundName: sfx_mon_dull_hit_01
+    clip: {fileID: 8300000, guid: 142571b3bab0429db317786abcb18a8c, type: 3}
+  - soundName: sfx_mon_dull_hit_02
+    clip: {fileID: 8300000, guid: ec272e804fbe41b398fd3f8aaa7e5249, type: 3}
+  - soundName: sfx_mon_icewheel_hit
+    clip: {fileID: 8300000, guid: ada5dad1b54e4e0598c0bcc6928209d4, type: 3}
+  - soundName: sfx_mon_icewheel_roll_loop
+    clip: {fileID: 8300000, guid: 5a7fcf25db844e0c901454530f0e4342, type: 3}
+  - soundName: sfx_mon_mortar_explosion
+    clip: {fileID: 8300000, guid: 01102d75bbb24cd7a46a23a0362546b2, type: 3}
+  - soundName: sfx_mon_mortar_fire
+    clip: {fileID: 8300000, guid: bb61b2b7f2c34baf81b900285d87723c, type: 3}
+  - soundName: sfx_mon_spike_throw
+    clip: {fileID: 8300000, guid: fcfd7edb77c0447c81f38051058cd66a, type: 3}
+  - soundName: sfx_mon_stab_action
+    clip: {fileID: 8300000, guid: 0cdbc52ed9754db2a7454410958b17b7, type: 3}
+  - soundName: sfx_mon_stab_hit_01
+    clip: {fileID: 8300000, guid: 8e92cc99578d43e2bc1db411e4b9e94f, type: 3}
+  - soundName: sfx_mon_stab_hit_02
+    clip: {fileID: 8300000, guid: 28a481ddc58140999c30fb2583bc2ef2, type: 3}
   - soundName: Gun_Normal2
     clip: {fileID: 8300000, guid: 0561032dd5a2e16418e21ab524a543cc, type: 3}
+  - soundName: sfx_magic_assistweapon_hit_01
+    clip: {fileID: 8300000, guid: 0239277d8c7f482a8abf4665df999bec, type: 3}
+  - soundName: sfx_magic_assistweapon_hit_02
+    clip: {fileID: 8300000, guid: 1957f68935d6460c938da9fc44294205, type: 3}
+  - soundName: sfx_magic_basic_hit_01
+    clip: {fileID: 8300000, guid: c54cb796a74640b9a3a971ab9eec4b10, type: 3}
+  - soundName: sfx_magic_basic_hit_02
+    clip: {fileID: 8300000, guid: a0a251f9921d445b929f63a55879d0b1, type: 3}
+  - soundName: sfx_magic_basic_hit_03
+    clip: {fileID: 8300000, guid: 501b92ef152f421baad83ea184fd7269, type: 3}
+  - soundName: sfx_magic_bulletrain_hit_01
+    clip: {fileID: 8300000, guid: 23f8e8c8c2d64814819f3d74584b133b, type: 3}
+  - soundName: sfx_magic_bulletrain_hit_02
+    clip: {fileID: 8300000, guid: 89490e7124ef4de4a8dfe5a76acd8f57, type: 3}
+  - soundName: sfx_magic_bulletrain_hit_03
+    clip: {fileID: 8300000, guid: 2b5ba5eff69c4d6ebb136cadfd301246, type: 3}
+  - soundName: sfx_magic_extreambullet_hit
+    clip: {fileID: 8300000, guid: eb0ee2d4fc2d432ca27acba9f506b59f, type: 3}
+  - soundName: sfx_magic_hyperbeam_hit
+    clip: {fileID: 8300000, guid: fc58ea0a697940e6bfccea223e82958f, type: 3}
+  - soundName: sfx_magic_magnum_hit
+    clip: {fileID: 8300000, guid: 129710c7b06e4fb6b08438e8d19fd8da, type: 3}
+  - soundName: sfx_magic_plasmaray_hit
+    clip: {fileID: 8300000, guid: d914deed6b67410abcbc276b43d9467e, type: 3}
+  - soundName: sfx_magic_rapidfire_hit_01
+    clip: {fileID: 8300000, guid: 4f5fa7db867144a7bc02f28e0b4e68a7, type: 3}
+  - soundName: sfx_magic_rapidfire_hit_02
+    clip: {fileID: 8300000, guid: 524efba92c114104b4a1d358dbc12d8b, type: 3}
+  - soundName: sfx_magic_spiralshot_hit
+    clip: {fileID: 8300000, guid: 82f6ebb68c1c47b48a46e3b012209678, type: 3}
+  - soundName: sfx_magic_splitbullet_hit_01
+    clip: {fileID: 8300000, guid: 3b13c0add4e8440eb12a593b97bae8a2, type: 3}
+  - soundName: sfx_magic_splitbullet_hit_02
+    clip: {fileID: 8300000, guid: c9935c38abb548deb1e724fb16f84870, type: 3}
+  - soundName: sfx_magic_spreadshot_hit_01
+    clip: {fileID: 8300000, guid: 89f50ce55b2b4a7a939b4750517a391d, type: 3}
+  - soundName: sfx_magic_spreadshot_hit_02
+    clip: {fileID: 8300000, guid: 93b39f0e623048159695413423868b52, type: 3}
   masterMixer: {fileID: 24100000, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}
   bgmGroup: {fileID: 2889626302884008671, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}
   sfxGroup: {fileID: -809776525529572944, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}

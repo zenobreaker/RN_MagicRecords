@@ -42,6 +42,8 @@ public class RecordData
     public string recordName;
     public string description;
     public Sprite icon;
+    public Sprite modifierFrame;
+    public int modifierFrameOrder;
     public List<string> keywords = new();
 
     public TargetFilterType targetFilter;
@@ -77,6 +79,8 @@ public class RecordData
         temp.recordName = LocalizationManager.Instance.GetText(recordName);
         temp.description = LocalizationManager.Instance.GetText(description);
         temp.icon = icon;
+        temp.modifierFrame = modifierFrame;
+        temp.modifierFrameOrder = modifierFrameOrder;
         temp.keywords = keywords != null ? new List<string>(keywords) : new List<string>();
         temp.targetFilter = targetFilter;
         temp.type = type;
@@ -102,6 +106,10 @@ public class SO_RecordData : ScriptableObject
     public string recordName;
     public string description;
     public Sprite icon;
+    [Header("Modifier UI")]
+    public int modifierTargetSkillID;
+    [Range(0, 2)] public int modifierFrameOrder;
+    public Sprite modifierFrame;
     [Tooltip("Keyword text or localization keys shown on the record card.")]
     public List<string> keywords = new();
 
@@ -162,6 +170,8 @@ public class SO_RecordData : ScriptableObject
         recordData.recordName = recordName;
         recordData.description = description;
         recordData.icon = icon;
+        recordData.modifierFrame = modifierFrame;
+        recordData.modifierFrameOrder = modifierFrameOrder;
         recordData.keywords = keywords != null ? new List<string>(keywords) : new List<string>();
         recordData.targetFilter = targetFilter;
         recordData.type = type;

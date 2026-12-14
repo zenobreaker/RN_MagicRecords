@@ -22,6 +22,7 @@ public class PiercingDrillProjectile
     private float defaultDrillingSpeedRatio;
     private float shotSpeed;
     private readonly List<Collider> tickTargets = new List<Collider>();
+    private readonly HashSet<GameObject> damagedTargets = new();
 
     public bool IsAttached
     {
@@ -34,6 +35,7 @@ public class PiercingDrillProjectile
     {
         get
         {
+            currentTargets.RemoveWhere(HasLeftEnemy);
             return isAttached ? 0f :
                 shotSpeed * (currentTargets.Count > 0 ? drillingSpeedRatio : 1f);
         }
@@ -75,6 +77,7 @@ public class PiercingDrillProjectile
         // 풀로 돌아갈 때 리스트 청소
         currentTargets.Clear();
         tickTargets.Clear();
+        damagedTargets.Clear();
         tickTimer = 0f;
         drillingSpeedRatio = defaultDrillingSpeedRatio;
         isAttached = false;
@@ -102,6 +105,7 @@ public class PiercingDrillProjectile
             return;
         }
 
+        currentTargets.RemoveWhere(HasLeftEnemy);
         // 1. 다단 히트 (Tick) 로직 (수명 깎는 건 부모가 해줌)
         if (currentTargets.Count > 0)
         {
@@ -110,16 +114,22 @@ public class PiercingDrillProjectile
             {
                 tickTimer = 0f;
                 tickTargets.Clear();
+                damagedTargets.Clear();
                 tickTargets.AddRange(currentTargets);
                 for (int i = 0; i < tickTargets.Count && isActiveAndEnabled; i++)
                 {
                     Collider target = tickTargets[i];
-                    if (target == null || target.gameObject.activeInHierarchy == false)
+                    if (HasLeftEnemy(target))
                     {
                         continue;
                     }
 
-                    DealDamage(target.gameObject, target.transform.position);
+                    Enemy enemy = target.GetComponentInParent<Enemy>();
+                    if (damagedTargets.Add(enemy.gameObject) == false)
+                    {
+                        continue;
+                    }
+                    DealDamage(enemy.gameObject, enemy.transform.InverseTransformPoint(transform.position));
                     if (isAttached)
                     {
                         break;
@@ -127,21 +137,68 @@ public class PiercingDrillProjectile
                 }
             }
         }
+        else
+        {
+            tickTimer = 0f;
+        }
+    }
+
+    /// <summary>적 이외의 물체는 타격 이펙트와 감속 처리에서 제외합니다.</summary>
+    protected override void OnTriggerEnter(Collider other)
+    {
+        if (isActiveAndEnabled == false || IsEnemyTarget(other) == false)
+        {
+            return;
+        }
+        base.OnTriggerEnter(other);
+    }
+
+    private bool IsEnemyTarget(Collider target)
+    {
+        if (target == null || target.enabled == false || target.gameObject.activeInHierarchy == false)
+        {
+            return false;
+        }
+        Enemy enemy = target.GetComponentInParent<Enemy>();
+        return enemy != null && IsFriendlyFire(enemy.gameObject) == false &&
+            enemy.GetComponent<HealthPointComponent>().SafeInvoke(health => health.Dead) == false;
+    }
+
+    /// <summary>Exit 누락이나 적 사망 후에도 실제 접촉이 끝나면 기본 탄속으로 복원합니다.</summary>
+    private bool HasLeftEnemy(Collider target)
+    {
+        return IsEnemyTarget(target) == false || collider == null ||
+            Physics.ComputePenetration(collider, transform.position, transform.rotation,
+                target, target.transform.position, target.transform.rotation, out _, out _) == false;
     }
 
     protected override void ProcessHit(Collider other)
     {
-        if (isAttached)
+        if (isAttached || IsEnemyTarget(other) == false)
         {
             return;
         }
-        // 2. 관통 시작: 목록에 추가하고 즉시 1타 데미지
+        Enemy enemy = other.GetComponentInParent<Enemy>();
+        bool alreadyTouchingEnemy = false;
+        foreach (Collider target in currentTargets)
+        {
+            if (target != null && target.GetComponentInParent<Enemy>() == enemy)
+            {
+                alreadyTouchingEnemy = true;
+                break;
+            }
+        }
+        // 여러 콜라이더를 가진 적도 첫 접촉 피해는 한 번만 적용합니다.
         if (currentTargets.Add(other))
         {
+            if (alreadyTouchingEnemy)
+            {
+                return;
+            }
             Vector3 hitPoint = collider.ClosestPoint(other.transform.position);
-            hitPoint = other.transform.InverseTransformPoint(hitPoint);
+            hitPoint = enemy.transform.InverseTransformPoint(hitPoint);
 
-            DealDamage(other.gameObject, hitPoint);
+            DealDamage(enemy.gameObject, hitPoint);
         }
     }
 
@@ -161,7 +218,6 @@ public class PiercingDrillProjectile
             return;
         }
 
-        currentTargets.RemoveWhere(c => c == null || c.gameObject.activeInHierarchy == false);
         // 유도 방향은 유지하고, 이번 발사의 속도를 기준으로 감속합니다.
         Vector3 direction = rigid.linearVelocity.sqrMagnitude > 0f
             ? rigid.linearVelocity.normalized : transform.forward;
@@ -172,11 +228,6 @@ public class PiercingDrillProjectile
     private void OnTriggerExit(Collider other)
     {
         if (isAttached)
-        {
-            return;
-        }
-
-        if (IsFriendlyFire(other.gameObject))
         {
             return;
         }

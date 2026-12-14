@@ -12,6 +12,12 @@ public class Enemy
     , IDamagable
     , ILaunchable
 {
+    [Header("Melee Sounds")]
+    [SerializeField] private string meleeActionSound;
+    [SerializeField] private string meleeImpactSound;
+    public string MeleeActionSound => meleeActionSound;
+    public string MeleeImpactSound => meleeImpactSound;
+
     [Header("Material Settings")]
     [SerializeField] private string[] surfaceNames;
     [SerializeField] private Color damageColor;

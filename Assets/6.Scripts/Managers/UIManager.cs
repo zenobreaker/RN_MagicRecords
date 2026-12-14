@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -30,6 +32,7 @@ public enum GameLocate
     IN_GAME,
 }
 
+[DefaultExecutionOrder(-10)]
 public class UIManager : Singleton<UIManager>
 {
     private Dictionary<Type, UiBase> uiInstances = new Dictionary<Type, UiBase>();
@@ -50,6 +53,16 @@ public class UIManager : Singleton<UIManager>
     private int lastCancelFrame = -1;
     private GameObject currentUIGroup;
     private PlayerUIController gameplayHUD;
+
+    [Header("Keyboard Navigation")]
+    [SerializeField] private Image keyboardCursorPrefab;
+    [SerializeField] private Sprite skillCursorSprite;
+    [SerializeField] private Sprite stageCursorSprite;
+
+    private Image keyboardCursor;
+    private RectTransform cursorTarget;
+    private UIKeyboardCursorStyle cursorStyle;
+    internal StageUIController StageNavigation { get; set; }
 
     /// <summary>씬에 생성된 플레이어 HUD의 전투 요소만 전환합니다.</summary>
     public void SetGameplayHUDVisible(bool visible)
@@ -110,6 +123,8 @@ public class UIManager : Singleton<UIManager>
         Debug.Assert(submitAction != null);
         submitAction.action.performed -= OnSubmitPressed;
         submitAction.action.Disable();
+
+        keyboardCursor.SafeInvoke(cursor => cursor.gameObject.SetActive(false));
     }
 
     protected override void SyncDataFromSingleton()
@@ -187,6 +202,100 @@ public class UIManager : Singleton<UIManager>
         HandleCancelInput();
     }
 
+    private UiBase GetTopUI()
+    {
+        while (openedUIs.Count > 0 &&
+            (openedUIs.Peek() == null || openedUIs.Peek().gameObject.activeSelf == false))
+        {
+            openedUIs.Pop();
+        }
+        return openedUIs.Count > 0 ? openedUIs.Peek() : null;
+    }
+
+    private bool CanNavigateStage(UiBase top)
+    {
+        return StageNavigation != null && StageNavigation.isActiveAndEnabled &&
+            (top == null || top is UIStageInfo);
+    }
+
+    private void Update()
+    {
+        cursorTarget = null;
+        var keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame == false && lastCancelFrame != Time.frameCount &&
+            TutorialSequence.CapturesInput == false &&
+            CheatConsoleUI.CapturesInput == false && SceneLoadingController.IsLoading == false)
+        {
+            var top = GetTopUI();
+            bool navigateStage = CanNavigateStage(top);
+            bool navigatePopup = top.SafeInvoke(popup => popup.UsesKeyboardNavigation);
+            if (navigateStage || navigatePopup)
+            {
+                var input = new UIKeyboardInput(keyboard);
+                if (input.Confirm || input.Direction != Vector2Int.zero)
+                {
+                    // Let the active screen handle arrows and confirmation before the EventSystem.
+                    EventSystem.current.SafeInvoke(system => system.SetSelectedGameObject(null));
+                }
+                if (navigateStage)
+                {
+                    StageNavigation.HandleKeyboard(input, top as UIStageInfo);
+                }
+                else
+                {
+                    top.HandleKeyboard(input);
+                    if (GetTopUI() != top)
+                    {
+                        cursorTarget = null;
+                    }
+                }
+            }
+        }
+        DrawKeyboardCursor();
+    }
+
+    public void ShowKeyboardCursor(Component target, UIKeyboardCursorStyle style)
+    {
+        cursorTarget = target.SafeInvoke(view => view.transform as RectTransform);
+        cursorStyle = style;
+    }
+
+    private void DrawKeyboardCursor()
+    {
+        if (cursorTarget == null || cursorTarget.gameObject.activeInHierarchy == false || keyboardCursorPrefab == null)
+        {
+            keyboardCursor.SafeInvoke(cursor => cursor.gameObject.SetActive(false));
+            return;
+        }
+
+        bool reveal = keyboardCursor == null || keyboardCursor.transform.parent != cursorTarget ||
+            keyboardCursor.gameObject.activeSelf == false;
+        if (keyboardCursor == null)
+        {
+            keyboardCursor = Instantiate(keyboardCursorPrefab, cursorTarget, false);
+        }
+        else if (keyboardCursor.transform.parent != cursorTarget)
+        {
+            keyboardCursor.transform.SetParent(cursorTarget, false);
+            keyboardCursor.transform.SetAsLastSibling();
+        }
+
+        keyboardCursor.sprite = cursorStyle switch
+        {
+            UIKeyboardCursorStyle.Skill => skillCursorSprite,
+            UIKeyboardCursorStyle.Stage => stageCursorSprite,
+            _ => keyboardCursorPrefab.sprite
+        };
+        if (keyboardCursor.gameObject.activeSelf == false)
+        {
+            keyboardCursor.gameObject.SetActive(true);
+        }
+        if (reveal)
+        {
+            UIKeyboardNavigation.Reveal(cursorTarget);
+        }
+    }
+
     /// <summary>Esc 입력을 한 프레임에 한 번 처리합니다.</summary>
     public void HandleCancelInput()
     {
@@ -211,13 +320,7 @@ public class UIManager : Singleton<UIManager>
         }
 
         lastCancelFrame = Time.frameCount;
-        while (openedUIs.Count > 0 &&
-            (openedUIs.Peek() == null || openedUIs.Peek().gameObject.activeSelf == false))
-        {
-            openedUIs.Pop();
-        }
-
-        if (openedUIs.Count > 0)
+        if (GetTopUI() != null)
         {
             CloseTopUI();
         }
@@ -251,14 +354,13 @@ public class UIManager : Singleton<UIManager>
         {
             return;
         }
-        // 최상단에 열려있는 팝업이나 UI가 있다면
-        if (openedUIs.Count > 0)
+        var top = GetTopUI();
+        if (context.control is KeyControl key && key.keyCode == Key.Space &&
+            (CanNavigateStage(top) || top.SafeInvoke(popup => popup.UsesKeyboardNavigation)))
         {
-            var topUI = openedUIs.Peek(); // 닫지는 않고 맨 위 UI를 가져오기만 함
-
-            // 해당 UI의 OnSubmit 함수 실행!
-            topUI.OnSubmit();
+            return;
         }
+        top.SafeInvoke(popup => popup.OnSubmit());
     }
 
 
@@ -408,12 +510,13 @@ public class UIManager : Singleton<UIManager>
         }
     }
 
-    public void OpenSkillEventConfirmation(string title, string message, bool showCheckbox, Action<bool> onConfirm, Action onCancel = null)
+    public void OpenSkillEventConfirmation(string title, string message, bool showCheckbox, Action<bool> onConfirm,
+        Action onCancel = null, bool keyboardConfirmation = false)
     {
         var ui = OpenUI<UISkillEventConfirmation>(true);
         if (ui != null)
         {
-            ui.SetData(title, message, showCheckbox, onConfirm, onCancel);
+            ui.SetData(title, message, showCheckbox, onConfirm, onCancel, keyboardConfirmation);
         }
         else
         {
@@ -679,12 +782,12 @@ public class UIManager : Singleton<UIManager>
     }
 
     public void OpenTwoButtonPopUp(string title, string message, string confirmText, string cancelText,
-        UnityAction onConfirm, UnityAction onCancel)
+        UnityAction onConfirm, UnityAction onCancel, bool keyboardConfirmation = false)
     {
         UIPopUpTwoButton ui = OpenUI<UIPopUpTwoButton>(true);
         if (ui != null && ui.TryGetComponent<UIPopUpTwoButton>(out UIPopUpTwoButton target))
         {
-            target.SetData(title, message, confirmText, cancelText, onConfirm, onCancel);
+            target.SetData(title, message, confirmText, cancelText, onConfirm, onCancel, keyboardConfirmation);
         }
     }
 

@@ -257,8 +257,8 @@ MonoBehaviour:
   m_ChildAlignment: 0
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 200, y: 320}
-  m_Spacing: {x: 50, y: 20}
+  m_CellSize: {x: 200, y: 124}
+  m_Spacing: {x: 22, y: 16}
   m_Constraint: 0
   m_ConstraintCount: 2
 --- !u!1 &715711401688275631
@@ -1669,7 +1669,7 @@ MonoBehaviour:
   killCountText: {fileID: 7100375950998584341}
   maxExploreText: {fileID: 2105887720409972687}
   recordParent: {fileID: 367843188683925533}
-  recordCard: {fileID: 3690742409689962297, guid: d9e9e35fbb38c9245a69a0f371fa59d5, type: 3}
+  recordCard: {fileID: 93000000, guid: ff2839975ac7467189ab914805cea1f3, type: 3}
   confirmButton: {fileID: 129194586147037527}
   charInfoGroup: {fileID: 5934069029098040805}
   playTimeGroup: {fileID: 6984311968884689340}

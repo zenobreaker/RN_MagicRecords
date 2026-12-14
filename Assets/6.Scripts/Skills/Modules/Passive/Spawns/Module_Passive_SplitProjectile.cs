@@ -25,6 +25,10 @@ public sealed class Module_Passive_SplitProjectile : PassiveModule
     [Header("Spawn Origin Bonus")]
     public Vector3 bonusPos;
 
+    [Header("Sound")]
+    [Tooltip("분열된 자탄의 충돌 효과음 재생 여부. 원본 탄환의 피격음과 겹치지 않도록 기본값은 재생하지 않음입니다.")]
+    public bool playSplitImpactSound;
+
     public Module_Passive_SplitProjectile()
     {
         triggerTime = PassiveTriggerTime.OnSpawnObject;
@@ -85,6 +89,13 @@ public sealed class Module_Passive_SplitProjectile : PassiveModule
                 effect.AddIgnore(owner);
                 effect.AddIgnore(target);
                 effect.SetDamageInfo(owner, cachedData);
+            }
+
+            // 자탄 여러 발의 충돌음이 원본 탄환의 피격음과 겹치지 않도록 끕니다.
+            if (playSplitImpactSound == false && childBullet != null &&
+                childBullet.TryGetComponent<AbstractProjectile>(out var childProjectile))
+            {
+                childProjectile.MuteImpactSound();
             }
 
             ObjectPooler.FinishSpawn(childBullet);

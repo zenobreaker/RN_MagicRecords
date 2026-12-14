@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   content: {fileID: 4455156003366281943}
-  childObject: {fileID: 3690742409689962297, guid: d9e9e35fbb38c9245a69a0f371fa59d5, type: 3}
+  childObject: {fileID: 93000000, guid: ff2839975ac7467189ab914805cea1f3, type: 3}
 --- !u!1 &4455156003366281943
 GameObject:
   m_ObjectHideFlags: 0
@@ -184,8 +184,8 @@ MonoBehaviour:
   m_ChildAlignment: 0
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 200, y: 300}
-  m_Spacing: {x: 20, y: 20}
+  m_CellSize: {x: 200, y: 124}
+  m_Spacing: {x: 22, y: 16}
   m_Constraint: 1
   m_ConstraintCount: 8
 --- !u!1 &5379678746912272224

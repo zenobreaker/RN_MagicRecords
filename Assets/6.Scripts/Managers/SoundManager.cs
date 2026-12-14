@@ -252,9 +252,20 @@ public class SoundManager : MonoBehaviour
             AudioSource audioSource = GetNotPlayingAudioSource();
             if (audioSource == null)
             {
-                // 빈 플레이어가 없다면, 같은 소리를 내고 있는 녀석을 찾아서 처음부터 다시 재생시킵니다.
-                FindExistingAudioSource(clip)?.Play();
-                return;
+                // 빈 플레이어가 없다면, 같은 소리를 내고 있는 플레이어를 처음부터 다시 재생시킵니다.
+                AudioSource sameClipSource = FindExistingAudioSource(clip);
+                if (sameClipSource != null)
+                {
+                    sameClipSource.Play();
+                    return;
+                }
+
+                // 같은 소리도 없다면 남은 재생 시간이 가장 짧은 플레이어를 넘겨받아 새 소리를 재생합니다.
+                audioSource = FindShortestRemainingAudioSource();
+                if (audioSource == null)
+                {
+                    return;
+                }
             }
 
             audioSource.clip = clip;
@@ -287,6 +298,32 @@ public class SoundManager : MonoBehaviour
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// 재생 중인 효과음 플레이어 중 남은 재생 시간이 가장 짧은 플레이어를 반환합니다.
+    /// </summary>
+    private AudioSource FindShortestRemainingAudioSource()
+    {
+        AudioSource result = null;
+        float shortestRemaining = float.MaxValue;
+
+        foreach (AudioSource source in sfxPlayers)
+        {
+            if (source == null || source.clip == null)
+            {
+                continue;
+            }
+
+            float remaining = source.clip.length - source.time;
+            if (remaining < shortestRemaining)
+            {
+                shortestRemaining = remaining;
+                result = source;
+            }
+        }
+
+        return result;
     }
 
     // =========================================================================
