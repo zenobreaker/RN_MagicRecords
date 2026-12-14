@@ -154,9 +154,10 @@ MonoBehaviour:
           baseDamage: 12
           statCoefficient: 0.65
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:

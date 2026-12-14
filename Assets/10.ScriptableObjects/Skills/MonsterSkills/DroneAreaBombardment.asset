@@ -38,6 +38,7 @@ MonoBehaviour:
   - phaseName: "Mortar 1"
     isInstant: 0
     modules:
+    - rid: 800000
     - rid: 100
     - rid: 101
     - rid: 102
@@ -51,6 +52,7 @@ MonoBehaviour:
   - phaseName: "Mortar 2"
     isInstant: 0
     modules:
+    - rid: 800001
     - rid: 110
     - rid: 111
     - rid: 112
@@ -63,6 +65,7 @@ MonoBehaviour:
   - phaseName: "Mortar 3"
     isInstant: 0
     modules:
+    - rid: 800002
     - rid: 119
     - rid: 120
     - rid: 121
@@ -75,6 +78,7 @@ MonoBehaviour:
   - phaseName: "Mortar 4"
     isInstant: 0
     modules:
+    - rid: 800003
     - rid: 128
     - rid: 129
     - rid: 130
@@ -87,6 +91,7 @@ MonoBehaviour:
   - phaseName: "Mortar 5"
     isInstant: 0
     modules:
+    - rid: 800004
     - rid: 137
     - rid: 138
     - rid: 139
@@ -99,6 +104,7 @@ MonoBehaviour:
   - phaseName: "Mortar 6"
     isInstant: 0
     modules:
+    - rid: 800005
     - rid: 146
     - rid: 147
     - rid: 148
@@ -224,9 +230,10 @@ MonoBehaviour:
           baseDamage: 6
           statCoefficient: 0.5
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -353,9 +360,10 @@ MonoBehaviour:
           baseDamage: 6
           statCoefficient: 0.5
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -482,9 +490,10 @@ MonoBehaviour:
           baseDamage: 6
           statCoefficient: 0.5
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -611,9 +620,10 @@ MonoBehaviour:
           baseDamage: 6
           statCoefficient: 0.5
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -740,9 +750,10 @@ MonoBehaviour:
           baseDamage: 6
           statCoefficient: 0.5
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -869,9 +880,10 @@ MonoBehaviour:
           baseDamage: 6
           statCoefficient: 0.5
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -917,3 +929,39 @@ MonoBehaviour:
         triggerTime: 0
         transitionType: 0
         delayTime: 1.5
+    - rid: 800000
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 8
+        triggerDelay: 0.4
+        soundName: sfx_mon_mortar_fire
+    - rid: 800001
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 8
+        triggerDelay: 0.4
+        soundName: sfx_mon_mortar_fire
+    - rid: 800002
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 8
+        triggerDelay: 0.4
+        soundName: sfx_mon_mortar_fire
+    - rid: 800003
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 8
+        triggerDelay: 0.4
+        soundName: sfx_mon_mortar_fire
+    - rid: 800004
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 8
+        triggerDelay: 0.4
+        soundName: sfx_mon_mortar_fire
+    - rid: 800005
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 8
+        triggerDelay: 0.4
+        soundName: sfx_mon_mortar_fire

@@ -52,6 +52,7 @@ MonoBehaviour:
   - phaseName: "Icefall 1"
     isInstant: 0
     modules:
+    - rid: 800002
     - rid: 108
     - rid: 109
     - rid: 110
@@ -186,9 +187,10 @@ MonoBehaviour:
           baseDamage: 8
           statCoefficient: 0.65
           hitData:
-            Reaction: 0
+            Reaction: 2
             DamageType: 0
             Distance: 0
+            PushDistance: 0.9
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -232,3 +234,8 @@ MonoBehaviour:
         triggerTime: 0
         transitionType: 0
         delayTime: 1.2
+    - rid: 800002
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: Ice_Spell_01

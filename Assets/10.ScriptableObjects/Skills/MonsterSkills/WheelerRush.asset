@@ -48,6 +48,7 @@ MonoBehaviour:
   - phaseName: "Rush 1"
     isInstant: 0
     modules:
+    - rid: 800001
     - rid: 107
     - rid: 108
     - rid: 109
@@ -174,7 +175,9 @@ MonoBehaviour:
           hitData:
             Reaction: 3
             DamageType: 0
-            Distance: 3
+            Distance: 0
+            PushDistance: 3.5
+            StrongHitShake: 1
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -188,6 +191,7 @@ MonoBehaviour:
         ns: ""
         asm: "Assembly-CSharp"
       data:
+        impactSoundName: sfx_mon_dull_hit_02
         triggerTime: 9
         shape: 0
         localCenter:
@@ -234,3 +238,8 @@ MonoBehaviour:
         triggerTime: 0
         transitionType: 0
         delayTime: 1.4
+    - rid: 800001
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: sfx_mon_charge_action

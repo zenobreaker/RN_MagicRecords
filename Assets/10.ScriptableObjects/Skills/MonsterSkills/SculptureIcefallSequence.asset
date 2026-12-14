@@ -52,6 +52,7 @@ MonoBehaviour:
   - phaseName: "Icefall 1"
     isInstant: 0
     modules:
+    - rid: 800002
     - rid: 108
     - rid: 109
     - rid: 110
@@ -67,6 +68,7 @@ MonoBehaviour:
   - phaseName: "Icefall 2"
     isInstant: 0
     modules:
+    - rid: 800004
     - rid: 117
     - rid: 118
     - rid: 119
@@ -82,6 +84,7 @@ MonoBehaviour:
   - phaseName: "Icefall 3"
     isInstant: 0
     modules:
+    - rid: 800006
     - rid: 126
     - rid: 127
     - rid: 128
@@ -216,9 +219,10 @@ MonoBehaviour:
           baseDamage: 8
           statCoefficient: 0.65
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -338,9 +342,10 @@ MonoBehaviour:
           baseDamage: 8
           statCoefficient: 0.65
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -460,9 +465,10 @@ MonoBehaviour:
           baseDamage: 8
           statCoefficient: 0.65
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.25
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -506,3 +512,18 @@ MonoBehaviour:
         triggerTime: 0
         transitionType: 0
         delayTime: 1.2
+    - rid: 800002
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: Ice_Spell_01
+    - rid: 800004
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: Ice_Spell_01
+    - rid: 800006
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: Ice_Spell_01

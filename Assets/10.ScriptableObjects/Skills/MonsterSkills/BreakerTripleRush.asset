@@ -48,6 +48,7 @@ MonoBehaviour:
   - phaseName: "Rush 1"
     isInstant: 0
     modules:
+    - rid: 800001
     - rid: 107
     - rid: 108
     - rid: 109
@@ -66,6 +67,7 @@ MonoBehaviour:
   - phaseName: "Rush 2"
     isInstant: 0
     modules:
+    - rid: 800003
     - rid: 119
     - rid: 120
     - rid: 121
@@ -84,6 +86,7 @@ MonoBehaviour:
   - phaseName: "Rush 3"
     isInstant: 0
     modules:
+    - rid: 800005
     - rid: 131
     - rid: 132
     - rid: 133
@@ -208,9 +211,11 @@ MonoBehaviour:
           baseDamage: 8
           statCoefficient: 0.4
           hitData:
-            Reaction: 0
+            Reaction: 3
             DamageType: 0
             Distance: 0
+            PushDistance: 4
+            StrongHitShake: 1
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -224,6 +229,7 @@ MonoBehaviour:
         ns: ""
         asm: "Assembly-CSharp"
       data:
+        impactSoundName: sfx_mon_icewheel_hit
         triggerTime: 9
         shape: 0
         localCenter:
@@ -363,9 +369,11 @@ MonoBehaviour:
           baseDamage: 8
           statCoefficient: 0.4
           hitData:
-            Reaction: 0
+            Reaction: 3
             DamageType: 0
             Distance: 0
+            PushDistance: 4
+            StrongHitShake: 1
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -379,6 +387,7 @@ MonoBehaviour:
         ns: ""
         asm: "Assembly-CSharp"
       data:
+        impactSoundName: sfx_mon_icewheel_hit
         triggerTime: 9
         shape: 0
         localCenter:
@@ -518,9 +527,11 @@ MonoBehaviour:
           baseDamage: 8
           statCoefficient: 0.4
           hitData:
-            Reaction: 0
+            Reaction: 3
             DamageType: 0
             Distance: 0
+            PushDistance: 4
+            StrongHitShake: 1
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -534,6 +545,7 @@ MonoBehaviour:
         ns: ""
         asm: "Assembly-CSharp"
       data:
+        impactSoundName: sfx_mon_icewheel_hit
         triggerTime: 9
         shape: 0
         localCenter:
@@ -580,3 +592,18 @@ MonoBehaviour:
         triggerTime: 0
         transitionType: 0
         delayTime: 2
+    - rid: 800001
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: sfx_mon_charge_action
+    - rid: 800003
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: sfx_mon_charge_action
+    - rid: 800005
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: sfx_mon_charge_action

@@ -47,6 +47,7 @@ MonoBehaviour:
   - phaseName: "Fire"
     isInstant: 0
     modules:
+    - rid: 800001
     - rid: 105
     - rid: 107
     - rid: 108
@@ -161,9 +162,10 @@ MonoBehaviour:
           baseDamage: 6
           statCoefficient: 0.32
           hitData:
-            Reaction: 0
+            Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0.2
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -207,3 +209,8 @@ MonoBehaviour:
         triggerTime: 0
         transitionType: 0
         delayTime: 1
+    - rid: 800001
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: sfx_mon_spike_throw

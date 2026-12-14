@@ -38,6 +38,7 @@ MonoBehaviour:
   - phaseName: "Mortar 1"
     isInstant: 0
     modules:
+    - rid: 800000
     - rid: 100
     - rid: 101
     - rid: 102
@@ -141,9 +142,10 @@ MonoBehaviour:
           baseDamage: 8
           statCoefficient: 0.7
           hitData:
-            Reaction: 0
+            Reaction: 2
             DamageType: 0
             Distance: 0
+            PushDistance: 0.9
             HeightValue: 0
             StopFrame: 0
             HitParticleScaleOffset:
@@ -189,3 +191,9 @@ MonoBehaviour:
         triggerTime: 0
         transitionType: 0
         delayTime: 1
+    - rid: 800000
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 8
+        triggerDelay: 0.4
+        soundName: sfx_mon_mortar_fire

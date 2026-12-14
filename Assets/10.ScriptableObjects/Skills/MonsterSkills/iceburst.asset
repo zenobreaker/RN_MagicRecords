@@ -46,6 +46,7 @@ MonoBehaviour:
   - phaseName: "Single radial burst"
     isInstant: 0
     modules:
+    - rid: 800001
     - rid: 105
     - rid: 106
     - rid: 107
@@ -208,3 +209,8 @@ MonoBehaviour:
         triggerTime: 0
         transitionType: 0
         delayTime: 1.6
+    - rid: 800001
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: sfx_mon_icewheel_hit
