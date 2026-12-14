@@ -224,12 +224,12 @@ public sealed class GuideDroneTests
         soro.OnLose();
     }
 
-    [TestCase(RecordRarity.NORMAL, 0.45f)]
-    [TestCase(RecordRarity.RARE, 0.51f)]
-    [TestCase(RecordRarity.UNIQUE, 0.66f)]
-    [TestCase(RecordRarity.LEGENDARY, 0.75f)]
-    [TestCase(RecordRarity.MYTH, 0.9f)]
-    public void MemoryChargeAddsRarityBonusToOnePercentOfCapacity(RecordRarity rarity, float expected)
+    [TestCase(RecordRarity.NORMAL, 0.315f)]
+    [TestCase(RecordRarity.RARE, 0.357f)]
+    [TestCase(RecordRarity.UNIQUE, 0.462f)]
+    [TestCase(RecordRarity.LEGENDARY, 0.525f)]
+    [TestCase(RecordRarity.MYTH, 0.63f)]
+    public void MemoryChargeAppliesThirtyPercentReductionAfterRarityBonus(RecordRarity rarity, float expected)
     {
         data.initialPoints = 0f;
         drone.Initialize(data);
@@ -272,7 +272,7 @@ public sealed class GuideDroneTests
         Assert.That(status.GetStatusValue(StatusType.ATTACK), Is.EqualTo(100f));
     }
 
-    [TestCase(RecordType.MEMORY, 0.51f)]
+    [TestCase(RecordType.MEMORY, 0.357f)]
     [TestCase(RecordType.RELIC, 0f)]
     public void NaturalMemoryActivationChargesOnceForMultipleEffectsAndForcedReplayDoesNotCharge(RecordType type, float expected)
     {
@@ -358,12 +358,12 @@ public sealed class GuideDroneTests
     }
 
     [Test]
-    public void NormalMemoryReachesFullChargeAfterSixtySevenActivations()
+    public void NormalMemoryReachesFullChargeAfterNinetySixActivations()
     {
         data.initialPoints = 0f;
         drone.Initialize(data);
         battle.OnBattle();
-        for (int i = 0; i < 66; i++)
+        for (int i = 0; i < 95; i++)
         {
             drone.OnMemoryEffectActivated(RecordRarity.NORMAL);
         }
@@ -398,16 +398,16 @@ public sealed class GuideDroneTests
         try
         {
             skill.Cast();
-            Assert.That(drone.Points, Is.EqualTo(1.5f));
+            Assert.That(drone.Points, Is.EqualTo(1.05f).Within(0.0001f));
             skill.Cast();
             skill.EndPhaseAndNext();
-            Assert.That(drone.Points, Is.EqualTo(1.5f));
+            Assert.That(drone.Points, Is.EqualTo(1.05f).Within(0.0001f));
             skill.EndSkill(false);
             skill.Cast();
-            Assert.That(drone.Points, Is.EqualTo(1.5f));
+            Assert.That(drone.Points, Is.EqualTo(1.05f).Within(0.0001f));
             skill.Update_Cooldown(10f);
             skill.Cast();
-            Assert.That(drone.Points, Is.EqualTo(3f));
+            Assert.That(drone.Points, Is.EqualTo(2.1f).Within(0.0001f));
         }
         finally
         {
@@ -436,32 +436,34 @@ public sealed class GuideDroneTests
     }
 
     [Test]
-    public void TwentySkillUsesFullyChargeAndMemoryChargeStillAddsSeparately()
+    public void TwentyNineSkillUsesFullyChargeAndMemoryChargeStillAddsSeparately()
     {
-        data.initialPoints = 0f;
-        drone.Initialize(data);
         battle.OnBattle();
+        Assert.That(drone.TryActivate(), Is.True);
+        AdvanceTime(30f);
+        Assert.That(drone.Points, Is.Zero);
         var skill = CreateActiveSkill();
-        for (int i = 0; i < 20; i++)
+        for (int i = 0; i < 29; i++)
         {
             skill.Update_Cooldown(10f);
             skill.Cast();
             skill.EndSkill(false);
-            if (i == 18)
+            if (i == 27)
             {
-                Assert.That(drone.Points, Is.EqualTo(28.5f));
+                Assert.That(drone.Points, Is.EqualTo(29.4f).Within(0.0001f));
                 Assert.That(drone.IsFullyCharged, Is.False);
             }
         }
         Assert.That(drone.Points, Is.EqualTo(30f));
         Assert.That(drone.IsFullyCharged, Is.True);
 
+        data.initialPoints = 0f;
         drone.Initialize(data);
         drone.OnMemoryEffectActivated(RecordRarity.NORMAL);
         skill.Update_Cooldown(10f);
         skill.Cast();
         skill.EndSkill(false);
-        Assert.That(drone.Points, Is.EqualTo(1.95f).Within(0.0001f));
+        Assert.That(drone.Points, Is.EqualTo(1.365f).Within(0.0001f));
     }
 
     [Test]
