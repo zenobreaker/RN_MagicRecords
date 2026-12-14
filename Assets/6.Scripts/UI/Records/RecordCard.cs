@@ -14,12 +14,35 @@ public class RecordCard : MonoBehaviour
     [SerializeField] private TextMeshProUGUI descText;
     [SerializeField] private Image iconImage;
     [SerializeField] private Image memoryIconImage;
+    [SerializeField] private GameObject iconSlotBackground;
+    [SerializeField] private RecordDescriptionAutoScroll descriptionAutoScroll;
+    [SerializeField] private UICurrency shopPrice;
+    [SerializeField] private SkillModifierFrameUI modifierFrames;
     [SerializeField] private Image selectFrame;
     [SerializeField] private Button selectButton;
     [SerializeField] private Button lockButton;
+
+    public Button KeyboardSelectButton => selectButton;
+
+    public void ToggleRerollLock()
+    {
+        UIKeyboardNavigation.Press(lockButton);
+    }
     [SerializeField] private TextMeshProUGUI lockText;
     [Tooltip("카드 상단의 등급 표시. 비어 있으면 표시하지 않습니다.")]
     [SerializeField] private TextMeshProUGUI rarityText;
+
+    [Header("Summary Card")]
+    [SerializeField] private Image rarityBorder;
+    [SerializeField] private Image rarityLine;
+    [SerializeField] private List<RarityAppearance> rarityColors = new();
+
+    [Serializable]
+    private struct RarityAppearance
+    {
+        public RecordRarity rarity;
+        public Color color;
+    }
 
     [Header("Lock State Colors")]
     [Tooltip("리롤 유지(잠금) 상태의 버튼 틴트색. 테두리 스프라이트에서는 테두리가 이 색, 안쪽 면은 절반 밝기로 보입니다.")]
@@ -42,6 +65,7 @@ public class RecordCard : MonoBehaviour
 
     private readonly List<Image> keywordItems = new();
     private bool showCardText = true;
+    private bool showResultSummary;
     public IReadOnlyList<string> Keywords
     {
         get
@@ -156,7 +180,7 @@ public class RecordCard : MonoBehaviour
     public void SetKeywordView(bool showKeywords)
     {
         // Older card variants without a keyword panel keep their description visible.
-        nameText.SafeInvoke(label => label.gameObject.SetActive(showCardText));
+        nameText.SafeInvoke(label => label.gameObject.SetActive(showCardText || showResultSummary));
         bool hasKeywords = showCardText && keywords != null && keywords.Count > 0 && keywordScroll != null;
         if (keywordToggleButton != null)
         {
@@ -168,6 +192,7 @@ public class RecordCard : MonoBehaviour
         {
             descText.gameObject.SetActive(showCardText && IsShowingKeywords == false);
         }
+        descriptionAutoScroll.SafeInvoke(view => view.gameObject.SetActive(showCardText && IsShowingKeywords == false));
 
         if (keywordScroll != null)
         {
@@ -215,8 +240,12 @@ public class RecordCard : MonoBehaviour
         lockButton.SafeInvoke(button => button.interactable = true);
         myData = data;
         showCardText = true;
+        showResultSummary = false;
+        shopPrice.SafeInvoke(price => price.gameObject.SetActive(false));
+        lockText.SafeInvoke(label => label.gameObject.SetActive(true));
         SetKeywords(data.keywords);
         SetRarityText(GetRarityLabel(data.rarity));
+        ApplyRarityColor(data.rarity);
         DrawLockText();
 
         Debug.Assert(LocalizationManager.Instance != null);
@@ -224,7 +253,9 @@ public class RecordCard : MonoBehaviour
         // 1. UI 텍스트 업데이트
         nameText.text = LocalizationManager.Instance != null ? LocalizationManager.Instance.GetText(data.recordName) : data.recordName;
         descText.text = LocalizationManager.Instance != null ? LocalizationManager.Instance.GetText(data.description) : data.description;
+        descriptionAutoScroll.SafeInvoke(view => view.ResetScroll());
         SetIcon(data.icon, data.type == RecordType.MEMORY);
+        modifierFrames.SafeInvoke(view => view.SetRecordFrame(data.modifierFrame, data.modifierFrameOrder));
 
         // 2. 버튼 리스너 초기화 및 재할당
         selectButton.onClick.RemoveAllListeners();
@@ -235,10 +266,7 @@ public class RecordCard : MonoBehaviour
             OnRecordData_Two?.Invoke(this, myData);
         });
 
-        // 3. 등급(Rarity)에 따른 카드 테두리 색상 변경 등 연출 추가 가능
-        // SetRarityColor(data.rarity);
-
-        // 4. 잠금 기능
+        // 3. 잠금 기능
         if (lockButton != null)
         {
             lockButton.onClick.RemoveAllListeners();
@@ -253,15 +281,25 @@ public class RecordCard : MonoBehaviour
     }
 
     /// <summary>상점 카드 하단 버튼에 거래 가격을 표시합니다.</summary>
-    public void SetupShopEntry(RecordData record, string label, bool available, Action click)
+    public void SetupShopEntry(RecordData record, int price, string label, bool available, Action click)
     {
         string rarity = GetRarityLabel(record.rarity);
         var entry = new BuildEntryViewData(record.recordName, record.description, record.icon,
-            rarity, keywords: record.keywords, recordType: record.type);
+            rarity, keywords: record.keywords, recordType: record.type, rarity: record.rarity,
+            modifierFrame: record.modifierFrame, modifierFrameOrder: record.modifierFrameOrder);
         SetupBuildEntry(entry, click);
         selectButton.interactable = available;
         ApplyLockColors(false);
-        lockText.text = label;
+        lockText.SafeInvoke(text => text.gameObject.SetActive(shopPrice == null));
+        if (shopPrice != null)
+        {
+            shopPrice.gameObject.SetActive(true);
+            shopPrice.SetValue(price, CurrencyType.EXPOLORE_COIN, label, lockText.SafeInvoke(text => text.font));
+        }
+        else
+        {
+            lockText.SafeInvoke(text => text.text = label ?? price.ToString());
+        }
         lockButton.gameObject.SetActive(true);
         lockButton.interactable = available;
         lockButton.onClick.AddListener(() => click?.Invoke());
@@ -271,9 +309,13 @@ public class RecordCard : MonoBehaviour
     {
         myData = null;
         showCardText = showText;
+        showResultSummary = false;
+        shopPrice.SafeInvoke(price => price.gameObject.SetActive(false));
+        lockText.SafeInvoke(label => label.gameObject.SetActive(true));
         SetKeywords(showText ? entry.Keywords : null);
         ClearEvent();
         SetRarityText(showText ? entry.Label : string.Empty);
+        ApplyRarityColor(entry.Rarity ?? RecordRarity.NORMAL);
         if (nameText != null)
         {
             nameText.text = entry.Name;
@@ -284,15 +326,18 @@ public class RecordCard : MonoBehaviour
             // 등급 표시 칸이 있으면 등급은 그쪽에 두고 설명에는 붙이지 않는다.
             if (rarityText != null)
             {
-                descText.text = BuildDescriptionPreview(entry.Description);
+                descText.text = entry.Description;
             }
             else
             {
-                descText.text = $"[{entry.Label}]\n{BuildDescriptionPreview(entry.Description)}";
+                descText.text = $"[{entry.Label}]\n{entry.Description}";
             }
         }
 
+        descriptionAutoScroll.SafeInvoke(view => view.ResetScroll());
+
         SetIcon(entry.Icon, entry.Type == RecordType.MEMORY);
+        modifierFrames.SafeInvoke(view => view.SetRecordFrame(entry.ModifierFrame, entry.ModifierFrameOrder));
         if (selectFrame != null)
         {
             selectFrame.gameObject.SetActive(false);
@@ -307,6 +352,42 @@ public class RecordCard : MonoBehaviour
         {
             selectButton.interactable = true;
             selectButton.onClick.AddListener(() => onClick?.Invoke());
+        }
+    }
+
+    /// <summary>결과창에는 요약만 표시하고 클릭 시 전체 설명 데이터를 전달합니다.</summary>
+    public void SetupResultEntry(RecordData record, Action<BuildEntryViewData> onClick)
+    {
+        var entry = new BuildEntryViewData(record.recordName, record.description, record.icon,
+            GetRarityLabel(record.rarity), keywords: record.keywords, recordType: record.type, rarity: record.rarity,
+            modifierFrame: record.modifierFrame, modifierFrameOrder: record.modifierFrameOrder);
+        SetupSummaryEntry(entry, onClick);
+    }
+
+    /// <summary>인벤토리와 결과창에서 같은 요약 카드와 상세 설명 데이터를 사용합니다.</summary>
+    public void SetupSummaryEntry(BuildEntryViewData entry, Action<BuildEntryViewData> onClick)
+    {
+        SetupBuildEntry(entry, () => onClick?.Invoke(entry), showText: false);
+        showResultSummary = true;
+        SetKeywordView(false);
+        SetRarityText(entry.Rarity.HasValue ? GetRarityLabel(entry.Rarity.Value) : entry.Label);
+
+        // 요약 카드에서는 메모리 일러스트도 아이콘 영역 안에 표시합니다.
+        SetIcon(entry.Icon, false);
+        modifierFrames.SafeInvoke(view => view.SetRecordFrame(entry.ModifierFrame, entry.ModifierFrameOrder));
+    }
+
+    private void ApplyRarityColor(RecordRarity rarity)
+    {
+        foreach (var appearance in rarityColors)
+        {
+            if (appearance.rarity == rarity)
+            {
+                rarityBorder.SafeInvoke(border => border.color = appearance.color);
+                rarityLine.SafeInvoke(line => line.color = appearance.color);
+                rarityText.SafeInvoke(label => label.color = appearance.color);
+                break;
+            }
         }
     }
 
@@ -336,37 +417,16 @@ public class RecordCard : MonoBehaviour
         rarityText.gameObject.SetActive(string.IsNullOrEmpty(label) == false);
     }
 
-    /// <summary>Shows a short plain-text preview; the detail popup keeps the full description.</summary>
-    private static string BuildDescriptionPreview(string description)
-    {
-        if (string.IsNullOrWhiteSpace(description))
-        {
-            return string.Empty;
-        }
-
-        string plain = System.Text.RegularExpressions.Regex.Replace(description, "<br\\s*/?>", "\n",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        plain = System.Text.RegularExpressions.Regex.Replace(plain, "<[^>]*>", string.Empty).Trim();
-        plain = System.Text.RegularExpressions.Regex.Replace(plain, @"\s+", " ");
-        var elements = new System.Globalization.StringInfo(plain);
-        const int maxCharacters = 48;
-        if (elements.LengthInTextElements > maxCharacters)
-        {
-            return elements.SubstringByTextElements(0, maxCharacters).TrimEnd() + "…";
-        }
-
-        return plain;
-    }
-
     /// <summary>Displays the icon in the prefab slot for its record type.</summary>
     private void SetIcon(Sprite sprite, bool isMemory)
     {
         bool useMemory = isMemory && memoryIconImage != null;
+        iconSlotBackground.SafeInvoke(background => background.SetActive(isMemory == false));
         if (iconImage != null)
         {
-            iconImage.gameObject.SetActive(useMemory == false);
-            iconImage.sprite = useMemory ? null : sprite;
-            iconImage.enabled = useMemory == false && sprite != null;
+            iconImage.gameObject.SetActive(isMemory == false);
+            iconImage.sprite = isMemory ? null : sprite;
+            iconImage.enabled = isMemory == false && sprite != null;
         }
         if (memoryIconImage != null)
         {

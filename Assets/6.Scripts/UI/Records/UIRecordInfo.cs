@@ -6,10 +6,12 @@ public class UIRecordInfo : UiBase
 {
     [SerializeField] private Image recordIcon;
     [SerializeField] private Image memoryRecordIcon;
+    [SerializeField] private Image iconSlotBackground;
     [SerializeField] private TextMeshProUGUI nameText;
     [SerializeField] private TextMeshProUGUI descText;
     [SerializeField] private TextMeshProUGUI categoryText;
     [SerializeField] private ScrollRect descriptionScroll;
+    [SerializeField] private SkillModifierFrameUI modifierFrames;
 
     private RecordData recordData;
     private BuildEntryViewData buildEntry;
@@ -69,11 +71,12 @@ public class UIRecordInfo : UiBase
 
         bool isMemory = (buildEntry != null ? buildEntry.Type : recordData?.type) == RecordType.MEMORY;
         bool useMemory = isMemory && memoryRecordIcon != null;
+        iconSlotBackground.SafeInvoke(background => background.enabled = isMemory == false);
         if (recordIcon != null)
         {
-            recordIcon.gameObject.SetActive(useMemory == false);
-            recordIcon.sprite = useMemory ? null : icon;
-            recordIcon.enabled = useMemory == false && icon != null;
+            recordIcon.gameObject.SetActive(isMemory == false);
+            recordIcon.sprite = isMemory ? null : icon;
+            recordIcon.enabled = isMemory == false && icon != null;
         }
         if (memoryRecordIcon != null)
         {
@@ -81,6 +84,9 @@ public class UIRecordInfo : UiBase
             memoryRecordIcon.sprite = useMemory ? icon : null;
             memoryRecordIcon.enabled = useMemory && icon != null;
         }
+        Sprite frame = buildEntry != null ? buildEntry.ModifierFrame : recordData?.modifierFrame;
+        int frameOrder = buildEntry != null ? buildEntry.ModifierFrameOrder : recordData?.modifierFrameOrder ?? 0;
+        modifierFrames.SafeInvoke(view => view.SetRecordFrame(frame, frameOrder));
         if (nameText != null)
         {
             nameText.text = title ?? "";

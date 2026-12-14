@@ -28,7 +28,7 @@ public class UIRecordInventory : UiBase
 
         UIListDrawer.DrawList<RecordCard, BuildEntryViewData>(list, (slot, item, index) =>
         {
-            slot.SetupBuildEntry(item, () => UIManager.Instance.SafeInvoke(ui => ui.OpenBuildEntryInfoPopUp(item)));
+            slot.SetupSummaryEntry(item, entry => UIManager.Instance.SafeInvoke(ui => ui.OpenBuildEntryInfoPopUp(entry)));
             if (slot.gameObject.activeSelf == false)
             {
                 slot.gameObject.SetActive(true);

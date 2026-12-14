@@ -10,6 +10,7 @@ public class UIStageInfo
     private MapNodeInfo mapNodeInfo;
 
     [SerializeField] private TextMeshProUGUI titleText;
+    [SerializeField] private TextMeshProUGUI descriptionText;
 
     protected override void Awake()
     {
@@ -52,7 +53,22 @@ public class UIStageInfo
 
 
         DrawStageTitle();
+        DrawStageDescription();
 
+    }
+
+    /// <summary>진입 전에 스테이지 유형별 설명을 표시합니다.</summary>
+    private void DrawStageDescription()
+    {
+        string key = mapNodeInfo.type switch
+        {
+            StageType.Combat => "ui_stage_info_description_combat",
+            StageType.Boss_Combat => "ui_stage_info_description_boss",
+            StageType.Shop => "ui_stage_info_description_shop",
+            StageType.Event => "ui_stage_info_description_event",
+            _ => "ui_stage_info_description_start"
+        };
+        descriptionText.SafeInvoke(text => text.text = LocalizationManager.Instance.SafeInvoke(manager => manager.GetText(key)));
     }
 
     private void DrawStageTitle()

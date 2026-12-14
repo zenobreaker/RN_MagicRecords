@@ -14,10 +14,26 @@ public class UIPopUpTwoButton : UIPopUp
     [SerializeField] Button cancelButton;
 
     string title, context, confirm, cancel;
+    private Button[] keyboardButtons;
+    private Button keyboardButton;
+
+    public override bool UsesKeyboardNavigation => keyboardButtons != null;
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        keyboardButton = UIKeyboardNavigation.MoveSpatial(keyboardButtons, keyboardButton, input.Direction);
+        UIManager.Instance.ShowKeyboardCursor(keyboardButton, UIKeyboardCursorStyle.Skill);
+        if (input.Confirm)
+        {
+            UIKeyboardNavigation.Press(keyboardButton);
+        }
+    }
 
     public void SetData(string title, string messsage, string confirmText,
-        string cancelText, UnityAction onConfirm, UnityAction onCancel)
+        string cancelText, UnityAction onConfirm, UnityAction onCancel, bool keyboardConfirmation = false)
     {
+        keyboardButtons = keyboardConfirmation ? new[] { confirmButton, cancelButton } : null;
+        keyboardButton = confirmButton;
         this.title = title;
         this.context = messsage;
         this.confirm = confirmText;

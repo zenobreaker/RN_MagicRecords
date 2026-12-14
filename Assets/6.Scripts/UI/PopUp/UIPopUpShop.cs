@@ -10,6 +10,7 @@ public class UIPopUpShop : UIPopUp
     [SerializeField] protected TextMeshProUGUI itemNameText;
     [SerializeField] protected TextMeshProUGUI itemMainDescText;
     [SerializeField] private ScrollRect descriptionScroll;
+    [SerializeField] private SkillModifierFrameUI modifierFrames;
     [SerializeField] protected TextMeshProUGUI priceText;
     [SerializeField] protected Button buyButton;
     [SerializeField] protected Button exitButton;
@@ -24,6 +25,20 @@ public class UIPopUpShop : UIPopUp
     private bool submitting, completed, offerMode;
     private Sprite offerIcon;
     private string offerName, offerDescription;
+    private bool hideOfferIcon;
+    private Sprite offerModifierFrame;
+    private int offerModifierFrameOrder;
+
+    public override bool UsesKeyboardNavigation => offerMode;
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        UIManager.Instance.ShowKeyboardCursor(buyButton, UIKeyboardCursorStyle.Skill);
+        if (input.Confirm)
+        {
+            UIKeyboardNavigation.Press(buyButton);
+        }
+    }
 
     protected override void Awake()
     {
@@ -76,22 +91,37 @@ public class UIPopUpShop : UIPopUp
         offerMode = false;
         submitting = completed = false;
         ShowPopUp();
+        ResetDescriptionScroll();
     }
 
     // The same popup/serialized visual references serve exploration purchases.
-    public void SetOffer(Sprite icon, string title, string description, int cost, Func<bool> onPurchase)
+    public void SetOffer(Sprite icon, string title, string description, int cost, Func<bool> onPurchase,
+        bool hideIcon = false, Sprite modifierFrame = null, int modifierFrameOrder = 0)
     {
         item = null;
         offerMode = true;
         offerIcon = icon;
         offerName = title;
         offerDescription = description;
+        hideOfferIcon = hideIcon;
+        offerModifierFrame = modifierFrame;
+        offerModifierFrameOrder = modifierFrameOrder;
         price = unitPrice = cost;
         amount = 1;
         priceCurrency = CurrencyType.EXPOLORE_COIN;
         purchase = onPurchase;
         submitting = completed = false;
         ShowPopUp();
+        ResetDescriptionScroll();
+    }
+
+    /// <summary>새 상품을 열 때만 수동 읽기 상태를 해제합니다.</summary>
+    private void ResetDescriptionScroll()
+    {
+        if (descriptionScroll != null && descriptionScroll.TryGetComponent<RecordDescriptionAutoScroll>(out var autoScroll))
+        {
+            autoScroll.ResetScroll();
+        }
     }
 
     private bool CanChooseAmount
@@ -106,8 +136,11 @@ public class UIPopUpShop : UIPopUp
     {
         if (itemIconImage != null)
         {
+            itemIconImage.gameObject.SetActive(offerMode == false || hideOfferIcon == false);
             itemIconImage.sprite = offerMode ? offerIcon : item?.Icon;
         }
+        modifierFrames.SafeInvoke(view => view.SetRecordFrame(offerMode ? offerModifierFrame : null,
+            offerMode ? offerModifierFrameOrder : 0));
 
         if (itemNameText != null)
         {
@@ -117,12 +150,6 @@ public class UIPopUpShop : UIPopUp
         if (itemMainDescText != null)
         {
             itemMainDescText.text = offerMode ? offerDescription : item?.LocalizedDescription;
-            descriptionScroll.SafeInvoke(scroll =>
-            {
-                scroll.content.SafeInvoke(content => LayoutRebuilder.ForceRebuildLayoutImmediate(content));
-                scroll.StopMovement();
-                scroll.verticalNormalizedPosition = 1f;
-            });
         }
 
         if (priceText != null)

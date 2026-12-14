@@ -18,6 +18,78 @@ public class UIMapReplacer : MonoBehaviour
     private List<UIMapNode> uiMapNodes = new List<UIMapNode>();
 
     private StageReplacer stageReplacer;
+    private bool focusSelectableNodesPending;
+
+    /// <summary>노드 배치가 완료된 프레임에 이동 가능한 노드를 화면 중앙으로 맞춥니다.</summary>
+    public void FocusSelectableNodes()
+    {
+        focusSelectableNodesPending = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (focusSelectableNodesPending == false || Content == null)
+        {
+            return;
+        }
+
+        focusSelectableNodesPending = false;
+        var scroll = Content.GetComponentInParent<ScrollRect>();
+        if (scroll == null || scroll.content != Content)
+        {
+            return;
+        }
+
+        Canvas.ForceUpdateCanvases();
+        var viewport = scroll.viewport;
+        if (viewport == null)
+        {
+            viewport = scroll.transform as RectTransform;
+        }
+
+        float firstX = float.PositiveInfinity;
+        float lastX = float.NegativeInfinity;
+        float targetX = 0f;
+        int count = 0;
+        foreach (var node in uiMapNodes)
+        {
+            if (node is UIStageMapNode stageNode && stageNode.transform is RectTransform rect)
+            {
+                float centerX = viewport.InverseTransformPoint(rect.TransformPoint(rect.rect.center)).x;
+                firstX = Mathf.Min(firstX, centerX);
+                lastX = Mathf.Max(lastX, centerX);
+                if (stageNode.CurrentState == MapNodeState.Selectable)
+                {
+                    targetX += centerX;
+                    count++;
+                }
+            }
+        }
+
+        if (count == 0)
+        {
+            return;
+        }
+
+        targetX /= count;
+        scroll.StopMovement();
+        float contentWidth = Mathf.Abs(viewport.InverseTransformVector(
+            Content.TransformVector(Vector3.right * Content.rect.width)).x);
+        float scrollableWidth = contentWidth - viewport.rect.width;
+        if (Mathf.Approximately(targetX, firstX) || scrollableWidth <= 0f)
+        {
+            scroll.horizontalNormalizedPosition = 0f;
+        }
+        else if (Mathf.Approximately(targetX, lastX))
+        {
+            scroll.horizontalNormalizedPosition = 1f;
+        }
+        else
+        {
+            scroll.horizontalNormalizedPosition = Mathf.Clamp01(
+                scroll.horizontalNormalizedPosition + (targetX - viewport.rect.center.x) / scrollableWidth);
+        }
+    }
 
     public void ReplaceUINode(StageReplacer stageReplacer)
     {

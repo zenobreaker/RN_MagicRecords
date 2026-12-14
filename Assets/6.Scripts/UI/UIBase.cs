@@ -146,4 +146,10 @@ public abstract class UiBase : MonoBehaviour
     {
 
     }
+
+    public virtual bool UsesKeyboardNavigation => false;
+
+    public virtual void HandleKeyboard(UIKeyboardInput input)
+    {
+    }
 }

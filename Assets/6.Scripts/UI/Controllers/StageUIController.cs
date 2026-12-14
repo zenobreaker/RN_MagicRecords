@@ -13,6 +13,9 @@ public class StageUIController
 
 
     private ExploreManager exploreManager;
+    private readonly List<UIStageMapNode> keyboardNodes = new();
+    private UIStageMapNode keyboardNode;
+    private static readonly System.Predicate<UIStageMapNode> CanNavigateNode = IsKeyboardSelectable;
 
 
 
@@ -44,7 +47,9 @@ public class StageUIController
 
     private void Init(UIManager ui)
     {
+        ui.StageNavigation = this;
         ui.OnReturnedStageSelect += UpdateCurrencies;
+        ui.OnReturnedStageSelect += FocusAvailableNodes;
     }
 
     protected void Start()
@@ -75,7 +80,12 @@ public class StageUIController
 
         if (ManagerWaiter.TryGetManager<UIManager>(out UIManager ui))
         {
+            if (ui.StageNavigation == this)
+            {
+                ui.StageNavigation = null;
+            }
             ui.OnReturnedStageSelect -= UpdateCurrencies;
+            ui.OnReturnedStageSelect -= FocusAvailableNodes;
         }
 
         if (ManagerWaiter.TryGetManager(out CurrencyManager manager))
@@ -101,6 +111,7 @@ public class StageUIController
             uiMapReplacer.ReplaceUINode(exploreManager.StageReplacer);
             uiMapReplacer.GetUIMapNodes(ref uiMapNodes);
             uiMapReplacer.UpdateMapUIState(exploreManager, ref uiMapNodes);
+            uiMapReplacer.FocusSelectableNodes();
 
 
             string biomeName = exploreManager.BiomeName;
@@ -110,16 +121,69 @@ public class StageUIController
         }
 
         // Set Node Event
+        keyboardNodes.Clear();
+        keyboardNode = null;
         foreach (var node in uiMapNodes)
         {
             if (node is UIStageMapNode sm)
             {
+                keyboardNodes.Add(sm);
                 sm.OnClicked += (stageInfo) =>
                 {
+                    keyboardNode = sm;
                     UIManager.Instance.OpenStageInfo(node.Node, stageInfo);
                 };
             }
         }
+    }
+
+    public void HandleKeyboard(UIKeyboardInput input, UIStageInfo stageInfo)
+    {
+        var ui = UIManager.Instance;
+        var current = keyboardNode;
+        if (stageInfo != null && input.Direction == Vector2Int.zero)
+        {
+            ui.ShowKeyboardCursor(current, UIKeyboardCursorStyle.Stage);
+            if (input.Confirm)
+            {
+                stageInfo.EnterStage();
+            }
+            return;
+        }
+
+        if (current == null || CanNavigateNode(current) == false)
+        {
+            current = keyboardNodes.Find(node => node != null && node.CurrentState == MapNodeState.Selectable);
+        }
+        var next = UIKeyboardNavigation.MoveSpatial(keyboardNodes, current, input.Direction, CanNavigateNode);
+        if (next != keyboardNode)
+        {
+            keyboardNode = next;
+            if (stageInfo != null)
+            {
+                ui.CloseSpecificUI(stageInfo);
+                input = default;
+            }
+        }
+
+        ui.ShowKeyboardCursor(keyboardNode, UIKeyboardCursorStyle.Stage);
+        if (input.Confirm && keyboardNode != null && stageInfo == null)
+        {
+            keyboardNode.OnClick();
+        }
+    }
+
+    private static bool IsKeyboardSelectable(UIStageMapNode node)
+    {
+        if (node.CurrentState == MapNodeState.Selectable || node.CurrentState == MapNodeState.Current)
+        {
+            return true;
+        }
+#if UNITY_EDITOR
+        return AppManager.Instance.SafeInvoke(app => app.Cheat && app.CanEnableNode(node.Node));
+#else
+        return false;
+#endif
     }
 
     private void RefreshMainUI()
@@ -136,6 +200,12 @@ public class StageUIController
         //exploreManager.SafeInvoke(v => v.UpdateMapUIState(uiMapReplacer));
 
 
+    }
+
+    private void FocusAvailableNodes()
+    {
+        RefreshMainUI();
+        uiMapReplacer.SafeInvoke(map => map.FocusSelectableNodes());
     }
 
     private void ChangeBgSpt(Sprite bgSpt)

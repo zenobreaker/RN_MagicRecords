@@ -13,6 +13,7 @@ public class SkillSlotUI : MonoBehaviour
     [SerializeField] private Image img_Cooldown;
     [SerializeField] private TextMeshProUGUI txt_Cooldown;
     [SerializeField] private Sprite emptySlot;
+    [SerializeField] private SkillModifierFrameUI modifierFrames;
 
     [Header("PC key hint")]
     [SerializeField] private TextMeshProUGUI txt_Key;
@@ -79,6 +80,8 @@ public class SkillSlotUI : MonoBehaviour
     private float currCooldown;
     private SkillManager skillManager;
     private SO_SkillEventHandler skillEventHandler;
+    private RecordManager recordManager;
+    private int displayedSkillId;
     private System.IDisposable managerWaitRegistration;
 
     private void OnEnable()
@@ -102,6 +105,11 @@ public class SkillSlotUI : MonoBehaviour
         managerWaitRegistration?.Dispose();
         managerWaitRegistration = null;
         UnbindSkillManager();
+        if (recordManager != null)
+        {
+            recordManager.OnModifierFramesChanged -= RefreshModifierFrames;
+        }
+        recordManager = null;
     }
 
     private void OnSkillManagerReady(SkillManager manager)
@@ -211,6 +219,7 @@ public class SkillSlotUI : MonoBehaviour
 
         // 장착 목록 변경 시에는 SO의 아이콘만 갱신합니다.
         // 실제 쿨다운과 런타임 인스턴스는 SO_SkillEventHandler 이벤트로 갱신됩니다.
+        displayedSkillId = skillTemplate.id;
         SetSkillIcon(skillTemplate.skillImage);
 
         // UI가 핸들러 구독보다 늦게 열려도 현재 전투 중인 런타임 스킬 상태를 복원합니다.
@@ -262,6 +271,7 @@ public class SkillSlotUI : MonoBehaviour
             return;
         }
 
+        displayedSkillId = activeSkill.SkillID;
         SetSkillIcon(activeSkill.Icon);
 
         float remaining = activeSkill.CurrentCooldown;
@@ -285,10 +295,38 @@ public class SkillSlotUI : MonoBehaviour
 
         img_Skill.sprite = sprite;
         img_Skill.enabled = sprite != null;
+        RefreshModifierFrames();
+    }
+
+    /// <summary>획득, 판매, 복원, 스킬 교체 후 현재 스킬의 프레임만 다시 그립니다.</summary>
+    private void RefreshModifierFrames()
+    {
+        var current = AppManager.Instance.SafeInvoke(app => app.GetRecordManager());
+        if (recordManager != current)
+        {
+            if (recordManager != null)
+            {
+                recordManager.OnModifierFramesChanged -= RefreshModifierFrames;
+            }
+            recordManager = current;
+            if (recordManager != null)
+            {
+                recordManager.OnModifierFramesChanged += RefreshModifierFrames;
+            }
+        }
+
+        Sprite first = null;
+        Sprite second = null;
+        if (recordManager != null)
+        {
+            recordManager.GetSkillModifierFrames(displayedSkillId, out first, out second);
+        }
+        modifierFrames.SafeInvoke(view => view.SetFrames(first, second));
     }
 
     private void ClearSkill()
     {
+        displayedSkillId = 0;
         SetSkillIcon(emptySlot);
 
         currCooldown = 0f;

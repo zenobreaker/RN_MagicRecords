@@ -35,6 +35,39 @@ public class ShopUI : UiBase
     private readonly List<UIShopSlot> services = new();
     private int cardIndex;
     private int lastRerollFrame = -1;
+    private readonly List<Button> keyboardOffers = new();
+    private Button keyboardOffer;
+
+    public override bool UsesKeyboardNavigation => shopNode != null;
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        if (input.Number >= 1 && input.Number <= 4)
+        {
+            OnExploreCategory(input.Number - 1);
+            return;
+        }
+
+        keyboardOffer = UIKeyboardNavigation.MoveSpatial(keyboardOffers, keyboardOffer, input.Direction);
+        if (keyboardOffer == null)
+        {
+            return;
+        }
+
+        var recordCard = keyboardOffer.GetComponentInParent<RecordCard>();
+        if (recordCard != null)
+        {
+            UIManager.Instance.ShowKeyboardCursor(recordCard, UIKeyboardCursorStyle.Record);
+        }
+        else
+        {
+            UIManager.Instance.ShowKeyboardCursor(keyboardOffer, UIKeyboardCursorStyle.Skill);
+        }
+        if (input.Confirm)
+        {
+            UIKeyboardNavigation.Press(keyboardOffer);
+        }
+    }
 
     protected override void OnEnable()
     {
@@ -51,6 +84,7 @@ public class ShopUI : UiBase
     {
         shopNode = node;
         page = StockPage.Buy;
+        keyboardOffer = null;
         SetCategoryVisible(false);
         DrawExploreShop();
     }
@@ -69,6 +103,7 @@ public class ShopUI : UiBase
     /// <summary>레코드에는 인벤토리 카드를, 일반 서비스에는 기존 상점 슬롯을 사용합니다.</summary>
     private void DrawExploreShop()
     {
+        keyboardOffers.Clear();
         var explore = app.SafeInvoke(value => value.GetExploreManager());
         var stock = explore.SafeInvoke(value => value.GetShopStock(shopNode));
         var manager = app.SafeInvoke(value => value.GetRecordManager());
@@ -103,9 +138,15 @@ public class ShopUI : UiBase
                 };
                 bool maxLevel = offer.kind == ExploreShopKind.CharacterLevelUp &&
                     PlayerManager.Instance.SafeInvoke(players => players.GetRunCharacterStatus(explore.CurrentSetupData.SelectedCharacterId))?.level >= CharStatusData.MaxLevel;
+                var button = slot.GetComponent<Button>();
                 slot.SetOffer(app.GetStageIcon(StageType.Shop), title, offer.price, offer.sold,
-                    () => OpenOffer(offer, null, title), showPrice: offer.kind != ExploreShopKind.SkillSwap,
+                    () =>
+                    {
+                        keyboardOffer = button;
+                        OpenOffer(offer, null, title);
+                    }, showPrice: offer.kind != ExploreShopKind.SkillSwap,
                     unavailableLabel: maxLevel ? "최대 레벨" : null);
+                keyboardOffers.Add(button);
             }
 
             var available = new HashSet<int>(manager.GetShopCandidates().Select(record => record.id));
@@ -116,7 +157,7 @@ public class ShopUI : UiBase
                 {
                     continue;
                 }
-                AddCard(record, offer.sold ? "판매 완료" : $"{offer.price} 코인", offer.sold == false,
+                AddCard(record, offer.price, offer.sold ? "판매 완료" : null, offer.sold == false,
                     () => OpenOffer(offer, record, record.recordName));
             }
         }
@@ -129,7 +170,7 @@ public class ShopUI : UiBase
                     if (manager.TryGetUpgradeLevel(record, out int level, out int maximum))
                     {
                         int price = policy.GetUpgradePrice(level);
-                        AddCard(record, $"Lv.{level}/{maximum} · 강화 {price} 코인", true,
+                        AddCard(record, price, $"Lv.{level}/{maximum} · {price}", true,
                             () => ConfirmRecordAction(record, price, level));
                     }
                 }
@@ -138,7 +179,7 @@ public class ShopUI : UiBase
                     var range = policy.GetRecordPrice(record.rarity);
                     if (range != null)
                     {
-                        AddCard(record, $"판매 +{range.price} 코인", true,
+                        AddCard(record, range.price, $"+{range.price}", true,
                             () => ConfirmRecordAction(record, range.price, 0));
                     }
                 }
@@ -158,7 +199,7 @@ public class ShopUI : UiBase
         }
     }
 
-    private void AddCard(RecordData record, string label, bool available, System.Action click)
+    private void AddCard(RecordData record, int price, string label, bool available, System.Action click)
     {
         if (cardIndex == cards.Count)
         {
@@ -167,7 +208,12 @@ public class ShopUI : UiBase
         var card = cards[cardIndex++];
         card.transform.SetAsLastSibling();
         card.gameObject.SetActive(true);
-        card.SetupShopEntry(record, label, available, click);
+        card.SetupShopEntry(record, price, label, available, () =>
+        {
+            keyboardOffer = card.KeyboardSelectButton;
+            click();
+        });
+        keyboardOffers.Add(card.KeyboardSelectButton);
     }
 
     /// <summary>프리팹의 왼쪽 메뉴에서 진열, 리롤, 강화 및 판매를 선택합니다.</summary>
@@ -190,6 +236,7 @@ public class ShopUI : UiBase
             }
         }
         page = action == 2 ? StockPage.Upgrade : action == 3 ? StockPage.Sell : StockPage.Buy;
+        keyboardOffer = null;
         DrawExploreShop();
         shopScroll.StopMovement();
         shopScroll.verticalNormalizedPosition = 1f;
@@ -231,7 +278,7 @@ public class ShopUI : UiBase
                 UIManager.Instance.SafeInvoke(ui => ui.ShowToast("상품 상태가 변경되어 거래하지 못했습니다."));
             }
             DrawExploreShop();
-        }, null);
+        }, null, keyboardConfirmation: true);
     }
 
     private void OpenOffer(ExploreShopOffer offer, RecordData record, string title)
@@ -277,7 +324,8 @@ public class ShopUI : UiBase
 
                         DrawExploreShop();
                         return true;
-                    });
+                    }, hideIcon: record != null && record.type == RecordType.MEMORY,
+                        modifierFrame: record?.modifierFrame, modifierFrameOrder: record?.modifierFrameOrder ?? 0);
                 }
             }
         }

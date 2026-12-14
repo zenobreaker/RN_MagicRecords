@@ -18,6 +18,10 @@ public class RecordUI : UIPopUp
     private RecordCard selectCard;
     private RecordManager rm;
     private List<RecordCard> cards = new();
+    private int keyboardCardIndex;
+
+    public override bool UsesKeyboardNavigation =>
+        currentMode == RecordUIMode.DRAFT || currentMode == RecordUIMode.VIEW;
 
     private bool cachedRerollFlag;
     private System.Func<RecordData, bool> selectionHandler;
@@ -47,6 +51,7 @@ public class RecordUI : UIPopUp
     protected override void OnEnable()
     {
         base.OnEnable();
+        keyboardCardIndex = 0;
 
         // 선택한 정보는 데이터가 세팅되면 초기화??
         selectCard = null;
@@ -58,6 +63,41 @@ public class RecordUI : UIPopUp
         else
         {
             completeButton.interactable = true;
+        }
+    }
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        keyboardCardIndex = UIKeyboardNavigation.MoveLinear(cards, keyboardCardIndex, input.Direction.x);
+        if (keyboardCardIndex < 0)
+        {
+            if (input.Confirm && currentMode == RecordUIMode.VIEW)
+            {
+                UIKeyboardNavigation.Press(completeButton);
+            }
+            return;
+        }
+
+        if (cachedRerollFlag && input.Keyboard.rKey.wasPressedThisFrame)
+        {
+            Reroll();
+            return;
+        }
+
+        var card = cards[keyboardCardIndex];
+        UIManager.Instance.ShowKeyboardCursor(card, UIKeyboardCursorStyle.Record);
+        if (cachedRerollFlag && input.Keyboard.tKey.wasPressedThisFrame)
+        {
+            card.ToggleRerollLock();
+            return;
+        }
+        if (input.Confirm)
+        {
+            if (currentMode != RecordUIMode.VIEW && selectCard != card)
+            {
+                UIKeyboardNavigation.Press(card.KeyboardSelectButton);
+            }
+            UIKeyboardNavigation.Press(completeButton);
         }
     }
 
@@ -145,6 +185,7 @@ public class RecordUI : UIPopUp
         {
             return;
         }
+        keyboardCardIndex = cards.IndexOf(card);
 
         // 이전에 선택한 카드랑 같으면 선택 해제
         if (selectCard != null && selectCard.Equals(card))
@@ -266,7 +307,7 @@ public class RecordUI : UIPopUp
 
     public void Reroll()
     {
-        if (rm == null)
+        if (rm == null || cachedRerollFlag == false)
         {
             return;
         }

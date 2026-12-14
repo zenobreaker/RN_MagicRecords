@@ -360,10 +360,7 @@ public class UITotalResultPopUp : UIPopUp
             records,
             (slot, data, index) =>
             {
-                var entry = new BuildEntryViewData(data.recordName, data.description, data.icon,
-                    "획득 레코드", keywords: data.keywords, recordType: data.type);
-                slot.SetupBuildEntry(entry, () => UIManager.Instance.SafeInvoke(ui => ui.OpenBuildEntryInfoPopUp(entry)),
-                    showText: false);
+                slot.SetupResultEntry(data, entry => UIManager.Instance.SafeInvoke(ui => ui.OpenBuildEntryInfoPopUp(entry)));
             });
     }
 

@@ -14,15 +14,21 @@ public class UIEventChoiceButton : MonoBehaviour
 
     private EventChoice choiceData;
     private Action<EventChoice> onClickCallback;
+
+    public Button ChoiceButton => button;
+
     public void Setup(
         EventChoice data,
-        Action<EventChoice> callback)
+        Action<EventChoice> callback,
+        int shortcutNumber)
     {
         choiceData = data;
         onClickCallback = callback;
 
-        choiceText.text =
-            LocalizationManager.Instance.GetText(data.TextKey);
+        string label = LocalizationManager.Instance.GetText(data.TextKey);
+        choiceText.text = shortcutNumber <= UIKeyboardInput.MaxShortcutNumber
+            ? $"[{shortcutNumber}] {label}"
+            : label;
 
         bool isAvailable =
             EventCostChecker.CanAfford(data);

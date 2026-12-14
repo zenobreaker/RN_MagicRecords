@@ -22,6 +22,18 @@ public sealed class BuildEntryViewData
     {
         get;
     }
+    public RecordRarity? Rarity
+    {
+        get;
+    }
+    public Sprite ModifierFrame
+    {
+        get;
+    }
+    public int ModifierFrameOrder
+    {
+        get;
+    }
     public string Category
     {
         get;
@@ -40,12 +52,16 @@ public sealed class BuildEntryViewData
     }
 
     public BuildEntryViewData(string name, string description, Sprite icon, string category,
-        int level = 0, bool isJobPassive = false, IEnumerable<string> keywords = null, RecordType recordType = RecordType.NONE)
+        int level = 0, bool isJobPassive = false, IEnumerable<string> keywords = null, RecordType recordType = RecordType.NONE,
+        RecordRarity? rarity = null, Sprite modifierFrame = null, int modifierFrameOrder = 0)
     {
         Name = ExploreBuildViewData.Localize(name);
         Description = ExploreBuildViewData.Localize(description);
         Icon = icon;
         Type = recordType;
+        Rarity = rarity;
+        ModifierFrame = modifierFrame;
+        ModifierFrameOrder = modifierFrameOrder;
         Category = category;
         Level = level;
         IsJobPassive = isJobPassive;
@@ -91,7 +107,8 @@ public static class ExploreBuildViewData
                     ?? manager.SafeInvoke(value => value.FindPassiveRecord(skill.SkillID, setup.SelectedClassId));
                 entries.Add(new BuildEntryViewData(card?.recordName ?? skill.Name, card?.description ?? skill.Description,
                     card?.icon ?? skill.Icon, "패시브", skill.SkillLevel, keywords: card?.keywords ?? skill.Keywords.ToList(),
-                    recordType: RecordType.PASSIVE));
+                    recordType: RecordType.PASSIVE, rarity: card?.rarity,
+                    modifierFrame: card?.modifierFrame, modifierFrameOrder: card?.modifierFrameOrder ?? 0));
             }
         }
 
@@ -109,7 +126,8 @@ public static class ExploreBuildViewData
             }
 
             entries.Add(new BuildEntryViewData(record.recordName, record.description, record.icon,
-                "획득 레코드", keywords: record.keywords, recordType: record.type));
+                "획득 레코드", keywords: record.keywords, recordType: record.type, rarity: record.rarity,
+                modifierFrame: record.modifierFrame, modifierFrameOrder: record.modifierFrameOrder));
         }
         return entries;
     }

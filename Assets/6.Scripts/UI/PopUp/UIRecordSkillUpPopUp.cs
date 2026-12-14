@@ -30,6 +30,10 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
     [Tooltip("선택되지 않은 스킬 항목의 '장착 중' 표시 색")]
     [SerializeField] private Color equippedTagColor = new Color(0.4392f, 0.8392f, 0.7647f, 1f);
     private readonly List<Button> entries = new();
+    private readonly List<Button> keyboardSkillEntries = new();
+    private Button keyboardSkill;
+    private int keyboardSlot;
+    private bool keyboardChoosingSlot;
     private HashSet<int> candidates = new();
     private SkillEventSession session;
     private int selectedSkill, selectedSlot;
@@ -42,6 +46,66 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
     private static bool skipUpgradeConfirmation;
     private bool confirmationPending;
     private int confirmationVersion;
+
+    public override bool UsesKeyboardNavigation => shopMode;
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        if (session == null || confirmationPending)
+        {
+            return;
+        }
+
+        if (keyboardChoosingSlot && input.Direction.y == 0)
+        {
+            keyboardSlot = UIKeyboardNavigation.MoveLinear(slotButtons, keyboardSlot, input.Direction.x);
+            if (keyboardSlot >= 0)
+            {
+                var slot = slotButtons[keyboardSlot];
+                UIManager.Instance.ShowKeyboardCursor(slot, UIKeyboardCursorStyle.Skill);
+                if (input.Confirm && UIKeyboardNavigation.Press(slot) && skillChosen == false)
+                {
+                    keyboardChoosingSlot = false;
+                }
+            }
+            return;
+        }
+
+        if (keyboardChoosingSlot)
+        {
+            keyboardChoosingSlot = false;
+            if (input.Direction.y < 0)
+            {
+                keyboardSkill = closeButton;
+            }
+        }
+        else
+        {
+            keyboardSkill = UIKeyboardNavigation.MoveSpatial(keyboardSkillEntries, keyboardSkill, input.Direction);
+        }
+
+        UIManager.Instance.ShowKeyboardCursor(keyboardSkill, UIKeyboardCursorStyle.Skill);
+        if (input.Confirm == false || keyboardSkill == null)
+        {
+            return;
+        }
+
+        bool choosingSkill = entries.Contains(keyboardSkill);
+        if (choosingSkill)
+        {
+            slotChosen = false;
+        }
+        if (UIKeyboardNavigation.Press(keyboardSkill) && choosingSkill && skillChosen)
+        {
+            keyboardSlot = Mathf.Max(0, selectedSlot);
+            keyboardChoosingSlot = true;
+            keyboardSlot = UIKeyboardNavigation.MoveLinear(slotButtons, keyboardSlot, 0);
+            if (keyboardSlot >= 0)
+            {
+                UIManager.Instance.ShowKeyboardCursor(slotButtons[keyboardSlot], UIKeyboardCursorStyle.Skill);
+            }
+        }
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSessionPreference()
@@ -182,6 +246,8 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
 
         selectedSkill = shopMode ? 0 : session.Slots.FirstOrDefault(id => id != 0);
         slotChosen = skillChosen = false;
+        keyboardSkill = null;
+        keyboardChoosingSlot = false;
         shopFeedback = null;
 
         BuildEntries();
@@ -200,6 +266,7 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
             }
         }
         entries.Clear();
+        keyboardSkillEntries.Clear();
         foreach (var data in session.Skills.Where(s => candidates.Contains(s.GetSkillID()) || session.Slots.Contains(s.GetSkillID())).OrderBy(s => s.GetSkillID()))
         {
             int id = data.GetSkillID();
@@ -214,8 +281,12 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
                 icon.enabled = icon.sprite != null;
             }
             entries.Add(button);
+            keyboardSkillEntries.Add(button);
             button.name = id.ToString();
         }
+        keyboardSkillEntries.Add(upgradeButton);
+        keyboardSkillEntries.Add(replaceButton);
+        keyboardSkillEntries.Add(closeButton);
     }
     protected override void DrawPopUp()
     {
@@ -417,7 +488,7 @@ public sealed class UIRecordSkillUpPopUp : UIPopUp
             {
                 RefreshUI();
             }
-        });
+        }, keyboardConfirmation: shopMode);
     }
 
     private void Replace()

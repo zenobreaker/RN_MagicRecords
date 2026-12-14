@@ -16,6 +16,46 @@ public sealed class UIRewardCardPopUp : UIPopUp
     private Action onChapterReceived;
     private int chapter;
     private bool receivingAll;
+    private readonly List<UIRewardCard> keyboardCards = new();
+    private int keyboardCardIndex;
+
+    public override bool UsesKeyboardNavigation => true;
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        if (chapter > 0)
+        {
+            if (input.Confirm)
+            {
+                OnContinueButton();
+            }
+            return;
+        }
+
+        if (input.Number == 3)
+        {
+            CloseUI();
+            return;
+        }
+        if (input.Number == 1)
+        {
+            OnReceiveAllButton();
+            return;
+        }
+
+        keyboardCardIndex = UIKeyboardNavigation.MoveLinear(keyboardCards, keyboardCardIndex, input.Direction.x);
+        if (keyboardCardIndex < 0)
+        {
+            return;
+        }
+
+        var card = keyboardCards[keyboardCardIndex];
+        UIManager.Instance.ShowKeyboardCursor(card, UIKeyboardCursorStyle.Record);
+        if (input.Number == 2 || input.Confirm)
+        {
+            card.TryReceive(true, out _);
+        }
+    }
 
     public void SetData(List<IReward> rewards)
     {
@@ -106,6 +146,8 @@ public sealed class UIRewardCardPopUp : UIPopUp
 
         InitReplaceContentObject(rewards.Count);
         remainRewardCount = 0;
+        keyboardCardIndex = 0;
+        keyboardCards.Clear();
 
         for (int index = 0; index < content.transform.childCount; index++)
         {
@@ -123,6 +165,7 @@ public sealed class UIRewardCardPopUp : UIPopUp
                 card.OnReceived -= HandleReceived;
                 card.OnReceived += HandleReceived;
                 card.Setup(rewards[i], chapter <= 0);
+                keyboardCards.Add(card);
             }
             remainRewardCount++;
         }
@@ -150,6 +193,10 @@ public sealed class UIRewardCardPopUp : UIPopUp
             return;
         }
 
+        if (receivingAll == false)
+        {
+            keyboardCardIndex = keyboardCards.IndexOf(card);
+        }
         card.gameObject.SetActive(false);
         remainRewardCount--;
 
@@ -184,7 +231,7 @@ public sealed class UIRewardCardPopUp : UIPopUp
             UIManager.Instance.SafeInvoke(ui => ui.OpenTwoButtonPopUp(
                 "보상 수령 확인",
                 "아직 받지 않은 보상이 있습니다.\n닫으면 남은 보상을 받을 수 없습니다.\n정말 닫으시겠습니까?",
-                "확인", "취소", CloseAndClearRewards, null));
+                "확인", "취소", CloseAndClearRewards, null, keyboardConfirmation: true));
             return;
         }
 

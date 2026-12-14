@@ -11,6 +11,21 @@ public sealed class UISkillEventConfirmation : UIPopUp
     private Action<bool> onConfirm;
     private Action onCancel;
     private bool resolved = true;
+    private Button[] keyboardButtons;
+    private Button keyboardButton;
+
+    public override bool UsesKeyboardNavigation => keyboardButtons != null;
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        keyboardButton = UIKeyboardNavigation.MoveSpatial(keyboardButtons, keyboardButton, input.Direction);
+        UIManager.Instance.ShowKeyboardCursor(keyboardButton, UIKeyboardCursorStyle.Skill);
+        if (input.Confirm)
+        {
+            UIKeyboardNavigation.Press(keyboardButton);
+        }
+    }
+
     protected override void Awake()
     {
         base.Awake();
@@ -20,9 +35,12 @@ public sealed class UISkillEventConfirmation : UIPopUp
             canvasGroup = gameObject.AddComponent<CanvasGroup>();
         }
     }
-    public void SetData(string title, string message, bool showCheckbox, Action<bool> confirm, Action cancel = null)
+    public void SetData(string title, string message, bool showCheckbox, Action<bool> confirm, Action cancel = null,
+        bool keyboardConfirmation = false)
     {
         CancelPending();
+        keyboardButtons = keyboardConfirmation ? new[] { confirmButton, cancelButton } : null;
+        keyboardButton = confirmButton;
         titleText.text = title;
         messageText.text = message;
         skipToggle.gameObject.SetActive(showCheckbox);

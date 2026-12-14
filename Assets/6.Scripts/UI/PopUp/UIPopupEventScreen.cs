@@ -37,6 +37,48 @@ public class UIPopupEventScreen : UIPopUp
     private bool isStageCleared = false;
 
     private EventExecutionResult currentResult;
+    private readonly List<Button> keyboardChoices = new();
+    private int keyboardChoiceIndex;
+
+    public override bool UsesKeyboardNavigation => true;
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        if (isClosing)
+        {
+            return;
+        }
+        if (isTyping)
+        {
+            if (input.Confirm)
+            {
+                SkipTyping();
+            }
+            return;
+        }
+        if (choiceContainer.gameObject.activeInHierarchy == false)
+        {
+            return;
+        }
+
+        keyboardChoiceIndex = UIKeyboardNavigation.MoveLinear(keyboardChoices, keyboardChoiceIndex, -input.Direction.y);
+        if (keyboardChoiceIndex >= 0)
+        {
+            UIManager.Instance.ShowKeyboardCursor(keyboardChoices[keyboardChoiceIndex], UIKeyboardCursorStyle.Skill);
+        }
+
+        if (input.Number > 0)
+        {
+            if (input.Number <= keyboardChoices.Count)
+            {
+                UIKeyboardNavigation.Press(keyboardChoices[input.Number - 1]);
+            }
+        }
+        else if (input.Confirm && keyboardChoiceIndex >= 0)
+        {
+            UIKeyboardNavigation.Press(keyboardChoices[keyboardChoiceIndex]);
+        }
+    }
 
     public void SetData(EventInfo eventInfo)
     {
@@ -57,7 +99,7 @@ public class UIPopupEventScreen : UIPopUp
 
     private void Update()
     {
-        if (isTyping && (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space)))
+        if (isTyping && Input.GetMouseButtonDown(0))
         {
             SkipTyping();
         }
@@ -86,25 +128,28 @@ public class UIPopupEventScreen : UIPopUp
         titleText.text = LocalizationManager.Instance.GetText(currentEvent.nameKey);
         string descText = LocalizationManager.Instance.GetText(currentEvent.descriptionKey);
 
-        choiceContainerGroup.alpha = 0f;
-        choiceContainer.gameObject.SetActive(false);
-
+        ResetChoices();
         PrepareChoices();
 
-        CancelTypingTask();
-        typingCts = new CancellationTokenSource();
-        await TypewriterAsync(descText, typingCts.Token);
+        await PresentChoicesAsync(descText);
+    }
 
-        ShowChoicesWithAnimation(typingCts.Token).Forget();
+    private void ResetChoices()
+    {
+        choiceContainerGroup.alpha = 0f;
+        choiceContainer.gameObject.SetActive(false);
+        keyboardChoices.Clear();
+        keyboardChoiceIndex = 0;
+
+        foreach (Transform child in choiceContainer)
+        {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
     }
 
     private void PrepareChoices()
     {
-        foreach (Transform child in choiceContainer)
-        {
-            Destroy(child.gameObject);
-        }
-
         foreach (EventChoice choice in currentEvent.eventChoices)
         {
             if (choice.ChoiceIsActive == false)
@@ -112,8 +157,33 @@ public class UIPopupEventScreen : UIPopUp
                 continue;
             }
 
-            UIEventChoiceButton btn = Instantiate(choicePrefab, choiceContainer);
-            btn.Setup(choice, OnChoiceSelected);
+            AddChoice(choice, OnChoiceSelected);
+        }
+    }
+
+    private void AddChoice(EventChoice choice, Action<EventChoice> onSelected)
+    {
+        var view = Instantiate(choicePrefab, choiceContainer);
+        int index = keyboardChoices.Count;
+        keyboardChoices.Add(view.ChoiceButton);
+        view.Setup(choice, selected =>
+        {
+            keyboardChoiceIndex = index;
+            onSelected(selected);
+        }, index + 1);
+    }
+
+    private async UniTask PresentChoicesAsync(string text)
+    {
+        CancelTypingTask();
+        var source = new CancellationTokenSource();
+        typingCts = source;
+        var token = source.Token;
+        await TypewriterAsync(text, token);
+
+        if (typingCts == source && isActiveAndEnabled)
+        {
+            ShowChoicesWithAnimation(token).Forget();
         }
     }
 
@@ -185,11 +255,12 @@ public class UIPopupEventScreen : UIPopUp
 
     private void CancelTypingTask()
     {
-        if (typingCts != null)
+        var source = typingCts;
+        typingCts = null;
+        if (source != null)
         {
-            typingCts.Cancel();
-            typingCts.Dispose();
-            typingCts = null;
+            source.Cancel();
+            source.Dispose();
         }
     }
 
@@ -426,27 +497,14 @@ public class UIPopupEventScreen : UIPopUp
     private async UniTaskVoid ShowResultPhaseAsync(string resultText,
           string buttonTextKey = "ui_btn_leave")
     {
-        choiceContainerGroup.alpha = 0f;
-        choiceContainer.gameObject.SetActive(false);
-
-        foreach (Transform child in choiceContainer)
-        {
-            Destroy(child.gameObject);
-        }
-
-        UIEventChoiceButton closeBtn = Instantiate(choicePrefab, choiceContainer);
+        ResetChoices();
         EventChoice closeChoice = new EventChoice()
         {
             TextKey = buttonTextKey,
             CostType = EventCostType.NONE
         };
-        closeBtn.Setup(closeChoice, _ => ClosePopup());
-
-        CancelTypingTask();
-        typingCts = new CancellationTokenSource();
-        await TypewriterAsync(resultText, typingCts.Token);
-
-        ShowChoicesWithAnimation(typingCts.Token).Forget();
+        AddChoice(closeChoice, _ => ClosePopup());
+        await PresentChoicesAsync(resultText);
     }
 
     private void ClosePopup()
