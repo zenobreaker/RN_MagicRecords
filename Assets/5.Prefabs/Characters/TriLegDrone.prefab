@@ -1582,8 +1582,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   combatStyle: 1
-  defaultStopRange: 1.5
+  defaultStopRange: 4
   patternEntries:
+  - slotName: waveRush
+    defaultIsUse: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 6
+    - type: 3
+      ctype: 5
+      value: 8
+    skill: {fileID: 11400000, guid: 5f6974095719475089ec46ee9165a108, type: 2}
   - slotName: slot2
     defaultIsUse: 1
     conditions:
@@ -1596,6 +1606,7 @@ MonoBehaviour:
     skill: {fileID: 11400000, guid: 869f6673d14616f47a277e0f959af47c, type: 2}
   - slotName: slot1
     defaultIsUse: 1
+    requiresMeleeToken: 1
     conditions:
     - type: 0
       ctype: 4
