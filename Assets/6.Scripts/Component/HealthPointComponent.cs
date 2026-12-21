@@ -153,6 +153,17 @@ public class HealthPointComponent : MonoBehaviour
         }
     }
 
+    /// <summary>풀 재사용 시에도 이번 웨이브의 최대 체력과 현재 체력, 머리 위 게이지를 함께 복구합니다.</summary>
+    public void ResetForEnemySpawn(float maximum)
+    {
+        SetHealthPoint(maximum);
+        isShow = false;
+        currentHideTime = 0f;
+        hpGauge.SafeInvoke(gauge => gauge.fillAmount = 1f);
+        delayGauge.SafeInvoke(gauge => gauge.fillAmount = 1f);
+        uiEnemyCanvas.SafeInvoke(canvas => canvas.gameObject.SetActive(false));
+    }
+
     public void SetHealthPoint(float value)
     {
         maxHealthPoint = value;

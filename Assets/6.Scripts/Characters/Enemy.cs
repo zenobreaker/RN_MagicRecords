@@ -292,11 +292,20 @@ public class Enemy
         }
     }
 
+    /// <summary>웨이브 생성 시 풀에서 꺼낸 개체의 사망 상태와 전투 능력치를 초기화합니다.</summary>
     public void SetStatData(MonsterStatData statData)
     {
         if (statData == null || status == null)
         {
             return;
+        }
+
+        // 사망 시 물리 이동을 잠근 개체도 이번 스폰부터 다시 이동할 수 있어야 합니다.
+        if (rigidbody != null)
+        {
+            rigidbody.isKinematic = false;
+            rigidbody.linearVelocity = Vector3.zero;
+            rigidbody.angularVelocity = Vector3.zero;
         }
 
         status.SetStatusValue(StatusType.ATTACK, statData.attack);
@@ -306,7 +315,7 @@ public class Enemy
 
         if (healthPoint != null)
         {
-            healthPoint.SetMaxHP = statData.hp;
+            healthPoint.ResetForEnemySpawn(statData.hp);
         }
     }
 

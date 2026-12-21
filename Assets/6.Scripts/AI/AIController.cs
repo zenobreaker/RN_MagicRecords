@@ -56,6 +56,31 @@ public class AIController : MonoBehaviour
     protected WeaponComponent weapon;
 
     private PatternEntry currentPattern;
+    private PatternEntry waveRush;
+
+    private bool usesAttackTokens;
+    private MonsterAttackTokens attackTokens;
+    private GameObject tokenTarget;
+    private float fieldRange;
+    private float approachDeadline;
+    private const float ApproachTimeout = 2f;
+    private const float ApproachMargin = 0.5f;
+
+    /// <summary>풀 반환 시 다음 개체에 공격 권한을 넘깁니다.</summary>
+    private void OnDisable()
+    {
+        ReleaseAttackToken();
+        attackTokens = null;
+        tokenTarget = null;
+    }
+
+    /// <summary>접근 중이거나 공격 중인 토큰을 반환하고 대기 거리를 복원합니다.</summary>
+    private void ReleaseAttackToken()
+    {
+        attackTokens?.Release(this);
+        approachDeadline = 0f;
+        fieldRange = defaultStopRange;
+    }
 
     /// <summary>연출 전투의 지정 대상을 인식 대상보다 우선합니다. 풀 반환 시 해제합니다.</summary>
     public void SetForcedTarget(GameObject target)
@@ -92,6 +117,11 @@ public class AIController : MonoBehaviour
         {
             AddPattern(entry);
         }
+        if (IsMonsterAI && patternOrder.Length == 0)
+        {
+            waveRush = patternEntries.Find(entry => entry.slotName == "waveRush");
+            usesAttackTokens = waveRush != null || patternEntries.Exists(entry => entry.requiresMeleeToken);
+        }
         patternsInitialized = true;
 
         if (skill != null)
@@ -108,6 +138,7 @@ public class AIController : MonoBehaviour
             return;
         }
 
+        ReleaseAttackToken();
         currentPattern.ResetCondition(resetCooldown: IsMonsterAI);
         currentPattern = null;
         if (IsMonsterAI && patternOrder.Length == 0 && isActiveAndEnabled)
@@ -151,6 +182,12 @@ public class AIController : MonoBehaviour
             {
                 aiBehaivour.SafeInvoke(value => value.SetTarget(context.Target));
             }
+            if (attackTokens != null && IsCombatMovementBlocked &&
+                (state == null || state.DeadMode || skill == null || skill.InAction == false))
+            {
+                ReleaseAttackToken();
+            }
+
             if (IsCombatMovementBlocked || context.Target == null)
             {
                 movement.SafeInvoke(value => value.SetDirection(Vector2.zero));
@@ -243,6 +280,12 @@ public class AIController : MonoBehaviour
             ExecuteOrderedPattern();
             return;
         }
+        if (attackTokens != null)
+        {
+            SelectFieldAttack();
+            return;
+        }
+
         foreach (var pattern in patternEntries)
         {
             if (pattern.CheckUsePattern(context) &&
@@ -252,6 +295,86 @@ public class AIController : MonoBehaviour
                 break;
             }
         }
+    }
+
+    /// <summary>대기 중에는 기존 배회 반경을 넓히고, 허가된 개체만 근접 사거리까지 접근합니다.</summary>
+    private void SelectFieldAttack()
+    {
+        float distance = Vector3.Distance(context.SelfPosition, context.TargetPosition);
+        fieldRange = combatStyle == AICombatStyle.RANGE ? GetMaxRange() : defaultStopRange;
+
+        if (approachDeadline > 0f && Time.time >= approachDeadline)
+        {
+            ReleaseAttackToken();
+            return;
+        }
+
+        foreach (var pattern in patternEntries)
+        {
+            bool rush = pattern == waveRush;
+            if (rush && (distance < defaultStopRange - ApproachMargin || attackTokens.CanRush == false))
+            {
+                continue;
+            }
+            if (pattern.IsReadyToUse(context) == false || skill.CanUseSkill(pattern.slotName.ToUpper()) == false)
+            {
+                continue;
+            }
+
+            float range = pattern.GetAttackRange();
+            bool inRange = pattern.CheckUsePattern(context);
+            if (rush == false && pattern.requiresMeleeToken == false)
+            {
+                if (inRange)
+                {
+                    ReleaseAttackToken();
+                    ExecutePattern(pattern);
+                    return;
+                }
+
+                if (combatStyle == AICombatStyle.HYBRID && fieldRange == defaultStopRange)
+                {
+                    fieldRange = range;
+                }
+                continue;
+            }
+
+            if (rush && inRange == false)
+            {
+                // 원거리형도 돌진이 준비되면 평소 사격 거리에서 돌진 거리까지 접근합니다.
+                fieldRange = range;
+                continue;
+            }
+            if (inRange == false && (combatStyle == AICombatStyle.RANGE || distance > defaultStopRange + ApproachMargin))
+            {
+                continue;
+            }
+            if (attackTokens.TryReserve(this) == false)
+            {
+                return;
+            }
+            if (inRange == false)
+            {
+                if (approachDeadline == 0f)
+                {
+                    approachDeadline = Time.time + ApproachTimeout;
+                }
+                fieldRange = range;
+                return;
+            }
+
+            approachDeadline = 0f;
+            attackTokens.BeginAttack(this, rush);
+            ExecutePattern(pattern);
+            if (skill.InAction == false)
+            {
+                ReleaseAttackToken();
+            }
+            return;
+        }
+
+        attackTokens.Release(this);
+        approachDeadline = 0f;
     }
 
     /// <summary>현재 공격을 마친 뒤 체력 구간에 맞는 고정 순서로 다음 패턴을 선택합니다.</summary>
@@ -342,6 +465,13 @@ public class AIController : MonoBehaviour
             {
                 context.Target = null;
             }
+
+            if (usesAttackTokens && ReferenceEquals(tokenTarget, context.Target) == false)
+            {
+                ReleaseAttackToken();
+                tokenTarget = context.Target;
+                attackTokens = tokenTarget != null ? MonsterAttackTokens.ForTarget(tokenTarget) : null;
+            }
         }
     }
 
@@ -418,9 +548,14 @@ public class AIController : MonoBehaviour
         }
     }
 
-    // 현재 가진 스킬 중 '가장 긴 사거리'를 몬스터의 기본 포지션으로 잡습니다.
+    /// <summary>추격과 배회가 동일한 접근 허용 거리를 사용합니다.</summary>
     public float GetEngagementRange()
     {
+        if (attackTokens != null)
+        {
+            return fieldRange;
+        }
+
         if (patternOrder.Length > 0)
         {
             PatternEntry supplemental = GetReadySupplementalPattern();

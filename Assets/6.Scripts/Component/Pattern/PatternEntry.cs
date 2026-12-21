@@ -41,6 +41,8 @@ public class PatternEntry
 
     [Tooltip("외부 설정이 없을 때 사용하는 기본 활성화 여부")]
     public bool defaultIsUse = true;
+    [Tooltip("일반 몬스터가 근접 공격 사거리까지 접근하기 전에 대상별 공격 토큰을 받습니다.")]
+    public bool requiresMeleeToken;
 
     public List<PatternCondition> conditions = new List<PatternCondition>();
     public SO_ActiveSkillData skill;
