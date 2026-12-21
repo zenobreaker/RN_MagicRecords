@@ -87,6 +87,11 @@ public class ShopUI : UiBase
         keyboardOffer = null;
         SetCategoryVisible(false);
         DrawExploreShop();
+        var pending = node.shopStock?.offers?.Find(offer => offer.kind == ExploreShopKind.MagicScroll && offer.scrollPending);
+        if (pending != null)
+        {
+            ShowScrollDraft(pending, UIManager.Instance.OpenUI<RecordUI>(true));
+        }
     }
 
     private void SetCategoryVisible(bool visible)
@@ -115,7 +120,7 @@ public class ShopUI : UiBase
 
         shelfLabel.text = (stock.recordSlotCount == 8 ? "특별 상점" : "일반 상점") +
             $"\n보유 {CurrencyManager.Instance.SafeInvoke(wallet => wallet.GetCurrency(CurrencyType.EXPOLORE_COIN))} 코인";
-        rerollLabel.text = $"리롤 · {stock.RerollPrice} 코인";
+        rerollLabel.text = $"[2] 리롤 · {stock.RerollPrice} 코인";
         cardIndex = 0;
         int serviceIndex = 0;
         if (page == StockPage.Buy)
@@ -131,7 +136,7 @@ public class ShopUI : UiBase
                 slot.gameObject.SetActive(true);
                 string title = offer.kind switch
                 {
-                    ExploreShopKind.SkillSwap => "스킬 교체",
+                    ExploreShopKind.MagicScroll => "매직 스크롤",
                     ExploreShopKind.CharacterLevelUp => "캐릭터 레벨업",
                     ExploreShopKind.Heal15 => "체력 15% 회복",
                     _ => "체력 60% 회복"
@@ -144,7 +149,7 @@ public class ShopUI : UiBase
                     {
                         keyboardOffer = button;
                         OpenOffer(offer, null, title);
-                    }, showPrice: offer.kind != ExploreShopKind.SkillSwap,
+                    },
                     unavailableLabel: maxLevel ? "최대 레벨" : null);
                 keyboardOffers.Add(button);
             }
@@ -284,7 +289,8 @@ public class ShopUI : UiBase
     private void OpenOffer(ExploreShopOffer offer, RecordData record, string title)
     {
         var explore = app.GetExploreManager();
-        if (openingOffer || (offerPopup != null && offerPopup.gameObject.activeSelf) || explore.CanBuyShopOffer(shopNode, offer) == false)
+        if (openingOffer || (offerPopup != null && offerPopup.gameObject.activeSelf) ||
+            (offer.kind != ExploreShopKind.MagicScroll && explore.CanBuyShopOffer(shopNode, offer) == false))
         {
             return;
         }
@@ -292,18 +298,15 @@ public class ShopUI : UiBase
         openingOffer = true;
         try
         {
-            if (offer.kind == ExploreShopKind.SkillSwap)
+            if (offer.kind == ExploreShopKind.MagicScroll)
             {
-                var popup = UIManager.Instance.OpenUI<UIRecordSkillUpPopUp>(true);
+                var popup = UIManager.Instance.OpenUI<UIPopUpShop>(true);
                 offerPopup = popup;
                 if (popup != null)
                 {
-                    popup.SetShopData(explore.ShopSwapChoice, offer,
-                    total => explore.PayForShopSwap(shopNode, offer, total), () =>
-                    {
-                        explore.CompleteShopSwap(offer);
-                        DrawExploreShop();
-                    });
+                    popup.SetOffer(app.GetStageIcon(StageType.Shop), title,
+                        "마법을 배울 수 있는 스크롤. 다양한 마법 중 하나를 골라 배울 수 있습니다.", offer.price,
+                        () => BuyMagicScroll(offer));
                 }
             }
             else
@@ -334,6 +337,45 @@ public class ShopUI : UiBase
             openingOffer = false;
 
         }
+    }
+
+    /// <summary>선택 화면을 확보한 뒤 결제하고 실패하면 상세 화면으로 돌아갑니다.</summary>
+    private bool BuyMagicScroll(ExploreShopOffer offer)
+    {
+        var popup = UIManager.Instance.OpenUI<RecordUI>(true);
+        if (popup == null)
+        {
+            return false;
+        }
+
+        if (app.GetExploreManager().BuyShopOffer(shopNode, offer) == false)
+        {
+            UIManager.Instance.CloseSpecificUI(popup);
+            return false;
+        }
+
+        ShowScrollDraft(offer, popup);
+        DrawExploreShop();
+        return true;
+    }
+
+    /// <summary>결제 후에는 선택을 마칠 때까지 후보와 리롤 횟수를 상점에 보존합니다.</summary>
+    private void ShowScrollDraft(ExploreShopOffer offer, RecordUI popup)
+    {
+        if (popup == null)
+        {
+            return;
+        }
+
+        offerPopup = popup;
+        popup.SetSkillDraft(offer.scrollDraft, app.SaveExploreMap, () =>
+        {
+            offerPopup = null;
+            offer.scrollPending = false;
+            offer.scrollDraft = null;
+            app.SaveIfDirty();
+            DrawExploreShop();
+        });
     }
 
     protected override void OnDisable()

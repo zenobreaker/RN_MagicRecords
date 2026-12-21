@@ -17,6 +17,7 @@ public class ExplorationSetupData
 {
     public int SelectedCharacterId = -1;
     public int SelectedClassId = -1;
+    public ExploreSkillDraft startingDraft;
     public string SelectedMemoryDroneId = string.Empty;
 
     // ÀÌ¾îÇÏ±â ¸ğµåÀÎÁö ¿©ºÎ
@@ -25,6 +26,7 @@ public class ExplorationSetupData
 
     public void Reset()
     {
+        startingDraft = null;
         IsContinue = false;
         SelectedCharacterId = -1;
         SelectedClassId = -1;
@@ -129,6 +131,7 @@ public class UIExplorationSetup : UIPopUp
             SelectedCharacterId = savedData?.SelectedCharacterId ?? -1,
             SelectedClassId = savedData?.SelectedClassId ?? -1,
             SelectedMemoryDroneId = savedData?.SelectedMemoryDroneId ?? string.Empty,
+            startingDraft = savedData?.startingDraft?.Copy(),
             IsContinue = true
         };
         cachedManager = AppManager.Instance.SafeInvoke(v => v.GetExploreManager());
@@ -152,8 +155,29 @@ public class UIExplorationSetup : UIPopUp
             return ExplorationStep.Character;
         }
 
-        return string.IsNullOrEmpty(setupData.SelectedMemoryDroneId)
-            ? ExplorationStep.Skill : ExplorationStep.MemoryDrone;
+        return HasStartingSkill() && string.IsNullOrEmpty(setupData.SelectedMemoryDroneId) == false
+            ? ExplorationStep.MemoryDrone : ExplorationStep.Skill;
+    }
+
+    /// <summary>ì´ì „ ë²„ì „ì˜ ì¤€ë¹„ ì €ì¥ì´ë‚˜ ëˆ„ë½ëœ ìŠ¬ë¡¯ì€ ì‹œì‘ ìŠ¤í‚¬ ì„ íƒë¶€í„° ì§„í–‰í•©ë‹ˆë‹¤.</summary>
+    private bool HasStartingSkill()
+    {
+        var draft = setupData.startingDraft;
+        if (draft == null || draft.starting == false || draft.choices == null ||
+            draft.characterId != setupData.SelectedCharacterId || draft.jobId != setupData.SelectedClassId)
+        {
+            return false;
+        }
+
+        var slots = SkillManager.Instance.SafeInvoke(manager => manager.GetActiveSkillList(draft.characterId));
+        if (slots == null || draft.pendingSkillId != 0)
+        {
+            return false;
+        }
+
+        int slot = slots.FindIndex(skill => skill != null);
+        return slot >= 0 && slots[slot].currentLevel > 0 && draft.choices.Contains(slots[slot].GetSkillID()) &&
+            slots.FindIndex(slot + 1, skill => skill != null) < 0;
     }
 
     protected override void DrawPopUp()
@@ -176,6 +200,7 @@ public class UIExplorationSetup : UIPopUp
         currentStep = targetStep;
         stepTitle.SafeInvoke(title =>
         {
+            title.gameObject.SetActive(currentStep != ExplorationStep.Skill);
             title.textKey = currentStep switch
             {
                 ExplorationStep.Character => "ui_exploration_character_title",
@@ -184,6 +209,12 @@ public class UIExplorationSetup : UIPopUp
             };
             title.ApplyLocalization();
         });
+        if (targetStep == ExplorationStep.Skill)
+        {
+            OpenStartingDraft();
+            return;
+        }
+
         pageObjects[currentStep].SetActive(true);
         pages[currentStep].OnShowPage(setupData);
 
@@ -193,6 +224,14 @@ public class UIExplorationSetup : UIPopUp
     // ÇÏÀ§ ÆäÀÌÁö¿¡¼­ ¼±ÅÃÀÌ ¹Ù²ğ ¶§¸¶´Ù È£ÃâÇÏ¿© ¹öÆ° »óÅÂ °»½Å
     public void RefreshNavigationButtons()
     {
+        if (currentStep == ExplorationStep.Skill)
+        {
+            nextButton.SafeInvoke(button => button.gameObject.SetActive(false));
+            prevButton.SafeInvoke(button => button.gameObject.SetActive(false));
+            startButton.SafeInvoke(button => button.gameObject.SetActive(false));
+            return;
+        }
+
         bool isReady = pages[currentStep].IsReadyToProceed();
 
         prevButton.SafeInvoke(v => v.gameObject.SetActive(currentStep != ExplorationStep.Character));
@@ -225,15 +264,12 @@ public class UIExplorationSetup : UIPopUp
             }
         }
     }
-    private void ForceProceedToNextStep()
-    {
-        if (currentStep < ExplorationStep.Final)
-        {
-            ChangeStep(currentStep + 1);
 
-            cachedManager = cachedManager == null ? AppManager.Instance.SafeInvoke(v => v.GetExploreManager()) : cachedManager;
-            cachedManager.SaveSetupProgress(setupData);
-        }
+    /// <summary>ì‹œì‘ ìŠ¤í‚¬ ì¥ì°©ì„ í™•ì •í•œ ë’¤ ë“œë¡  ì„ íƒìœ¼ë¡œ ì´ë™í•©ë‹ˆë‹¤.</summary>
+    private void ShowDroneSelection()
+    {
+        ChangeStep(ExplorationStep.MemoryDrone);
+        cachedManager.SafeInvoke(manager => manager.SaveSetupProgress(setupData));
     }
 
     private void OnClickNext()
@@ -251,22 +287,37 @@ public class UIExplorationSetup : UIPopUp
             }
         }
 
-        if (pageObjects[currentStep] != null
-            && pageObjects[currentStep].TryGetComponent<SkillSelectUI>(
-                out var skillpage))
+        if (currentStep == ExplorationStep.Character)
         {
-            bool isValid
-                = skillpage.CheckSkillSlotValidation(ForceProceedToNextStep);
+            ChangeStep(ExplorationStep.Skill);
+        }
+    }
 
-            if (isValid)
-            {
-                ForceProceedToNextStep();
-            }
-        }
-        else if (currentStep < ExplorationStep.Final)
+    /// <summary>ë’¤ë¡œ ì´ë™í•  ë•Œ ê°™ì€ ì§ì—…ê³¼ ìºë¦­í„°ì˜ ì¶”ì²¨ ê²°ê³¼ì™€ ë‚¨ì€ íšŸìˆ˜ë¥¼ ìœ ì§€í•©ë‹ˆë‹¤.</summary>
+    private void OpenStartingDraft()
+    {
+        RefreshNavigationButtons();
+        var draft = setupData.startingDraft;
+        if (draft == null || draft.starting == false || draft.characterId != setupData.SelectedCharacterId ||
+            draft.jobId != setupData.SelectedClassId || draft.choices == null || draft.Options().Count == 0)
         {
-            ForceProceedToNextStep();
+            draft = ExploreSkillDraft.Create(setupData, true);
+            setupData.startingDraft = draft;
         }
+
+        var popup = draft == null ? null : UIManager.Instance.SafeInvoke(ui => ui.OpenUI<RecordUI>(true));
+        if (popup == null)
+        {
+            ChangeStep(ExplorationStep.Character);
+            UIManager.Instance.SafeInvoke(ui => ui.ShowToast("ì„ íƒ ê°€ëŠ¥í•œ ì‹œì‘ ìŠ¤í‚¬ì„ ë¶ˆëŸ¬ì˜¬ ìˆ˜ ì—†ìŠµë‹ˆë‹¤."));
+            return;
+        }
+
+        setupData.SelectedMemoryDroneId = string.Empty;
+        cachedManager = AppManager.Instance.SafeInvoke(app => app.GetExploreManager());
+        cachedManager.SafeInvoke(manager => manager.SaveSetupProgress(setupData));
+        popup.SetSkillDraft(draft, () => cachedManager.SafeInvoke(manager => manager.SaveSetupProgress(setupData)),
+            ShowDroneSelection, () => ChangeStep(ExplorationStep.Character));
     }
 
     private void OnClickPrev()
@@ -281,6 +332,12 @@ public class UIExplorationSetup : UIPopUp
     {
         if (currentStep != ExplorationStep.Final || SceneLoadingController.IsLoading)
         {
+            return;
+        }
+
+        if (HasStartingSkill() == false)
+        {
+            ChangeStep(ExplorationStep.Skill);
             return;
         }
 

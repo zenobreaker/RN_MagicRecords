@@ -4,7 +4,7 @@ using System.Linq;
 
 public enum ExploreShopKind
 {
-    Record, SkillSwap, Heal15, Heal60, CharacterLevelUp
+    Record, MagicScroll, Heal15, Heal60, CharacterLevelUp
 }
 
 [Serializable]
@@ -16,9 +16,12 @@ public sealed class ExploreShopOffer
     public bool sold;
     public int purchases;
     public List<int> swapCandidateIds;
+    public ExploreSkillDraft scrollDraft;
+    public bool scrollPending;
     public ExploreShopOffer Copy()
     {
         var copy = (ExploreShopOffer)MemberwiseClone();
+        copy.scrollDraft = scrollDraft?.Copy();
         copy.swapCandidateIds = swapCandidateIds?.ToList();
         return copy;
     }

@@ -14,6 +14,7 @@ public class UIPopUpTwoButton : UIPopUp
     [SerializeField] Button cancelButton;
 
     string title, context, confirm, cancel;
+    private bool cancelClosesPopup;
     private Button[] keyboardButtons;
     private Button keyboardButton;
 
@@ -38,6 +39,7 @@ public class UIPopUpTwoButton : UIPopUp
         this.context = messsage;
         this.confirm = confirmText;
         this.cancel = cancelText;
+        cancelClosesPopup = onCancel == null;
 
 
         if (confirmButton != null)
@@ -94,7 +96,8 @@ public class UIPopUpTwoButton : UIPopUp
 
         if (cancelText != null)
         {
-            cancelText.text = LocalizationManager.Instance.SafeInvoke(v => v.GetText(cancel));
+            string label = LocalizationManager.Instance.SafeInvoke(localization => localization.GetText(cancel), cancel);
+            cancelText.text = cancelClosesPopup ? $"[Esc] {label}" : label;
         }
     }
 }

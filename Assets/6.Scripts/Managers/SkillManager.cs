@@ -185,6 +185,23 @@ public class SkillManager : Singleton<SkillManager>
         OnDataChanged?.Invoke();
     }
 
+    /// <summary>로비 학습 상태와 분리된 빈 슬롯으로 시작 스킬을 다시 구성합니다.</summary>
+    public void ResetStartingSkills(int characterId, int jobId)
+    {
+        var slots = EnsureSlots(characterId);
+        for (int i = 0; i < slots.Count; i++)
+        {
+            slots[i] = null;
+        }
+
+        var source = SkillTreeManager.Instance.GetAvailableSkills(jobId)
+            .Select(skill => new SkillRuntimeData
+            {
+                template = skill.template
+            });
+        runSkills[characterId] = new ExploreSkillState(jobId, source, slots);
+    }
+
     public IEnumerable<SkillRuntimeData> GetRunSkills(int characterID, int jobID)
     {
         if (runSkills.TryGetValue(characterID, out var state) == false)

@@ -1179,7 +1179,10 @@ public sealed class RecordManager : MonoBehaviour
     {
         var catalog = recordsDict.Values.Where(template => template != null && template.isImplemented && template.id > 0)
             .Select(template => template.GetRecordData());
+        var upgradeable = GetUpgradeablePassiveRecords()
+            .Select(record => record.id).ToHashSet();
         return FilterDraftCandidates(catalog, false)
+            .Where(record => upgradeable.Contains(record.id) == false)
             .GroupBy(r => r.id).Select(g => g.First()).ToList();
     }
 

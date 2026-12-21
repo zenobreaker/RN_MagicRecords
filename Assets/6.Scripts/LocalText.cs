@@ -7,6 +7,8 @@ public class LocalizeText : MonoBehaviour
     [Tooltip("번역할 데이터의 Key값을 넣으세요 (예: name_biome_forest)")]
     public string textKey;
 
+    [SerializeField] private string shortcutKey;
+
     private TextMeshProUGUI uiText;
 
     private void Start()
@@ -28,6 +30,7 @@ public class LocalizeText : MonoBehaviour
             uiText = GetComponent<TextMeshProUGUI>();
         }
 
-        uiText.text = LocalizationManager.Instance.GetText(textKey);
+        string label = LocalizationManager.Instance.GetText(textKey);
+        uiText.text = string.IsNullOrEmpty(shortcutKey) ? label : $"[{shortcutKey}] {label}";
     }
 }

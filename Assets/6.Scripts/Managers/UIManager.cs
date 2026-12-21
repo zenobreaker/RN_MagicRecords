@@ -222,7 +222,13 @@ public class UIManager : Singleton<UIManager>
     {
         cursorTarget = null;
         var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame == false && lastCancelFrame != Time.frameCount &&
+        bool cancelPressed = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+        if (cancelPressed && IsLobby())
+        {
+            HandleCancelInput();
+        }
+
+        if (keyboard != null && cancelPressed == false && lastCancelFrame != Time.frameCount &&
             TutorialSequence.CapturesInput == false &&
             CheatConsoleUI.CapturesInput == false && SceneLoadingController.IsLoading == false)
         {

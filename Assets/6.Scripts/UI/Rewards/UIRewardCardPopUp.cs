@@ -174,16 +174,15 @@ public sealed class UIRewardCardPopUp : UIPopUp
         {
             titleText.text = chapter > 0 ? $"챕터 {chapter} 클리어 보상" : "획득 보상";
         }
-        continueText.SafeInvoke(text => text.text = chapter > 0 ? "보상 수령" : "닫기");
+        continueText.SafeInvoke(text => text.text = chapter > 0 ? "보상 수령" : "[3 / Esc] 닫기");
         receiveAllButton.SafeInvoke(button =>
         {
             button.gameObject.SetActive(chapter <= 0);
             button.interactable = remainRewardCount > 0;
         });
-        receiveAllText.SafeInvoke(text => text.text =
-            LocalizationManager.Instance != null
-                ? LocalizationManager.Instance.GetText("ui_reward_receive_all")
-                : "모두 받기");
+        string receiveAllLabel = LocalizationManager.Instance.SafeInvoke(
+            localization => localization.GetText("ui_reward_receive_all"), "모두 받기");
+        receiveAllText.SafeInvoke(text => text.text = $"[1] {receiveAllLabel}");
     }
 
     private void HandleReceived(UIRewardCard card)

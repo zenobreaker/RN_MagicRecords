@@ -10,24 +10,7 @@ public sealed partial class ExploreManager
     private readonly Dictionary<int, HealthPointComponent> liveHealth = new();
     private bool purchasing;
 
-    [Tooltip("상점 스킬 교체 화면에 처음 제시할 후보 수입니다. 교체 자체는 무료이며 강화 비용은 별도로 계산합니다.")]
-    [SerializeField, Min(1)] private int shopSwapCandidateCount = 3;
-
-    /// <summary>상점 교체 설정은 탐사 이벤트의 선택지 변경과 독립적으로 구성합니다.</summary>
-    public EventChoice ShopSwapChoice
-    {
-        get
-        {
-            return new EventChoice
-            {
-                ChoiceIsActive = true,
-                ActionType = EventActionType.RECORD_SKILL_UP,
-                ActionParam = EventActionParam.DRAFT_3,
-                ActionValue = Mathf.Max(1, shopSwapCandidateCount),
-                CostType = EventCostType.NONE
-            };
-        }
-    }
+    private const int MagicScrollPrice = 25;
 
     public ExploreShopStock GetShopStock(MapNodeInfo node)
     {
@@ -44,6 +27,15 @@ public sealed partial class ExploreManager
         }
 
         var stock = node.shopStock;
+        bool removedUpgrade = false;
+        if (stock?.offers != null)
+        {
+            // 이전 저장에 남은 강화 가능 패시브만 진열에서 빼고 판매 완료 이력은 보존합니다.
+            var upgradeable = records.GetUpgradeablePassiveRecords()
+                .Select(record => record.id).ToHashSet();
+            removedUpgrade = stock.offers.RemoveAll(offer => offer.kind == ExploreShopKind.Record && offer.sold == false &&
+                upgradeable.Contains(offer.recordId)) > 0;
+        }
         if (stock != null && stock.recordSlotCount > 0)
         {
             // 이전 저장의 중복 진열은 구매 완료 항목을 우선 보존합니다.
@@ -57,7 +49,7 @@ public sealed partial class ExploreManager
                     duplicates.Add(offer);
                 }
             }
-            if (duplicates.Count > 0)
+            if (duplicates.Count > 0 || removedUpgrade)
             {
                 stock.offers.RemoveAll(duplicates.Contains);
                 var retained = stock.offers.Where(item => item.kind == ExploreShopKind.Record).ToList();
@@ -84,7 +76,7 @@ public sealed partial class ExploreManager
         }
         var additional = RollShopRecords(records, policy, stock, existing, out _, out _, out _, out _);
         stock.offers.AddRange(additional);
-        foreach (var kind in new[] { ExploreShopKind.SkillSwap, ExploreShopKind.Heal15, ExploreShopKind.Heal60 })
+        foreach (var kind in new[] { ExploreShopKind.MagicScroll, ExploreShopKind.Heal15, ExploreShopKind.Heal60 })
         {
             if (stock.offers.Any(offer => offer.kind == kind) == false)
             {
@@ -284,10 +276,10 @@ public sealed partial class ExploreManager
             {
                 offer.price = 50;
             }
-            else if (offer.kind == ExploreShopKind.SkillSwap)
+            else if (offer.kind == ExploreShopKind.MagicScroll)
             {
-                offer.price = 0; // Also migrate offers restored from an older run save.
-                offer.sold = false;
+                offer.price = MagicScrollPrice;
+                offer.sold = offer.sold || offer.purchases > 0;
             }
             else if (offer.kind == ExploreShopKind.CharacterLevelUp)
             {
@@ -301,7 +293,8 @@ public sealed partial class ExploreManager
     {
         if (purchasing || node == null || node != GetReplacedNodeInfo() || node.type != StageType.Shop ||
             offer == null || node.shopStock == null || node.shopStock.offers.Contains(offer) == false ||
-            (offer.sold && offer.kind != ExploreShopKind.SkillSwap))
+            offer.sold || (offer.kind == ExploreShopKind.MagicScroll &&
+                (offer.purchases > 0 || offer.price != MagicScrollPrice)))
         {
             return false;
         }
@@ -343,9 +336,20 @@ public sealed partial class ExploreManager
 
     public bool BuyShopOffer(MapNodeInfo node, ExploreShopOffer offer)
     {
-        if (offer?.kind == ExploreShopKind.SkillSwap || CanBuyShopOffer(node, offer) == false)
+        if (CanBuyShopOffer(node, offer) == false)
         {
             return false;
+        }
+
+        ExploreSkillDraft scroll = null;
+        if (offer.kind == ExploreShopKind.MagicScroll)
+        {
+            scroll = ExploreSkillDraft.Create(CurrentSetupData, false);
+            if (scroll == null)
+            {
+                UIManager.Instance.SafeInvoke(ui => ui.ShowToast("새로 배울 수 있는 스킬이 없습니다."));
+                return false;
+            }
         }
 
         var recordManager = AppManager.Instance.GetRecordManager();
@@ -377,7 +381,12 @@ public sealed partial class ExploreManager
                 CurrencyManager.Instance.AddCurrency(CurrencyType.EXPOLORE_COIN, offer.price);
                 return false;
             }
-            if (record == null && offer.kind != ExploreShopKind.CharacterLevelUp)
+            if (scroll != null)
+            {
+                offer.scrollDraft = scroll;
+                offer.scrollPending = true;
+            }
+            else if (offer.kind == ExploreShopKind.Heal15 || offer.kind == ExploreShopKind.Heal60)
             {
                 HealParty(offer.kind == ExploreShopKind.Heal15 ? .15f : .60f);
             }
@@ -419,38 +428,6 @@ public sealed partial class ExploreManager
             }
         }
         return true;
-    }
-
-    // Called only by SkillEventSession.Commit, after its skill-state checks.
-    public bool PayForShopSwap(MapNodeInfo node, ExploreShopOffer offer, int totalCost)
-    {
-        // The existing session totals replacement and optional level-up costs.
-        if (CanBuyShopOffer(node, offer) == false || offer.kind != ExploreShopKind.SkillSwap || totalCost < 0)
-        {
-            return false;
-        }
-
-        if (CurrencyManager.Instance.GetCurrency(CurrencyType.EXPOLORE_COIN) < totalCost)
-        {
-            UIManager.Instance.SafeInvoke(ui => ui.ShowToast("ui_toast_not_enough_cost_coin"));
-            return false;
-        }
-        purchasing = true;
-        try
-        {
-            return totalCost == 0 || CurrencyManager.Instance.SpendCurrency(CurrencyType.EXPOLORE_COIN, totalCost);
-        }
-        finally
-        {
-            purchasing = false;
-
-        }
-    }
-
-    public void CompleteShopSwap(ExploreShopOffer offer)
-    {
-        offer.purchases++;
-        AppManager.Instance.SaveIfDirty();
     }
 
     public void LeaveShop(MapNodeInfo node)

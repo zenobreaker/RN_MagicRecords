@@ -18,6 +18,18 @@ public class UIResultPage : UiBase
 
     private bool isSuccess;
 
+    public override bool UsesKeyboardNavigation => true;
+
+    /// <summary>키보드 확인 입력을 결과 화면의 버튼으로 전달합니다.</summary>
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        UIManager.Instance.SafeInvoke(manager => manager.ShowKeyboardCursor(confirmButton, UIKeyboardCursorStyle.Skill));
+        if (input.Confirm)
+        {
+            UIKeyboardNavigation.Press(confirmButton);
+        }
+    }
+
     protected override void Awake()
     {
         base.Awake();

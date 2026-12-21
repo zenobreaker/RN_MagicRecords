@@ -833,6 +833,7 @@ public sealed partial class ExploreManager : MonoBehaviour
             SelectedCharacterId = currentSetup.SelectedCharacterId,
             SelectedClassId = currentSetup.SelectedClassId,
             SelectedMemoryDroneId = currentSetup.SelectedMemoryDroneId,
+            startingDraft = currentSetup.startingDraft?.Copy(),
             IsContinue = currentSetup.IsContinue
         };
         RunStatus = RunStatus.SetupIncomplete;

@@ -328,6 +328,10 @@ public class SkillTreeManager
     public void InitializeClassSkillTable()
     {
         skillByClassIdTable.Clear();
+        if (commonSkillTree?.allSkills != null)
+        {
+            commonSkillTree.Initialize();
+        }
 
         foreach (SkillTree skillTree in classSkillTreeList)
         {

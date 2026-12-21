@@ -459,7 +459,10 @@ public class RecordCard : MonoBehaviour
             return;
         }
 
-        lockText.text = LocalizationManager.Instance != null ? LocalizationManager.Instance.GetText(myData.isLocked ? "ui_record_unlock" : "ui_record_lock") : (myData.isLocked ? "Release" : "Keep");
+        string key = myData.isLocked ? "ui_record_unlock" : "ui_record_lock";
+        string fallback = myData.isLocked ? "Release" : "Keep";
+        string label = LocalizationManager.Instance.SafeInvoke(localization => localization.GetText(key), fallback);
+        lockText.text = $"[T] {label}";
         ApplyLockColors(myData.isLocked);
     }
 

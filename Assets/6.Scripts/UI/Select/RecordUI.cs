@@ -14,6 +14,18 @@ public class RecordUI : UIPopUp
     [Header("Confirm UI")]
     [SerializeField] private Button completeButton;
 
+    [SerializeField] private Button skillBackButton;
+    [SerializeField] private TextMeshProUGUI titleText;
+    [SerializeField] private TextMeshProUGUI draftHint;
+    [SerializeField] private Sprite emptySlotIcon;
+    private string recordHint;
+    private string recordTitle;
+    private ExploreSkillDraft skillDraft;
+    private List<SO_ActiveSkillData> skillOptions;
+    private System.Action saveDraft;
+    private System.Action draftCompleted;
+    private System.Action draftCancelled;
+
     private RecordUIMode currentMode;
     private RecordCard selectCard;
     private RecordManager rm;
@@ -21,7 +33,7 @@ public class RecordUI : UIPopUp
     private int keyboardCardIndex;
 
     public override bool UsesKeyboardNavigation =>
-        currentMode == RecordUIMode.DRAFT || currentMode == RecordUIMode.VIEW;
+        skillDraft != null || currentMode == RecordUIMode.DRAFT || currentMode == RecordUIMode.VIEW;
 
     private bool cachedRerollFlag;
     private System.Func<RecordData, bool> selectionHandler;
@@ -30,6 +42,26 @@ public class RecordUI : UIPopUp
     /// <summary>튜토리얼의 첫 레코드는 선택을 완료한 후에만 닫을 수 있습니다.</summary>
     public override void CloseUI()
     {
+        if (skillDraft != null)
+        {
+            if (skillDraft.pendingSkillId != 0)
+            {
+                skillDraft.pendingSkillId = 0;
+                saveDraft?.Invoke();
+                DrawSkillDraft();
+                return;
+            }
+            if (draftCancelled == null)
+            {
+                return;
+            }
+
+            var cancel = draftCancelled;
+            base.CloseUI();
+            cancel();
+            return;
+        }
+
         var explore = AppManager.Instance.SafeInvoke(app => app.GetExploreManager());
         if (currentMode == RecordUIMode.DRAFT && explore.SafeInvoke(manager => manager.TutorialStep == TutorialStep.Record))
         {
@@ -42,6 +74,9 @@ public class RecordUI : UIPopUp
     protected override void Awake()
     {
         base.Awake();
+        skillBackButton.SafeInvoke(button => button.onClick.AddListener(CloseUI));
+        recordTitle = titleText.SafeInvoke(label => label.text);
+        recordHint = draftHint.SafeInvoke(label => label.text);
         if (completeButton != null)
         {
             completeButton.onClick.AddListener(OnCompleteSelectRecord);
@@ -66,8 +101,155 @@ public class RecordUI : UIPopUp
         }
     }
 
+    /// <summary>공유 팝업이 다음 레코드 선택에 이전 스킬 콜백을 전달하지 않도록 합니다.</summary>
+    protected override void OnDisable()
+    {
+        skillBackButton.SafeInvoke(button => button.gameObject.SetActive(false));
+        skillDraft = null;
+        skillOptions = null;
+        saveDraft = null;
+        draftCompleted = null;
+        draftCancelled = null;
+        titleText.SafeInvoke(label => label.text = recordTitle);
+        draftHint.SafeInvoke(label => label.text = recordHint);
+        rerollButton.SafeInvoke(button => button.interactable = true);
+        base.OnDisable();
+    }
+
+    /// <summary>일반 레코드 추첨과 별도로 스킬 카드와 리롤을 연결합니다.</summary>
+    public void SetSkillDraft(ExploreSkillDraft draft, System.Action save, System.Action completed, System.Action cancel = null)
+    {
+        skillDraft = draft;
+        saveDraft = save;
+        draftCompleted = completed;
+        draftCancelled = cancel;
+        selectionHandler = null;
+        selectionCompleted = null;
+        currentMode = RecordUIMode.DRAFT;
+        DrawSkillDraft();
+    }
+
+    /// <summary>스킬명과 설명, 아이콘을 기존 레코드 카드에 표시합니다.</summary>
+    private void DrawSkillDraft()
+    {
+        skillOptions = skillDraft.Options();
+        var pending = skillOptions.Find(skill => skill.id == skillDraft.pendingSkillId);
+        bool placing = pending != null;
+        if (placing == false)
+        {
+            skillDraft.pendingSkillId = 0;
+        }
+
+        var slots = SkillManager.Instance.GetActiveSkillList(skillDraft.characterId);
+        int count = placing ? slots.Count : skillOptions.Count;
+        selectCard = null;
+        keyboardCardIndex = 0;
+        if (placing && skillDraft.starting == false)
+        {
+            keyboardCardIndex = Mathf.Max(0, slots.FindIndex(slot => slot == null));
+        }
+
+        cachedRerollFlag = placing == false;
+        skillBackButton.SafeInvoke(button => button.gameObject.SetActive(placing || draftCancelled != null));
+        titleText.SafeInvoke(label => label.text = placing ? "배치할 스킬 슬롯 선택" :
+            skillDraft.starting ? "시작 스킬 선택" : "매직 스크롤 · 스킬 선택");
+        rerollHint.SafeInvoke(hint => hint.SetActive(true));
+        draftHint.SafeInvoke(label => label.text = placing
+            ? $"{ExploreBuildViewData.Localize(pending.skillName)}   [1~4 / 방향키] 슬롯 이동   [X / Space] 배치   [Esc] 이전"
+            : "[방향키] 스킬 이동   [X / Space] 선택   [R] 리롤");
+        rerollButton.gameObject.SetActive(cachedRerollFlag);
+        rerollButton.interactable = skillDraft.remaining > 0;
+        rerollText.gameObject.SetActive(cachedRerollFlag);
+        rerollText.text = skillDraft.remaining.ToString();
+        cards.Clear();
+        InitReplaceContentObject(count);
+        SetContentChildObjectsCallback<RecordCard>(card =>
+        {
+            int index = cards.Count;
+            if (index >= count)
+            {
+                card.gameObject.SetActive(false);
+                return;
+            }
+
+            BuildEntryViewData entry;
+            if (placing)
+            {
+                entry = SlotEntry(index, skillDraft.starting ? null : slots[index]);
+            }
+            else
+            {
+                var skill = skillOptions[index];
+                entry = new BuildEntryViewData(skill.skillName, skill.skillDescription,
+                    skill.skillImage, "액티브 스킬", keywords: skill.keywords);
+            }
+
+            cards.Add(card);
+            card.SetupBuildEntry(entry, () => Card_Clicked(card));
+            card.ShowCard();
+        });
+        ShowPopUp();
+    }
+
+    /// <summary>비어 있는 칸도 실제 슬롯 번호에 맞춰 표시합니다.</summary>
+    private BuildEntryViewData SlotEntry(int index, SkillRuntimeData data)
+    {
+        string slot = $"{index + 1}번 슬롯";
+        if (data == null || data.template == null)
+        {
+            return new BuildEntryViewData("빈 슬롯", "선택한 스킬을 이 슬롯에 배치합니다.", emptySlotIcon, slot);
+        }
+
+        return new BuildEntryViewData(data.GetSkillName(), "이 슬롯의 기존 스킬을 교체합니다.",
+            data.template.skillImage, slot, data.currentLevel, keywords: data.template.keywords);
+    }
+
+    /// <summary>스킬과 슬롯 모두 카드 커서를 사용하며 한 번의 입력으로 한 단계만 진행합니다.</summary>
+    private void HandleSkillKeyboard(UIKeyboardInput input)
+    {
+        if (cards.Count == 0)
+        {
+            return;
+        }
+        if (cachedRerollFlag && input.Keyboard.rKey.wasPressedThisFrame)
+        {
+            Reroll();
+            return;
+        }
+
+        if (input.Number > 0 && input.Number <= cards.Count)
+        {
+            keyboardCardIndex = input.Number - 1;
+        }
+        else if (input.Direction != Vector2Int.zero)
+        {
+            var next = UIKeyboardNavigation.MoveSpatial(cards, cards[keyboardCardIndex], input.Direction);
+            if (next != null)
+            {
+                keyboardCardIndex = cards.IndexOf(next);
+            }
+        }
+
+        var card = cards[keyboardCardIndex];
+        UIManager.Instance.ShowKeyboardCursor(card, UIKeyboardCursorStyle.Record);
+        if (input.Confirm)
+        {
+            if (selectCard != card)
+            {
+                Card_Clicked(card);
+            }
+            OnCompleteSelectRecord();
+        }
+    }
+
     public override void HandleKeyboard(UIKeyboardInput input)
     {
+        if (skillDraft != null)
+        {
+            HandleSkillKeyboard(input);
+            return;
+        }
+
         keyboardCardIndex = UIKeyboardNavigation.MoveLinear(cards, keyboardCardIndex, input.Direction.x);
         if (keyboardCardIndex < 0)
         {
@@ -229,6 +411,36 @@ public class RecordUI : UIPopUp
 
     private void OnCompleteSelectRecord()
     {
+        if (skillDraft != null)
+        {
+            int index = cards.IndexOf(selectCard);
+            if (index < 0)
+            {
+                return;
+            }
+
+            if (skillDraft.pendingSkillId == 0)
+            {
+                if (index < skillOptions.Count && skillOptions[index] != null && skillDraft.Choose(skillOptions[index].id))
+                {
+                    saveDraft?.Invoke();
+                    DrawSkillDraft();
+                }
+                return;
+            }
+
+            if (skillDraft.Place(index) == false)
+            {
+                DrawSkillDraft();
+                return;
+            }
+
+            var completed = draftCompleted;
+            base.CloseUI();
+            completed?.Invoke();
+            return;
+        }
+
         if (selectionHandler != null)
         {
             RecordData selected = selectCard.SafeInvoke(card => card.myData);
@@ -307,6 +519,20 @@ public class RecordUI : UIPopUp
 
     public void Reroll()
     {
+        if (skillDraft != null)
+        {
+            if (skillDraft.Reroll())
+            {
+                saveDraft?.Invoke();
+                DrawSkillDraft();
+            }
+            else
+            {
+                UIManager.Instance.SafeInvoke(ui => ui.ShowToast("리롤할 수 없습니다."));
+            }
+            return;
+        }
+
         if (rm == null || cachedRerollFlag == false)
         {
             return;
