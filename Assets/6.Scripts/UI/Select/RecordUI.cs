@@ -221,7 +221,15 @@ public class RecordUI : UIPopUp
         {
             keyboardCardIndex = input.Number - 1;
         }
-        else if (input.Direction != Vector2Int.zero)
+        else if (input.Direction.y != 0)
+        {
+            keyboardCardIndex = UIKeyboardNavigation.MoveGrid(cards, keyboardCardIndex, input.Direction);
+            if (keyboardCardIndex < 0)
+            {
+                return;
+            }
+        }
+        else if (input.Direction.x != 0)
         {
             var next = UIKeyboardNavigation.MoveSpatial(cards, cards[keyboardCardIndex], input.Direction);
             if (next != null)
@@ -250,7 +258,7 @@ public class RecordUI : UIPopUp
             return;
         }
 
-        keyboardCardIndex = UIKeyboardNavigation.MoveLinear(cards, keyboardCardIndex, input.Direction.x);
+        keyboardCardIndex = UIKeyboardNavigation.MoveGrid(cards, keyboardCardIndex, input.Direction);
         if (keyboardCardIndex < 0)
         {
             if (input.Confirm && currentMode == RecordUIMode.VIEW)

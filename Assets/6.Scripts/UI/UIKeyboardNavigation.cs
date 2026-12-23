@@ -80,6 +80,49 @@ public static class UIKeyboardNavigation
         return -1;
     }
 
+    /// <summary>좌우는 목록 순서대로 이동하고 상하는 인접한 행에서 가장 가까운 열을 선택합니다.</summary>
+    public static int MoveGrid<T>(IReadOnlyList<T> entries, int index, Vector2Int direction) where T : Component
+    {
+        if (direction.y == 0)
+        {
+            return MoveLinear(entries, index, direction.x);
+        }
+
+        index = MoveLinear(entries, index, 0);
+        if (index < 0)
+        {
+            return index;
+        }
+
+        Canvas.ForceUpdateCanvases();
+        Vector2 origin = Center(entries[index]);
+        float nearestRow = float.PositiveInfinity;
+        float nearestColumn = float.PositiveInfinity;
+        int best = index;
+        for (int i = 0; i < entries.Count; i++)
+        {
+            if (i == index || IsAvailable(entries[i]) == false)
+            {
+                continue;
+            }
+
+            Vector2 offset = Center(entries[i]) - origin;
+            float row = offset.y * direction.y;
+            float column = Mathf.Abs(offset.x);
+            if (row <= 1f || row > nearestRow + 1f)
+            {
+                continue;
+            }
+            if (row < nearestRow - 1f || column < nearestColumn)
+            {
+                best = i;
+                nearestRow = row;
+                nearestColumn = column;
+            }
+        }
+        return best;
+    }
+
     /// <summary>화면에서 방향키가 가리키는 방향의 가까운 항목을 찾습니다.</summary>
     public static T MoveSpatial<T>(IReadOnlyList<T> entries, T current, Vector2Int direction,
         Predicate<T> canSelect = null) where T : Component

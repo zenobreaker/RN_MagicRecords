@@ -61,6 +61,7 @@ public class UIManager : Singleton<UIManager>
 
     private Image keyboardCursor;
     private RectTransform cursorTarget;
+    private Component keyboardCursorOwner;
     private UIKeyboardCursorStyle cursorStyle;
     internal StageUIController StageNavigation { get; set; }
 
@@ -221,6 +222,12 @@ public class UIManager : Singleton<UIManager>
     private void Update()
     {
         cursorTarget = null;
+        var mouse = Mouse.current;
+        if (mouse != null && (mouse.delta.ReadValue() != Vector2.zero || mouse.scroll.ReadValue() != Vector2.zero ||
+            mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame))
+        {
+            keyboardCursorOwner = null;
+        }
         var keyboard = Keyboard.current;
         bool cancelPressed = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
         if (cancelPressed && IsLobby())
@@ -238,6 +245,15 @@ public class UIManager : Singleton<UIManager>
             if (navigateStage || navigatePopup)
             {
                 var input = new UIKeyboardInput(keyboard);
+                Component owner = navigateStage ? StageNavigation : top;
+                if (input.Direction != Vector2Int.zero)
+                {
+                    keyboardCursorOwner = owner;
+                }
+                else if (keyboardCursorOwner != owner)
+                {
+                    keyboardCursorOwner = null;
+                }
                 if (input.Confirm || input.Direction != Vector2Int.zero)
                 {
                     // Let the active screen handle arrows and confirmation before the EventSystem.
@@ -250,12 +266,17 @@ public class UIManager : Singleton<UIManager>
                 else
                 {
                     top.HandleKeyboard(input);
-                    if (GetTopUI() != top)
-                    {
-                        cursorTarget = null;
-                    }
+                }
+                var activeTop = GetTopUI();
+                if (activeTop != top && (navigateStage == false || CanNavigateStage(activeTop) == false))
+                {
+                    cursorTarget = null;
                 }
             }
+        }
+        if (cursorTarget == null)
+        {
+            keyboardCursorOwner = null;
         }
         DrawKeyboardCursor();
     }
@@ -268,7 +289,8 @@ public class UIManager : Singleton<UIManager>
 
     private void DrawKeyboardCursor()
     {
-        if (cursorTarget == null || cursorTarget.gameObject.activeInHierarchy == false || keyboardCursorPrefab == null)
+        if (keyboardCursorOwner == null || cursorTarget == null ||
+            cursorTarget.gameObject.activeInHierarchy == false || keyboardCursorPrefab == null)
         {
             keyboardCursor.SafeInvoke(cursor => cursor.gameObject.SetActive(false));
             return;

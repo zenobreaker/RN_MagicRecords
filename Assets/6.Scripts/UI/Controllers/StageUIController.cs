@@ -139,6 +139,17 @@ public class StageUIController
 
     public void HandleKeyboard(UIKeyboardInput input, UIStageInfo stageInfo)
     {
+        if (input.Keyboard != null && input.Keyboard.jKey.wasPressedThisFrame)
+        {
+            OnRecordInvenButton();
+            return;
+        }
+        if (input.Keyboard != null && input.Keyboard.iKey.wasPressedThisFrame)
+        {
+            OnCharacterStatusButton();
+            return;
+        }
+
         var ui = UIManager.Instance;
         var current = keyboardNode;
         if (stageInfo != null && input.Direction == Vector2Int.zero)

@@ -5,6 +5,26 @@ using UnityEngine;
 public class UIRecordInventory : UiBase
 {
     private RecordManager recordManager;
+    private readonly List<RecordCard> keyboardCards = new();
+    private int keyboardIndex;
+
+    public override bool UsesKeyboardNavigation => true;
+
+    public override void HandleKeyboard(UIKeyboardInput input)
+    {
+        keyboardIndex = UIKeyboardNavigation.MoveGrid(keyboardCards, keyboardIndex, input.Direction);
+        if (keyboardIndex < 0)
+        {
+            return;
+        }
+
+        var card = keyboardCards[keyboardIndex];
+        UIManager.Instance.SafeInvoke(ui => ui.ShowKeyboardCursor(card, UIKeyboardCursorStyle.Record));
+        if (input.Confirm)
+        {
+            UIKeyboardNavigation.Press(card.KeyboardSelectButton);
+        }
+    }
 
     protected override void OnDisable()
     {
@@ -25,10 +45,13 @@ public class UIRecordInventory : UiBase
     private void DrawInventory()
     {
         var list = ExploreBuildViewData.ReadInventory(recordManager);
+        keyboardCards.Clear();
+        keyboardIndex = 0;
 
         UIListDrawer.DrawList<RecordCard, BuildEntryViewData>(list, (slot, item, index) =>
         {
             slot.SetupSummaryEntry(item, entry => UIManager.Instance.SafeInvoke(ui => ui.OpenBuildEntryInfoPopUp(entry)));
+            keyboardCards.Add(slot);
             if (slot.gameObject.activeSelf == false)
             {
                 slot.gameObject.SetActive(true);

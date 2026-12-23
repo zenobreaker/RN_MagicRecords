@@ -48,7 +48,15 @@ public class ShopUI : UiBase
             return;
         }
 
-        keyboardOffer = UIKeyboardNavigation.MoveSpatial(keyboardOffers, keyboardOffer, input.Direction);
+        if (input.Direction.y != 0 && keyboardOffer != null)
+        {
+            int index = UIKeyboardNavigation.MoveGrid(keyboardOffers, keyboardOffers.IndexOf(keyboardOffer), input.Direction);
+            keyboardOffer = index >= 0 ? keyboardOffers[index] : null;
+        }
+        else
+        {
+            keyboardOffer = UIKeyboardNavigation.MoveSpatial(keyboardOffers, keyboardOffer, input.Direction);
+        }
         if (keyboardOffer == null)
         {
             return;

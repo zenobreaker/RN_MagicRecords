@@ -43,7 +43,7 @@ public sealed class UIRewardCardPopUp : UIPopUp
             return;
         }
 
-        keyboardCardIndex = UIKeyboardNavigation.MoveLinear(keyboardCards, keyboardCardIndex, input.Direction.x);
+        keyboardCardIndex = UIKeyboardNavigation.MoveGrid(keyboardCards, keyboardCardIndex, input.Direction);
         if (keyboardCardIndex < 0)
         {
             return;
