@@ -103,6 +103,12 @@ public class RuntimeAutoTargetingOrb
         GameObject beam = ObjectPooler.DeferredSpawnFromPool(beamPrefabName, transform.position, transform.rotation);
         if (beam != null)
         {
+            // 오버드라이브 구체는 완충 상태로 설치되며 발사 시점에는 원래 시전이 종료되어 있습니다.
+            if (beam.TryGetComponent<HyperBeamCartoonVFX>(out var beamVFX))
+            {
+                beamVFX.SetChargeProgress(1f);
+            }
+
             if (beam.TryGetComponent<ISkillEffect>(out var effect))
             {
                 effect.SetDamageInfo(owner, cachedDamageData, isExtraCrit, multiplier);

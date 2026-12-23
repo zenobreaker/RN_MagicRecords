@@ -63,6 +63,39 @@ public class BeamProjectile
         }
     }
 
+    /// <summary>
+    /// 레이저 사거리. 연출 컴포넌트가 빔 끝 위치를 계산할 때 사용한다.
+    /// </summary>
+    public float BeamLength
+    {
+        get
+        {
+            return beamLength;
+        }
+    }
+
+    /// <summary>
+    /// 스폰 후 실제 데미지 판정이 시작되기까지의 딜레이.
+    /// </summary>
+    public float HitDelay
+    {
+        get
+        {
+            return hitDelay;
+        }
+    }
+
+    /// <summary>
+    /// 이펙트가 켜져 있는 총 시간.
+    /// </summary>
+    public float LifeTime
+    {
+        get
+        {
+            return lifeTime;
+        }
+    }
+
     // 💡 단발 모드일 때 한 번 맞은 적이 또 맞는 걸 방지하는 리스트
     private HashSet<Collider> hitTargets = new HashSet<Collider>();
     private void Awake()
@@ -224,4 +257,4 @@ public class BeamProjectile
     }
 
 
-}
+}

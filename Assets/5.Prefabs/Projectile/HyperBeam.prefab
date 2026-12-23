@@ -4918,7 +4918,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4082444551510537464
 Transform:
   m_ObjectHideFlags: 0
@@ -19690,6 +19690,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4508963011985569986}
   - component: {fileID: 616006691801338558}
+  - component: {fileID: 4719283746501928374}
   m_Layer: 0
   m_Name: HyperBeam
   m_TagString: Untagged
@@ -19736,6 +19737,21 @@ MonoBehaviour:
   isMultiHit: 1
   tickRate: 0.2
   impactSoundName: sfx_magic_hyperbeam_hit
+--- !u!114 &4719283746501928374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5904922040541714445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09a20e7fecc24c1f9092b365dc43cfe0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  toonMaterial: {fileID: 2100000, guid: 4d85343b63c448b6b677f52b12f65ef7, type: 2}
+  beamMesh: {fileID: 4300000, guid: bd9474b5d25e7534aa08693d0a5648de, type: 3}
+  beamMeshNoseAtMinZ: 1
 --- !u!1 &7468546402791153297
 GameObject:
   m_ObjectHideFlags: 0

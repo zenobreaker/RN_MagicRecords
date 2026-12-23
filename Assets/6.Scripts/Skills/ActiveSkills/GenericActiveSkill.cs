@@ -237,6 +237,10 @@ public class GenericActiveSkill : ActiveSkill
         }
 
         NotifyModules(phaseIndex, SkillTriggerTime.OnPhaseTime);
+        if (IsCurrentPhase(version) && HasPendingPhaseChange == false && Runtime.Cast.RecoveryDelayOverride >= 0f)
+        {
+            StartCastRecovery(false);
+        }
         if (IsCurrentPhase(version) == false || phaseModules.TryGetValue(phaseIndex, out var modules) == false)
         {
             return;
@@ -286,8 +290,41 @@ public class GenericActiveSkill : ActiveSkill
             base.Begin_JudgeAttack(e);
         }
 
+        int version = PhaseVersion;
         phaseSkill?.BeginJudgeAttack(ownerCharacter, this);
         NotifyModules(phaseIndex, SkillTriggerTime.OnJudgeAttack);
+        if (IsCurrentPhase(version) && HasPendingPhaseChange == false && Runtime.Cast.RecoveryDelayOverride >= 0f)
+        {
+            StartCastRecovery(true);
+        }
+    }
+
+    /// <summary>설치형 시전은 구체 생성 직후부터 후딜을 계산하고, 늦게 온 종료 이벤트와 중복 실행하지 않습니다.</summary>
+    private void StartCastRecovery(bool attackTriggered)
+    {
+        if (phaseModuleCache.TryGetValue(phaseIndex, out var cache) == false)
+        {
+            return;
+        }
+
+        foreach (var module in cache[SkillTriggerTime.OnEndDoAction])
+        {
+            if (module is not Module_PhaseTransition transition || transition.useCastRecoveryDelay == false)
+            {
+                continue;
+            }
+
+            // 발사와 종료 이벤트가 모두 누락되면 기존 사격 후딜을 대기 상한으로 사용합니다.
+            if (attackTriggered == false && PhaseElapsedTime < transition.delayTime)
+            {
+                continue;
+            }
+            if (executedModules.Add(transition))
+            {
+                transition.OnNotify(ownerCharacter, this, phaseSkill);
+            }
+            return;
+        }
     }
 
     public override void End_JudgeAttack(AnimationEvent e)

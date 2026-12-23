@@ -130,5 +130,11 @@ public class Module_SpawnWeaponVFX : SkillModule
             effectSpawnPoint.position, effectSpawnPoint.rotation,
             FollowEffectSpawnPoint ? effectSpawnPoint : null);
         skillVFX.RegisterEffect(skill, EffectId, instance);
+        OnEffectSpawned(instance, skill);
+    }
+
+    /// <summary>생성된 인스턴스에만 이번 시전의 연출을 적용합니다.</summary>
+    protected virtual void OnEffectSpawned(GameObject instance, ActiveSkill skill)
+    {
     }
 }

@@ -172,7 +172,7 @@ public abstract class ActiveSkill
         }
         if (isWaitingForRelease && Runtime.Cast.MaxChargeTime > 0f)
         {
-            progress = Mathf.Clamp01(Runtime.Cast.ChargedTime / Runtime.Cast.MaxChargeTime);
+            progress = Runtime.Cast.ChargeProgress;
             return true;
         }
         return false;

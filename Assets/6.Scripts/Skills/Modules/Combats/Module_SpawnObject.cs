@@ -394,6 +394,11 @@ public class Module_SpawnObject : SkillModule
             // 3. ISkillEffect 초기화
             // --------------------------------------------------------
 
+            if (skill.Runtime.Cast.MaxChargeTime > 0f && obj.TryGetComponent<HyperBeamCartoonVFX>(out var beamVFX))
+            {
+                beamVFX.SetChargeProgress(skill.Runtime.Cast.ChargeProgress);
+            }
+
             if (obj.TryGetComponent<BaseProjectile>(out var bulletProjectile))
             {
                 bulletProjectile.SetMagicBullets(attackBullets, skill.Runtime.Combat.BulletApplyMode);

@@ -92,6 +92,7 @@ public sealed class CastContext
 
     public float MaxCastingTime;
     public float MaxChargeTime;
+    public float ChargeProgress => MaxChargeTime > 0f ? Mathf.Clamp01(ChargedTime / MaxChargeTime) : 0f;
     public bool AutoFireOnMaxCharge = false;
     public bool IsInstantCast = false;
 
