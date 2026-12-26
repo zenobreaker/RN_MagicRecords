@@ -36,6 +36,7 @@ public class BattleManager
 
     private List<Character> players = new List<Character>();
     private List<Character> enemies = new List<Character>();
+    internal IReadOnlyList<Character> AimCandidates => enemies;
     private Dictionary<Character, List<Character>> battleTable;
 
     private bool bInBattle = false;

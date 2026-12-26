@@ -2285,6 +2285,13 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 93e306c75a324ecc8f0439ec7a4ee6ed, type: 2}
     - {fileID: 11400000, guid: 26adef2b09664e4986b8da63ee79f695, type: 2}
     - {fileID: 11400000, guid: e23c651305ed40febc14ba5cd40f9126, type: 2}
+    - {fileID: 11400000, guid: 302c66d544de55b4e95188e622322a2c, type: 2}
+    - {fileID: 11400000, guid: 318ad1bb90fd42feb799e8d530277cf2, type: 2}
+    - {fileID: 11400000, guid: a046290d1c8d475f9ea5598ee3bc4f10, type: 2}
+    - {fileID: 11400000, guid: 3c8e163798fa4652b36639fa9e8d52b3, type: 2}
+    - {fileID: 11400000, guid: a6e49b27304b40f2bc04d1c049acec42, type: 2}
+    - {fileID: 11400000, guid: 8a134727c003463d8769f07ba7a7bfb7, type: 2}
+    - {fileID: 11400000, guid: 7991a8e1fded49f7acb577108432c911, type: 2}
   commonSkillTree:
     id: 0
     allSkills: []
@@ -2428,10 +2435,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4cc73c9c91a273542a2c97b56f611e2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  startingPassiveSettings: {fileID: 11400000, guid: 824d846f8656435687353b7d2bbfc60d, type: 2}
-  maxChapter: 2
+  eventDebuffDotDamage: 10
+  eventDebuffStatReduction: 0.1
+  eventBuffStatIncrease: 0.1
+  eventManaRegenRate: 0.3
   memoryDrones:
   - {fileID: 11400000, guid: 144ed165b627441fac2e42368b6a2e00, type: 2}
+  startingPassiveSettings: {fileID: 11400000, guid: 824d846f8656435687353b7d2bbfc60d, type: 2}
+  maxChapter: 2
 --- !u!114 &7870455255664782143
 MonoBehaviour:
   m_ObjectHideFlags: 0

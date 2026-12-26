@@ -220,12 +220,20 @@ public abstract class BaseProjectile
 
     protected void DealDamage(GameObject target, Vector3 hitPoint)
     {
+        DealDamage(target, hitPoint, 1f);
+    }
+
+    /// <summary>
+    /// 발사 시 배율에 이번 타격 전용 배율(extraMultiplier)을 곱해 피해를 준다. (첫 타격/지속 피해처럼 타격마다 세기가 다른 경우)
+    /// </summary>
+    protected void DealDamage(GameObject target, Vector3 hitPoint, float extraMultiplier)
+    {
         if (owner == null || cachedDamageData == null)
         {
             return;
         }
 
-        LastHit = cachedDamageData.GetMyDamageEvent(owner.Status, false, shotExtraCrit, shotDamageMultiplier);
+        LastHit = cachedDamageData.GetMyDamageEvent(owner.Status, false, shotExtraCrit, shotDamageMultiplier * extraMultiplier);
         CombatHelper.ApplyDamage(
                     owner,
                     LastHit,

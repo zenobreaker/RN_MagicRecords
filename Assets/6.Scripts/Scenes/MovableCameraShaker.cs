@@ -32,6 +32,13 @@ public class MovableCameraShaker : MonoBehaviour
     private float nextShakeTime;
     private float nextStrongShakeTime;
 
+    // 프리셋 충격이 끝난 뒤에도 남는 잔진동이 사라질 때까지의 여유 시간입니다.
+    private const float PresetNoiseTail = 0.6f;
+    private NoiseSettings hitNoise;
+    private SO_CameraShakePreset currentPreset;
+    private float nextPresetTime;
+    private float presetNoiseEndTime;
+    private bool isPresetNoiseActive;
 
     private void Start()
     {
@@ -59,7 +66,60 @@ public class MovableCameraShaker : MonoBehaviour
             nextStrongShakeTime = nextShakeTime;
         }
 
+        RestoreHitNoise();
         impulse.GenerateImpulseWithForce(strongHit ? Mathf.Clamp01(shakeStrength * 1.6f) : shakeStrength);
+    }
+
+    /// <summary>스킬 전용 프리셋을 재생합니다. 일반 타격 간격에 막히지 않으며, 직후의 약한 타격 진동만 겹치지 않게 미룹니다.</summary>
+    public void PlayPreset(SO_CameraShakePreset preset)
+    {
+        if (preset == null || preset.impulse == null || preset.force <= 0f || shakeStrength <= 0f || Time.timeScale <= 0f)
+        {
+            return;
+        }
+        if (preset == currentPreset && Time.time < nextPresetTime)
+        {
+            return;
+        }
+
+        currentPreset = preset;
+        nextPresetTime = Time.time + preset.minimumInterval;
+        nextShakeTime = Mathf.Max(nextShakeTime, Time.time + minimumShakeInterval);
+
+        presetNoiseEndTime = Time.time + preset.impulse.ImpulseDuration + PresetNoiseTail;
+        isPresetNoiseActive = true;
+        SetListenerNoise(preset.settings);
+
+        Vector3 velocity = preset.direction.normalized * (preset.force * shakeStrength);
+        preset.impulse.CreateEvent(transform.position, velocity);
+    }
+
+    /// <summary>스킬 잔진동이 끝난 뒤의 일반 타격은 기존 타격용 노이즈로 되돌립니다.</summary>
+    private void RestoreHitNoise()
+    {
+        if (isPresetNoiseActive == false || Time.time < presetNoiseEndTime)
+        {
+            return;
+        }
+
+        isPresetNoiseActive = false;
+        SetListenerNoise(hitNoise);
+    }
+
+    private void SetListenerNoise(NoiseSettings settings)
+    {
+        if (listener == null)
+        {
+            listener = FindFirstObjectByType<CinemachineImpulseListener>();
+            if (listener != null && hitNoise == null)
+            {
+                hitNoise = listener.ReactionSettings.m_SecondaryNoise;
+            }
+        }
+        if (listener != null)
+        {
+            listener.ReactionSettings.m_SecondaryNoise = settings;
+        }
     }
 
     public virtual void Play_Impulse(ActionData data)
@@ -79,14 +139,9 @@ public class MovableCameraShaker : MonoBehaviour
             return;
         }
 
-        if (listener == null)
-        {
-            listener = FindFirstObjectByType<CinemachineImpulseListener>();
-        }
-        if (listener != null)
-        {
-            listener.ReactionSettings.m_SecondaryNoise = settings;
-        }
+        hitNoise = settings;
+        isPresetNoiseActive = false;
+        SetListenerNoise(settings);
         PlayHitImpulse();
     }
 }

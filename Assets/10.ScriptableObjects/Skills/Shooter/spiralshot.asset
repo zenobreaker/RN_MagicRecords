@@ -44,6 +44,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -75,6 +77,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -106,6 +110,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -137,6 +143,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -168,6 +176,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -180,6 +190,9 @@ MonoBehaviour:
     spawnCount: 1
     angle: 0
   range: -1
+  aimAngle: 20
+  aimDistance: 20
+  aimTiming: 0
   manaCost: 70
   isConcurrentSkill: 0
   actionData:
@@ -199,8 +212,10 @@ MonoBehaviour:
     modules:
     - rid: 8682830537020145741
     - rid: 8682830537020145742
+    - rid: 6191970691981508716
     - rid: 25348276825882838
     - rid: 9167119434737516817
+    - rid: 6191970658613199046
   references:
     version: 2
     RefIds:
@@ -213,6 +228,29 @@ MonoBehaviour:
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
         soundName: Magic_Spell_01
+    - rid: 6191970658613199046
+      type: {class: Module_SpawnWeaponVFX, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 3
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        effectPrefab: {fileID: 2976415234453448849, guid: 36fb7fe31b48b774eb93466b5cd2dc84, type: 3}
+        spawnAtOwner: 0
+        useAllEffectSpawnPoints: 1
+        specificEffectSpawnIndices: 
+    - rid: 6191970691981508716
+      type: {class: Module_CameraShake, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 3
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        preset: {fileID: 11400000, guid: 8c17a8d188404e746ac773d57b4a03a9, type: 2}
+        impulseDirection: {x: 0, y: 0, z: 0}
+        settings: {fileID: 0}
     - rid: 8682830537020145741
       type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
       data:
@@ -259,6 +297,9 @@ MonoBehaviour:
             Reaction: 1
             DamageType: 0
             Distance: 0
+            PushDistance: 0
+            StrongHitShake: 0
+            DisableHitShake: 0
             HeightValue: 0
             StopFrame: 0
             HitImpactIndex: 0
@@ -275,6 +316,8 @@ MonoBehaviour:
         spawnObj: {fileID: 0}
         objectName: SpiralBullet
         broadcastAttackOnSpawn: 0
+        cancelMortarWithSkill: 0
+        trackUntilPhaseEnd: 0
         baseLifeTime: -1
         useLevelDuration: 0
         lifetimeBonusPerBullet: 0.1

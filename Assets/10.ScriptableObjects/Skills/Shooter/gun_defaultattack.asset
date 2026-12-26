@@ -54,6 +54,9 @@ MonoBehaviour:
     spawnCount: 0
     angle: 0
   range: -1
+  aimAngle: 25
+  aimDistance: 13.5
+  aimTiming: 1
   isConcurrentSkill: 0
   actionData:
     subStateName: 
@@ -596,7 +599,7 @@ MonoBehaviour:
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
-        effectPrefab: {fileID: 183874007921423211, guid: 1574dcd3866ae6048a2ad399d17aca84, type: 3}
+        effectPrefab: {fileID: 2976415234453448849, guid: 53069c588077f6b4a8ef1895caa1f022, type: 3}
         spawnAtOwner: 0
         useAllEffectSpawnPoints: 1
         specificEffectSpawnIndices: 
@@ -608,7 +611,7 @@ MonoBehaviour:
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
-        effectPrefab: {fileID: 183874007921423211, guid: 1574dcd3866ae6048a2ad399d17aca84, type: 3}
+        effectPrefab: {fileID: 2976415234453448849, guid: 53069c588077f6b4a8ef1895caa1f022, type: 3}
         spawnAtOwner: 0
         useAllEffectSpawnPoints: 1
         specificEffectSpawnIndices: 
@@ -620,7 +623,7 @@ MonoBehaviour:
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
-        effectPrefab: {fileID: 183874007921423211, guid: 1574dcd3866ae6048a2ad399d17aca84, type: 3}
+        effectPrefab: {fileID: 2976415234453448849, guid: 53069c588077f6b4a8ef1895caa1f022, type: 3}
         spawnAtOwner: 0
         useAllEffectSpawnPoints: 1
         specificEffectSpawnIndices: 
@@ -632,7 +635,7 @@ MonoBehaviour:
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
-        effectPrefab: {fileID: 2019486499795581864, guid: 16990fe99bfbc1b4ca56773271ad3ce7, type: 3}
+        effectPrefab: {fileID: 2976415234453448849, guid: 0350b8faca3282d4585460e10aa2dbbb, type: 3}
         spawnAtOwner: 0
         useAllEffectSpawnPoints: 1
         specificEffectSpawnIndices: 

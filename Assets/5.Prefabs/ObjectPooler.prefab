@@ -46,8 +46,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerObjectSo: {fileID: 11400000, guid: a761f4fddefcc1e4d86c46c115789591, type: 2}
   npcObjectSo: {fileID: 11400000, guid: 066a14d0300340d4991f619d490319cf, type: 2}
-  prewarmBatchSize: 24
-  prewarmFrameBudgetMs: 4
   pools:
   - tag: SharpOrangeBullet
     prefab: {fileID: 6988419373127682827, guid: b573c10b4a8504d4caf7ef14d905e0d7, type: 3}
@@ -217,3 +215,21 @@ MonoBehaviour:
     prefab: {fileID: 6988419373127682827, guid: 43d906e6c96d4a7e9c5a5f1569316cef, type: 3}
     size: 5
     parentTransform: {fileID: 0}
+  - tag: BusterShotBullet
+    prefab: {fileID: 8666969156022858486, guid: 67a92b0c3a5edda449c56e342906a876, type: 3}
+    size: 3
+    parentTransform: {fileID: 0}
+  - tag: BusterShotExplosion
+    prefab: {fileID: 9051087057864349108, guid: d5b4c35caf5b52c408f3f3196ba7b3cf, type: 3}
+    size: 3
+    parentTransform: {fileID: 0}
+  - tag: BulletRainZone
+    prefab: {fileID: 2759671835945894975, guid: acb4580c5ad15864a81431b41aeec7de, type: 3}
+    size: 2
+    parentTransform: {fileID: 0}
+  - tag: RailgunShot
+    prefab: {fileID: 4267057735089936027, guid: a9e4dec015189a04d955d07b440e1898, type: 3}
+    size: 3
+    parentTransform: {fileID: 0}
+  prewarmBatchSize: 24
+  prewarmFrameBudgetMs: 4

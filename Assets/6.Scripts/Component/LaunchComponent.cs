@@ -54,7 +54,7 @@ public class LaunchComponent : MonoBehaviour
     private bool BeginPush(GameObject attacker, Vector3 hitPoint, float amount, float duration, bool useDistance)
     {
         if (isActiveAndEnabled == false || rigid == null || rigid.isKinematic ||
-            (state != null && (state.DeadMode || state.StopMode)) ||
+            (state != null && (state.DeadMode || state.StopMode || state.HasMonsterSuperArmor)) ||
             float.IsFinite(amount) == false || amount <= 0f || float.IsFinite(duration) == false || duration <= 0f)
         {
             return false;

@@ -15,12 +15,15 @@ MonoBehaviour:
   id: 100103
   skillName: record_name_100103
   skillDescription: record_desc_100103
+  keywords: []
+  isDevelopmentLocked: 0
   learnableLevel: 0
   maxLevel: 1
   skillUpgradeCost: 
   skillImage: {fileID: 0}
   leadingSkillList: 
   levelDatas: []
+  implementation: 0
   jobID: 1
   Modules:
   - rid: 7840629999140864090
@@ -32,7 +35,6 @@ MonoBehaviour:
       data:
         triggerTime: 1
         targetSkillID: 1010
-        cooldownMultiplier: 0.2
         execution:
           triggerTime: 0
           triggerDelay: 0
@@ -46,3 +48,5 @@ MonoBehaviour:
           spawnOffset: {x: 0, y: 1.5, z: 0}
           formationRadius: 1.5
           weaponLifetime: 0.6
+          cameraShake: {fileID: 11400000, guid: d0d4ea6e718bd5c41902b1b975995706, type: 2}
+        cooldownMultiplier: 0.2

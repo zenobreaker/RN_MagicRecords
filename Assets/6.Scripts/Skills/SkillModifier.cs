@@ -89,6 +89,7 @@ public sealed class CastContext
     public float CastingTime;
     public float ChargedTime;
     public float ChargeSpeedMultiplier = 1f;
+    public float ChargeMovementSpeedMultiplier;
 
     public float MaxCastingTime;
     public float MaxChargeTime;

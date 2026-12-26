@@ -7,7 +7,14 @@ public sealed class SkillCastGaugeUI : MonoBehaviour
 {
     [SerializeField] private GameObject displayRoot;
     [SerializeField] private Image progressFill;
+    [SerializeField] private Color fullChargeColor;
     [SerializeField] private TextMeshProUGUI skillNameText;
+    private Color normalColor;
+
+    private void Awake()
+    {
+        normalColor = progressFill.SafeInvoke(fill => fill.color);
+    }
 
     private void OnEnable()
     {
@@ -24,23 +31,34 @@ public sealed class SkillCastGaugeUI : MonoBehaviour
         Player player = PlayerManager.Instance.SafeInvoke(manager => manager.GetCurrentPlayer());
         SkillComponent skills = player.SafeInvoke(owner => owner.GetComponent<SkillComponent>());
         if (player == null || player.isActiveAndEnabled == false || skills == null ||
-            skills.TryGetCastProgress(out string skillName, out float progress) == false)
+            skills.TryGetCastProgress(out string skillName, out float progress, out bool fullyCharged) == false)
         {
             Hide();
             return;
         }
 
         displayRoot.SafeInvoke(root => root.SetActive(true));
-        progressFill.SafeInvoke(fill => fill.fillAmount = progress);
+        SetProgress(progress, fullyCharged);
         string localizedName = LocalizationManager.Instance.SafeInvoke(manager => manager.GetText(skillName), skillName);
         skillNameText.SafeInvoke(label => label.text = localizedName);
+    }
+
+    private void SetProgress(float progress, bool fullyCharged)
+    {
+        if (progressFill == null)
+        {
+            return;
+        }
+
+        progressFill.fillAmount = fullyCharged ? 1f : progress;
+        progressFill.color = fullyCharged ? fullChargeColor : normalColor;
     }
 
     /// <summary>취소·완료·캐릭터 해제 시 이전 스킬 표시를 제거합니다.</summary>
     private void Hide()
     {
         displayRoot.SafeInvoke(root => root.SetActive(false));
-        progressFill.SafeInvoke(fill => fill.fillAmount = 0f);
+        SetProgress(0f, false);
         skillNameText.SafeInvoke(label => label.text = string.Empty);
     }
 }

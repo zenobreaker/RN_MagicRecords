@@ -17,6 +17,7 @@ public class Module_SetAnimParam : SkillModule
 
     [Header("Values")]
     public bool boolValue;
+    public bool resetBoolOnPhaseExit;
     public float floatValue;
     public int intValue;
 
@@ -50,6 +51,18 @@ public class Module_SetAnimParam : SkillModule
                 anim.SetTrigger(parameterName);
                 break;
         }
+    }
+
+    /// <summary>Clear a phase-owned boolean when the phase completes or is cancelled.</summary>
+    public override void OnPhaseExit(Character owner, ActiveSkill skill, PhaseSkill phase)
+    {
+        if (resetBoolOnPhaseExit == false || paramType != AnimParamType.Bool ||
+            owner == null || string.IsNullOrEmpty(parameterName))
+        {
+            return;
+        }
+
+        owner.GetComponentInChildren<Animator>().SafeInvoke(anim => anim.SetBool(parameterName, false));
     }
 
     public override SkillModule Clone()

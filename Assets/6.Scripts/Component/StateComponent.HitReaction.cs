@@ -11,7 +11,7 @@ public partial class StateComponent
     [SerializeField, Min(0f), Tooltip("Heavy/Knockback 종료 후 추가 반응을 무시하는 시간. 피해는 받습니다.")]
     private float reactionRecoveryTime = 0.15f;
     [SerializeField] private HitReactionResistance baseReactionResistance;
-    [SerializeField, Tooltip("기존 보스의 피격 반응 면역을 유지합니다.")]
+    [SerializeField, Tooltip("엘리트와 보스는 피격 시 경직과 넉백에 면역입니다. 별도 파훼 패턴이 있는 경우에만 해제합니다.")]
     private bool preserveBossReactionResistance = true;
 
     private readonly Dictionary<object, HitReactionResistance> reactionResistanceSources = new();
@@ -45,12 +45,19 @@ public partial class StateComponent
             baseReactionResistance = value;
         }
     }
+    /// <summary>등급별 슈퍼아머는 일시적인 스킬 저항이 사라져도 유지합니다.</summary>
+    public bool HasMonsterSuperArmor => preserveBossReactionResistance && character is Enemy enemy &&
+        (enemy.Boss || enemy.GetGrade() == MonsterGrade.BOSS || enemy.GetGrade() == MonsterGrade.ELITE);
+
+    /// <summary>공격에 부가된 제어 효과로 슈퍼아머 패턴이 취소되지 않도록 합니다.</summary>
+    public bool ProtectsCurrentPattern => HasMonsterSuperArmor && skills != null && skills.InAction;
+
     public HitReactionResistance EffectiveReactionResistance
     {
         get
         {
             var result = baseReactionResistance;
-            if (preserveBossReactionResistance && character is Enemy enemy && enemy.Boss)
+            if (HasMonsterSuperArmor)
             {
                 result |= HitReactionResistance.All;
             }
@@ -136,7 +143,11 @@ public partial class StateComponent
             HitReactionType.Heavy => heavyReactionTime,
             _ => knockbackReactionTime,
         });
-        reactionOwnsState = reaction != HitReactionType.Light;
+        // 일반 몬스터가 공격 중 실제로 경직되면 예고와 후속 판정을 같은 시전 취소 경로로 정리합니다.
+        bool interruptPattern = character is Enemy enemy && enemy.Boss == false &&
+            (enemy.GetGrade() == MonsterGrade.NORMAL || enemy.GetGrade() == MonsterGrade.NONE) &&
+            skills != null && skills.InAction;
+        reactionOwnsState = reaction != HitReactionType.Light || interruptPattern;
         if (reactionOwnsState)
         {
             reactionImmunityRemaining = reactionTimeRemaining + Mathf.Max(0f, reactionRecoveryTime);
@@ -157,7 +168,7 @@ public partial class StateComponent
             launch.SafeInvoke(component => component.ApplyKnockback(attacker, hitPoint, hit.Distance, reactionTimeRemaining));
         }
 
-        // Existing Hit is full-body. Light never replaces an ongoing skill animation.
+        // 전신 피격 모션은 행동을 중단한 경우 또는 대기 중에만 재생합니다.
         if (reactionOwnsState || (IdleMode && (skills != null && skills.InAction) == false))
         {
             character?.Visual?.PlayDamageAnimation(damageEvent.hitData, reaction);

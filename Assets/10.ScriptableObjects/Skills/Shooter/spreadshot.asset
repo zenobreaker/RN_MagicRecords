@@ -33,7 +33,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 10
-      statCoefficient: 0.75
+      statCoefficient: 0.875
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -44,6 +44,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -64,7 +66,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 14
-      statCoefficient: 0.75
+      statCoefficient: 0.875
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -75,6 +77,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -95,7 +99,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 17
-      statCoefficient: 0.75
+      statCoefficient: 0.875
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -106,6 +110,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -126,7 +132,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 19
-      statCoefficient: 0.75
+      statCoefficient: 0.875
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -137,6 +143,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -157,7 +165,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 20
-      statCoefficient: 0.75
+      statCoefficient: 0.875
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -168,6 +176,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.4
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -180,6 +190,9 @@ MonoBehaviour:
     spawnCount: 5
     angle: 10
   range: -1
+  aimAngle: 15
+  aimDistance: 10.5
+  aimTiming: 0
   manaCost: 50
   isConcurrentSkill: 0
   actionData:
@@ -201,7 +214,9 @@ MonoBehaviour:
     - rid: 7012345678900000002
     - rid: 8682830518195847350
     - rid: 8682830518195847364
+    - rid: 6191970691981508715
     - rid: 25348276825882839
+    - rid: 6191970658613199045
   references:
     version: 2
     RefIds:
@@ -214,6 +229,29 @@ MonoBehaviour:
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
         soundName: Gun_06
+    - rid: 6191970658613199045
+      type: {class: Module_SpawnWeaponVFX, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 3
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        effectPrefab: {fileID: 2976415234453448849, guid: 8082afd0c8514484da78c8ceb33b9704, type: 3}
+        spawnAtOwner: 0
+        useAllEffectSpawnPoints: 1
+        specificEffectSpawnIndices: 
+    - rid: 6191970691981508715
+      type: {class: Module_CameraShake, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 3
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        preset: {fileID: 11400000, guid: bdc391f397de91443a6bd465d8d3404e, type: 2}
+        impulseDirection: {x: 0, y: 0, z: 0}
+        settings: {fileID: 0}
     - rid: 7012345678900000001
       type: {class: Module_MagicBulletConsum, ns: , asm: Assembly-CSharp}
       data:
@@ -281,6 +319,9 @@ MonoBehaviour:
             Reaction: 1
             DamageType: 0
             Distance: 0.25
+            PushDistance: 0
+            StrongHitShake: 0
+            DisableHitShake: 0
             HeightValue: 0
             StopFrame: 0
             HitImpactIndex: 0
@@ -297,6 +338,8 @@ MonoBehaviour:
         spawnObj: {fileID: 6988419373127682827, guid: 43d906e6c96d4a7e9c5a5f1569316cef, type: 3}
         objectName: SpreadShotBullet
         broadcastAttackOnSpawn: 0
+        cancelMortarWithSkill: 0
+        trackUntilPhaseEnd: 0
         baseLifeTime: -1
         useLevelDuration: 0
         lifetimeBonusPerBullet: 0

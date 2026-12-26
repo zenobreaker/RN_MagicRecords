@@ -282,6 +282,12 @@ public abstract class ActiveSkill
     }
 
     protected readonly ActiveSkillData activeSkillData;
+    internal readonly SO_ActiveSkillData AimSettings;
+    internal PlayerInputComponent AimInput
+    {
+        get;
+        private set;
+    }
     private readonly float manaCost;
     public float ManaCost => manaCost;
 
@@ -315,6 +321,7 @@ public abstract class ActiveSkill
 
         if (skillData is SO_ActiveSkillData activeSkillData)
         {
+            AimSettings = activeSkillData;
             manaCost = activeSkillData.manaCost;
             phaseList = activeSkillData.phaseList;
             this.isConcurrentSkill = activeSkillData.isConcurrentSkill;
@@ -569,6 +576,13 @@ public abstract class ActiveSkill
 
         SetRunTimeContext();
         Runtime.Cast.IsActionCancel = isActionCancel;
+        AimInput = null;
+        if (ownerCharacter is Player && concurrentCast == false && AimSettings != null &&
+            AimSettings.aimAngle > 0f && AimSettings.aimDistance > 0f)
+        {
+            AimInput = ownerCharacter.GetComponent<PlayerInputComponent>();
+            AimInput.SafeInvoke(input => input.BeginAim(this));
+        }
         Runtime.Cast.SuppressDefensiveBenefits = suppressDefensiveBenefits;
 
         if (isCasting == false)
@@ -889,6 +903,7 @@ public abstract class ActiveSkill
         // 차징 중(0페이즈)일 때 키를 뗐다면?
         if (isWaitingForRelease)
         {
+            AimInput.SafeInvoke(input => input.LockChargeAim(this));
             isWaitingForRelease = false;
 
             // 💡 즉발(Instant) 모듈이 켜졌을 때만 '풀차징' 보너스를 강제로 줍니다.

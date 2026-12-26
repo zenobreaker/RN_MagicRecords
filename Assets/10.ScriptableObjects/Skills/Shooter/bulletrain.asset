@@ -17,7 +17,7 @@ MonoBehaviour:
   skillDescription: skill_desc_bulletrain
   keywords:
   - "\uC0AC\uCD9C"
-  isDevelopmentLocked: 1
+  isDevelopmentLocked: 0
   learnableLevel: 20
   maxLevel: 10
   skillUpgradeCost: 
@@ -29,7 +29,7 @@ MonoBehaviour:
     cooldown: 20
     castingTime: -1
     chargeTime: 0
-    duration: 0
+    duration: 3
     damageData:
       damageType: 0
       baseDamage: 12
@@ -43,6 +43,8 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -59,7 +61,7 @@ MonoBehaviour:
     cooldown: 20
     castingTime: -1
     chargeTime: 0
-    duration: 0
+    duration: 3
     damageData:
       damageType: 0
       baseDamage: 14
@@ -73,6 +75,8 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -89,7 +93,7 @@ MonoBehaviour:
     cooldown: 20
     castingTime: -1
     chargeTime: 0
-    duration: 0
+    duration: 3
     damageData:
       damageType: 0
       baseDamage: 18
@@ -103,6 +107,8 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -119,7 +125,7 @@ MonoBehaviour:
     cooldown: 20
     castingTime: -1
     chargeTime: 0
-    duration: 0
+    duration: 3
     damageData:
       damageType: 0
       baseDamage: 22
@@ -133,6 +139,8 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -149,7 +157,7 @@ MonoBehaviour:
     cooldown: 20
     castingTime: -1
     chargeTime: 0
-    duration: 0
+    duration: 3
     damageData:
       damageType: 0
       baseDamage: 25
@@ -163,6 +171,8 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -175,6 +185,10 @@ MonoBehaviour:
     spawnCount: 1
     angle: 0
   range: -1
+  aimAngle: 0
+  aimDistance: 0
+  aimTiming: 0
+  manaCost: 25
   isConcurrentSkill: 0
   actionData:
     subStateName: 
@@ -188,9 +202,255 @@ MonoBehaviour:
     csp: {fileID: 0}
     bCanMove: 0
   phaseList:
-  - phaseName: 
+  - phaseName: "\uC870\uC900"
     isInstant: 0
-    modules: []
+    modules:
+    - rid: 6191970669643956375
+    - rid: 6191970669643956376
+    - rid: 6191970669643956377
+    - rid: 6191970669643956378
+    - rid: 6191970669643956379
+  - phaseName: "\uD3EC\uACA9"
+    isInstant: 0
+    modules:
+    - rid: 6191970669643956380
+    - rid: 6191970669643956381
+    - rid: 6191970669643956382
+    - rid: 6191970669643956383
+    - rid: 6191970669643956384
+    - rid: 6191970669643956385
+    - rid: 6191970669643956386
+  - phaseName: "\uC885\uB8CC"
+    isInstant: 0
+    modules:
+    - rid: 6191970669643956387
+    - rid: 6191970669643956388
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 6191970669643956375
+      type: {class: Module_HitReactionResistance, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        resistance: 7
+    - rid: 6191970669643956376
+      type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        parameterName: IsCharging
+        paramType: 0
+        boolValue: 1
+        floatValue: 0
+        intValue: 0
+    - rid: 6191970669643956377
+      type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        actionData:
+          subStateName: Charging_Start
+          stateName: Charging
+          layerName: 
+          actionSpeed: 1
+          droneReactionType: 1
+          weaponActionName: 
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          bCanMove: 0
+        restartFromBeginning: 0
+        useMovementAnimation: 0
+        syncFireInterval: 0
+        fireInterval: 0.1
+    - rid: 6191970669643956378
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 0
+    - rid: 6191970669643956379
+      type: {class: Module_BulletRainAim, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        autoTargetRadius: 10
+        enemyLayer:
+          serializedVersion: 2
+          m_Bits: 264
+        fallbackForwardDistance: 4
+        holdThreshold: 0.25
+        cursorSpeed: 11
+        maxAimDistance: 12
+        maxAimTime: 4
+        groundLayer:
+          serializedVersion: 2
+          m_Bits: 129
+        markerPrefab: {fileID: 6509878025620195562, guid: 9b4efa9bd39e29e4390ccd397888d488, type: 3}
+        markerRadius: 3.5
+    - rid: 6191970669643956380
+      type: {class: Module_HitReactionResistance, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        resistance: 7
+    - rid: 6191970669643956381
+      type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        parameterName: IsCharging
+        paramType: 0
+        boolValue: 0
+        floatValue: 0
+        intValue: 0
+    - rid: 6191970669643956382
+      type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        actionData:
+          subStateName: Skill01
+          stateName: Skill
+          layerName: 
+          actionSpeed: 1
+          droneReactionType: 1
+          weaponActionName: Action
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          bCanMove: 0
+        restartFromBeginning: 0
+        useMovementAnimation: 0
+        syncFireInterval: 0
+        fireInterval: 0.1
+    - rid: 6191970669643956383
+      type: {class: Module_SpawnWeaponVFX, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 3
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        effectPrefab: {fileID: 2976415234453448849, guid: 0350b8faca3282d4585460e10aa2dbbb, type: 3}
+        spawnAtOwner: 0
+        useAllEffectSpawnPoints: 1
+        specificEffectSpawnIndices: 
+    - rid: 6191970669643956384
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 5
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        soundName: Gun_03
+    - rid: 6191970669643956385
+      type: {class: Module_SpawnObject, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        damageApplyType: 0
+        damageMultiplier: 1
+        damageData:
+          damageType: 0
+          baseDamage: 10
+          statCoefficient: 0
+          bDownable: 0
+          bLauncher: 0
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          hitData:
+            Reaction: 0
+            DamageType: 0
+            Distance: 0
+            PushDistance: 0
+            StrongHitShake: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitImpactIndex: 0
+            HitSoundName: 
+            HitParticle: {fileID: 0}
+            HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+            HitParticleScaleOffset: {x: 1, y: 1, z: 1}
+          ignoreDefenseRate: 0
+        spawnPosition: {x: 0, y: 0, z: 0}
+        spawnRotation: {x: 0, y: 0, z: 0}
+        patternType: 0
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnObj: {fileID: 0}
+        objectName: BulletRainZone
+        broadcastAttackOnSpawn: 0
+        cancelMortarWithSkill: 0
+        trackUntilPhaseEnd: 0
+        baseLifeTime: -1
+        useLevelDuration: 1
+        lifetimeBonusPerBullet: 0
+        childRangeBonusPerBullet: 0
+    - rid: 6191970669643956386
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 4
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 0
+        targetPhaseIndex: 0
+        delayTime: 0
+        useCastRecoveryDelay: 0
+    - rid: 6191970669643956387
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 1
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 0
+    - rid: 6191970669643956388
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 2
+        targetPhaseIndex: 0
+        delayTime: 0
+        useCastRecoveryDelay: 0

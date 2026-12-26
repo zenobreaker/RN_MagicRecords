@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4267057735089936027
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6966472939702068977}
+  - component: {fileID: 752806541065893076}
+  m_Layer: 6
+  m_Name: RailgunShot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6966472939702068977
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4267057735089936027}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &752806541065893076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4267057735089936027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25b931aa2908cce4eb64ac53c68ab580, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RailgunShot
+  speed: 150
+  range: 24
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  obstacleRadius: 0.2
+  hitLayer:
+    serializedVersion: 2
+    m_Bits: 264
+  boomRadius: 1.95
+  damageMultiplier: 1
+  effectMaterial: {fileID: 2100000, guid: cacc4be502494903b282f18b956fa0da, type: 2}
+  coreColor: {r: 1.5, g: 1.7, b: 1.9, a: 1}
+  tintColor: {r: 0.4, g: 1.2, b: 2, a: 1}
+  trailWidth: 0.32
+  trailGlowWidth: 2.4
+  trailFadeTime: 0.45
+  headGlowSize: 2
+  coneMesh: {fileID: -7415322223974072213, guid: 99b480c9d197e8f4c8f21664bc007f42, type: 3}
+  coneScale: {x: 1.8, y: 1.8, z: 3}
+  ringSpacing: 1.4
+  ringLife: 0.4
+  ringStartSize: 1.6
+  ringEndSize: 5.2
+  muzzleRingSize: 5.5
+  hitFlashLife: 0.16
+  hitFlashSize: 1.8

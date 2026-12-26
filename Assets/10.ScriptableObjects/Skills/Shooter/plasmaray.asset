@@ -32,7 +32,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 17
-      statCoefficient: 0.85
+      statCoefficient: 1.9
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -43,6 +43,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.5
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -63,7 +65,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 20
-      statCoefficient: 0.85
+      statCoefficient: 1.9
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -74,6 +76,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.5
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -94,7 +98,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 23
-      statCoefficient: 0.85
+      statCoefficient: 1.9
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -105,6 +109,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.5
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -125,7 +131,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 26
-      statCoefficient: 0.85
+      statCoefficient: 1.9
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -136,6 +142,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.5
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -156,7 +164,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 29
-      statCoefficient: 0.85
+      statCoefficient: 1.9
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -167,6 +175,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 0.5
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -179,6 +189,9 @@ MonoBehaviour:
     spawnCount: 1
     angle: 0
   range: -1
+  aimAngle: 20
+  aimDistance: 23.5
+  aimTiming: 2
   manaCost: 50
   isConcurrentSkill: 0
   actionData:
@@ -273,6 +286,9 @@ MonoBehaviour:
             Reaction: 1
             DamageType: 0
             Distance: 0.2
+            PushDistance: 0
+            StrongHitShake: 0
+            DisableHitShake: 0
             HeightValue: 0
             StopFrame: 0
             HitImpactIndex: 0
@@ -289,6 +305,8 @@ MonoBehaviour:
         spawnObj: {fileID: 0}
         objectName: Beam
         broadcastAttackOnSpawn: 0
+        cancelMortarWithSkill: 0
+        trackUntilPhaseEnd: 0
         baseLifeTime: -1
         useLevelDuration: 0
         lifetimeBonusPerBullet: 0
@@ -319,10 +337,11 @@ MonoBehaviour:
     - rid: 9058063302450741332
       type: {class: Module_CameraShake, ns: , asm: Assembly-CSharp}
       data:
-        triggerTime: 6
+        triggerTime: 3
         triggerDelay: 0
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
+        preset: {fileID: 11400000, guid: 216206f5d8a18994a82ea3b1ed26f04b, type: 2}
         impulseDirection: {x: 0, y: 0, z: 0}
-        settings: {fileID: 11400000, guid: 6182419f9dc506445b93807f6fcbde6c, type: 2}
+        settings: {fileID: 0}

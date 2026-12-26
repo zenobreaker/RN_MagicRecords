@@ -33,7 +33,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 12
-      statCoefficient: 0.8
+      statCoefficient: 1.3
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -44,6 +44,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 3
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 2
         HitImpactIndex: 0
@@ -64,7 +66,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 15
-      statCoefficient: 0.8
+      statCoefficient: 1.3
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -75,6 +77,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 3
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -95,7 +99,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 17
-      statCoefficient: 0.8
+      statCoefficient: 1.3
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -106,6 +110,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 3
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -126,7 +132,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 19
-      statCoefficient: 0.8
+      statCoefficient: 1.3
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -137,6 +143,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 3
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -157,7 +165,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 21
-      statCoefficient: 0.8
+      statCoefficient: 1.3
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -168,6 +176,8 @@ MonoBehaviour:
         DamageType: 0
         Distance: 0
         PushDistance: 3
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 2
         HitImpactIndex: 0
@@ -180,6 +190,9 @@ MonoBehaviour:
     spawnCount: 1
     angle: 0
   range: -1
+  aimAngle: 25
+  aimDistance: 13.5
+  aimTiming: 0
   manaCost: 20
   isConcurrentSkill: 0
   actionData:
@@ -230,6 +243,9 @@ MonoBehaviour:
             Reaction: 2
             DamageType: 0
             Distance: 1
+            PushDistance: 0
+            StrongHitShake: 0
+            DisableHitShake: 0
             HeightValue: 0
             StopFrame: 0
             HitImpactIndex: 0
@@ -246,6 +262,8 @@ MonoBehaviour:
         spawnObj: {fileID: 0}
         objectName: PurpleBullet
         broadcastAttackOnSpawn: 0
+        cancelMortarWithSkill: 0
+        trackUntilPhaseEnd: 0
         baseLifeTime: -1
         useLevelDuration: 0
         lifetimeBonusPerBullet: 0
@@ -276,13 +294,14 @@ MonoBehaviour:
     - rid: 7840629605693390968
       type: {class: Module_CameraShake, ns: , asm: Assembly-CSharp}
       data:
-        triggerTime: 5
+        triggerTime: 3
         triggerDelay: 0
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
+        preset: {fileID: 11400000, guid: 9ce058108cd4d6a4ba29831b921b1ac4, type: 2}
         impulseDirection: {x: 0, y: 0, z: 0}
-        settings: {fileID: 11400000, guid: 6182419f9dc506445b93807f6fcbde6c, type: 2}
+        settings: {fileID: 0}
     - rid: 7840629605693390969
       type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
       data:
@@ -300,7 +319,7 @@ MonoBehaviour:
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
-        effectPrefab: {fileID: 2019486499795581864, guid: 2248359051ce1f943bc5c0e82352b590, type: 3}
+        effectPrefab: {fileID: 9051221800407981506, guid: 1bca782ad6f1a334086b00c39072c74d, type: 3}
         spawnAtOwner: 0
         useAllEffectSpawnPoints: 1
         specificEffectSpawnIndices: 

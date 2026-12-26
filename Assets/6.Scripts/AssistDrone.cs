@@ -36,6 +36,9 @@ public class AssistDrone
     private bool executorCrit;
     private float executorMultiplier;
     private string executorProjectilePool;
+    private DamageData followDamage;
+    private bool followCrit;
+    private float followMultiplier = 1f;
     private Character ownerCharacter;
     private Animator[] anims;
     private CancellationTokenSource cts;
@@ -188,13 +191,26 @@ public class AssistDrone
         Debug.Log("드론 레이저 출력 종료.");
     }
 
-    // 헬퍼 함수: 투사체 스폰 및 데미지 세팅
+    /// <summary>추종형 소환물은 소환 시점의 레벨 피해와 시전 배율을 이후 공격에도 사용합니다.</summary>
+    public void SetFollowDamage(DamageData damage, bool crit, float multiplier)
+    {
+        followDamage = damage.Clone();
+        followCrit = crit;
+        followMultiplier = multiplier;
+    }
+
+    /// <summary>평타, 연사, 광선 반응 모두 어시스트 웨폰의 피해 데이터를 전달합니다.</summary>
     private void SpawnProjectile(string projName, Transform muzzle, Character attacker, bool isNormalProjectile)
     {
+        if (followDamage == null)
+        {
+            return;
+        }
+
         GameObject obj = ObjectPooler.DeferredSpawnFromPool(projName, muzzle.position, muzzle.rotation);
         if (obj != null && obj.TryGetComponent<ISkillEffect>(out var projectile))
         {
-            projectile.SetDamageInfo(attacker, new DamageData(), false);
+            projectile.SetDamageInfo(attacker, followDamage, followCrit, followMultiplier);
             projectile.AddIgnore(attacker);
             projectile.AddIgnore(this.gameObject);
 
@@ -231,6 +247,9 @@ public class AssistDrone
         }
 
         ownerCharacter = null;
+        followDamage = null;
+        followCrit = false;
+        followMultiplier = 1f;
         executorMode = false;
         executorTarget = null;
         executorDamage = null;

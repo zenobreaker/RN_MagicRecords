@@ -113,6 +113,13 @@ public class EffectComponent : MonoBehaviour
             return;
         }
 
+        // 피격 레코드의 기절·빙결은 경직 판정 전에 Stop 상태를 유발하므로 패턴 중에만 차단합니다.
+        if (newEffect is RecordControlEffect && TryGetComponent<StateComponent>(out var state) &&
+            state.ProtectsCurrentPattern)
+        {
+            return;
+        }
+
         if (activeEffects.TryGetValue(newEffect.ID, out var existingEffect))
         {
             switch (existingEffect.StackPolicy)

@@ -129,7 +129,7 @@ public partial class StateComponent : MonoBehaviour
     // Compatibility entry point for existing callers without a DamageEvent.
     public void SetDamagedMode(HitData hitData = null)
     {
-        if (DeadMode || StopMode)
+        if (DeadMode || StopMode || HasMonsterSuperArmor)
         {
             return;
         }
@@ -161,7 +161,7 @@ public partial class StateComponent : MonoBehaviour
 
         if (type == StateType.Damaged || type == StateType.Stop || type == StateType.Dead)
         {
-            skills?.CancelCurrentSkill();
+            skills.SafeInvoke(component => component.CancelCurrentSkill());
         }
 
         OnStateTypeChanged?.Invoke(prevType, type);

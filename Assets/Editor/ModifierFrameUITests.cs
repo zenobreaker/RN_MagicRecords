@@ -47,7 +47,7 @@ public sealed class ModifierFrameUITests
             "Assets/10.ScriptableObjects/Records"
         }).Select(guid => AssetDatabase.LoadAssetAtPath<SO_RecordData>(AssetDatabase.GUIDToAssetPath(guid)))
             .Where(record => record.type == RecordType.MODIFY).ToList();
-        Assert.That(definitions.Count, Is.EqualTo(20));
+        Assert.That(definitions.Count, Is.EqualTo(22));
         foreach (var definition in definitions)
         {
             Assert.That(definition.modifierTargetSkillID, Is.GreaterThan(0), definition.name);

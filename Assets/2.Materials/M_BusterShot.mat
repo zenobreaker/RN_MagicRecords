@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_BusterShot
+  m_Shader: {fileID: 4800000, guid: 4e10c3c6a59a4448bd898f4620608798, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Mode: 0
+    - _Cull: 0
+    - _SwirlBands: 4
+    - _SwirlTwist: 1.6
+    - _SwirlSpeed: 2.5
+    - _RimPower: 2.5
+    - _BandAlpha: 0.35
+    - _RingInner: 0.8
+    - _Alpha: 1
+    - _Seed: 0
+    m_Colors:
+    - _CoreColor: {r: 1.6, g: 1.9, b: 2, a: 1}
+    - _MainColor: {r: 0.25, g: 0.9, b: 1.6, a: 1}
+    - _DeepColor: {r: 0.05, g: 0.25, b: 0.9, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

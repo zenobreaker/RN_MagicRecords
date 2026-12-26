@@ -76,6 +76,9 @@ public class Module_SpawnObject : SkillModule
     [Tooltip("지정 몬스터의 포물선 포탄을 스킬 취소 시 경고와 함께 회수합니다.")]
     public bool cancelMortarWithSkill;
 
+    [Tooltip("생성물을 현재 페이즈에 묶습니다. 페이즈가 끝나거나 스킬이 취소(스턴 등)되면 함께 비활성화됩니다.")]
+    public bool trackUntilPhaseEnd;
+
     #endregion
 
 
@@ -107,6 +110,7 @@ public class Module_SpawnObject : SkillModule
             return;
         }
 
+        skill.AimInput.SafeInvoke(input => input.PrepareShot(skill));
         var attackBullets = skill.Runtime.Combat.TakeBulletsForAttack();
 
 
@@ -440,6 +444,7 @@ public class Module_SpawnObject : SkillModule
             if (obj.TryGetComponent<AssistDrone>(out var assistDrone))
             {
                 assistDrone.SetPoolSpawn(isPoolerSpawn);
+                assistDrone.SetFollowDamage(damageData, isCrit, skill.Runtime.DamageMultiplier);
                 assistDrone.SetLifetimeBuffIcon(skill.Icon);
             }
 
@@ -495,6 +500,11 @@ public class Module_SpawnObject : SkillModule
             else
             {
                 ObjectPooler.NotifySpawnActivated(obj);
+            }
+
+            if (trackUntilPhaseEnd)
+            {
+                skill.AddTrackedEffect(obj);
             }
         }
     }

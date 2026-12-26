@@ -17,7 +17,7 @@ public class AIController : MonoBehaviour
     [SerializeField] private float defaultStopRange = 1.5f;
     [Tooltip("전용 패턴 순서가 없는 몬스터가 공격을 마친 뒤 다음 공격까지 확보하는 최소 빈틈입니다.")]
     [SerializeField, Min(0f)] private float monsterRecoveryDuration = 0.5f;
-    [Tooltip("근접·혼합형 몬스터가 피격 반응을 마친 뒤 추격과 새 공격을 쉬는 시간입니다.")]
+    [Tooltip("몬스터가 피격 반응을 마친 뒤 추격과 새 공격을 쉬는 시간입니다.")]
     [SerializeField, Min(0f)] private float hitRecoveryDuration = 0.5f;
 
     [SerializeField] protected List<PatternEntry> patternEntries = new();
@@ -38,13 +38,13 @@ public class AIController : MonoBehaviour
 
     public bool IsMonsterAI => enemy != null;
 
-    private bool IsCloseCombatHitReaction => IsMonsterAI && combatStyle == AICombatStyle.HYBRID &&
-        state != null && (state.DamagedMode || state.CurrentHitReaction != HitReactionType.None);
+    private bool IsMonsterHitReaction => IsMonsterAI && state != null &&
+        (state.DamagedMode || (combatStyle == AICombatStyle.HYBRID && state.CurrentHitReaction != HitReactionType.None));
 
     public bool IsCombatMovementBlocked => IsMonsterAI &&
         (isActiveAndEnabled == false || bgAgent == null || bgAgent.isActiveAndEnabled == false ||
          state == null || state.IdleMode == false || skill.SafeInvoke(value => value.InAction) ||
-         IsCloseCombatHitReaction || recoveryRemaining > 0f);
+         IsMonsterHitReaction || recoveryRemaining > 0f);
 
     protected AIContext context;
 
@@ -165,7 +165,7 @@ public class AIController : MonoBehaviour
         }
 
         UpdateContext();
-        if (IsCloseCombatHitReaction)
+        if (IsMonsterHitReaction)
         {
             // 경직 중에는 회복 시간을 소모하지 않아, 경직이 끝난 직후 다시 달려들지 않습니다.
             recoveryRemaining = Mathf.Max(recoveryRemaining, hitRecoveryDuration);

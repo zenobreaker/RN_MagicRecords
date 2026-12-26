@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &9051087057864349108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5645817277464239061}
+  - component: {fileID: 603529695195288002}
+  - component: {fileID: 7213793934291119737}
+  m_Layer: 6
+  m_Name: BusterShotExplosion
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5645817277464239061
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9051087057864349108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &603529695195288002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9051087057864349108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72d7068f96aa4188a19b76d2e6020f6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BusterShotExplosion
+  radius: 7
+  expandTime: 0.22
+  holdTime: 1
+  fadeTime: 0.3
+  hitLayer:
+    serializedVersion: 2
+    m_Bits: 264
+  initialCheckInterval: 0.04
+  initialDamageMultiplier: 1
+  tickInterval: 0.25
+  tickDamageMultiplier: 0.15
+  belowGroundTolerance: 1.5
+  initialPushDistance: 1
+  useCameraShake: 1
+  explosionShake: {fileID: 11400000, guid: f317ef9ad0f7d3e4880fc46633301da1, type: 2}
+  explosionSoundName: 
+--- !u!114 &7213793934291119737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9051087057864349108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0959b59380744165902cb6b32c2cb5db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BusterShotExplosionVFX
+  effectMaterial: {fileID: 2100000, guid: 99659bb1e00f456c8175e1a941e4fd4a, type: 2}
+  coreColor: {r: 1.6, g: 1.9, b: 2, a: 1}
+  mainColor: {r: 0.25, g: 0.9, b: 1.6, a: 1}
+  deepColor: {r: 0.05, g: 0.25, b: 0.9, a: 1}
+  popOvershoot: 1.12
+  innerDomeScale: 0.72
+  outerSwirlSpeed: 2.6
+  innerSwirlSpeed: -3.8
+  wobbleAmount: 0.03
+  flashSize: 2.6
+  flashTime: 0.14
+  coreGlowSize: 1.3
+  ringTime: 0.45
+  ringStartScale: 0.6
+  ringEndScale: 1.45
+  debrisCount: 28
+  debrisSpeedMin: 14
+  debrisSpeedMax: 26
+  debrisLifeMin: 0.25
+  debrisLifeMax: 0.5
+  debrisDrag: 4
+  debrisWidth: 0.18
+  holdDebrisRate: 18

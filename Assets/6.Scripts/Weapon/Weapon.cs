@@ -17,6 +17,8 @@ public class HitData
     public float PushDistance;
     [Tooltip("플레이어 체력이 감소하면 일반 타격보다 강한 화면 진동을 우선 재생합니다.")]
     public bool StrongHitShake;
+    [Tooltip("적중 시 공용 타격 진동을 재생하지 않습니다. 자주 적중하는 장판 공격 등에 사용합니다.")]
+    public bool DisableHitShake;
     [HideInInspector] // Reserved legacy launch data; airborne is outside this feature.
     public float HeightValue;
     public int StopFrame;
@@ -45,6 +47,7 @@ public class HitData
         clone.Distance = Distance;
         clone.PushDistance = PushDistance;
         clone.StrongHitShake = StrongHitShake;
+        clone.DisableHitShake = DisableHitShake;
         clone.HeightValue = HeightValue;
         clone.StopFrame = StopFrame;
         clone.HitImpactIndex = HitImpactIndex;

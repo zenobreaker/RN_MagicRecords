@@ -69,7 +69,6 @@ public class SoundManager : MonoBehaviour
 
     private void Start()
     {
-        GameManager.Instance.SafeInvoke(v => v.OnBattleStage += PlayBattleBGM);
         OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
@@ -81,7 +80,6 @@ public class SoundManager : MonoBehaviour
         }
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
-        GameManager.Instance.SafeInvoke(v => v.OnBattleStage -= PlayBattleBGM);
         CancelBGMFade();
         instance = null;
     }
@@ -392,25 +390,17 @@ public class SoundManager : MonoBehaviour
     }
 
 
-    private void PlayBattleBGM()
+    /// <summary>Starts the selected stage track from the beginning when entering combat.</summary>
+    public void PlayStageBGM(string soundName)
     {
-        StageManager sm = GameManager.Instance.SafeInvoke(v => v.StageManager);
-        if (sm == null)
+        CancelBGMFade();
+        if (bgmPlayer == null)
         {
             return;
         }
 
-        StageInfo info = sm.SafeInvoke(v => v.CurrentStageInfo);
-        if (info == null)
-        {
-            return;
-        }
-
-        if (string.IsNullOrEmpty(info.battleBGM))
-        {
-            return;
-        }
-
-        ChangeBGM(info.battleBGM);
+        bgmPlayer.Stop();
+        bgmPlayer.clip = null;
+        PlayBGM(soundName);
     }
 }

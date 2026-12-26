@@ -41,6 +41,7 @@ public class MovementComponent : MonoBehaviour
     private bool bRun = false;
     private bool bCanMove = true;
 
+    private PlayerInputComponent playerInput;
     private Vector2 targetDirection;
     public Vector2 TargetDirection
     {
@@ -57,12 +58,13 @@ public class MovementComponent : MonoBehaviour
     private Rigidbody rigid;
     private LaunchComponent launch;
     private SkillComponent skills;
+    private float ChargeMovementMultiplier => skills.SafeInvoke(value => value.ChargingMovementSpeedMultiplier);
     private bool IsStateMovementBlocked
     {
         get
         {
             return (state != null &&
-                (state.ActionMode || state.DamagedMode || state.DeadMode || state.StopMode)) ||
+                ((state.ActionMode && ChargeMovementMultiplier <= 0f) || state.DamagedMode || state.DeadMode || state.StopMode)) ||
                 skills.SafeInvoke(value => value.IsCurrentSkillCasting);
         }
     }
@@ -93,6 +95,7 @@ public class MovementComponent : MonoBehaviour
         rigid = GetComponent<Rigidbody>();
         launch = GetComponent<LaunchComponent>();
         skills = GetComponent<SkillComponent>();
+        playerInput = GetComponent<PlayerInputComponent>();
 
         ownerColliders = GetComponentsInChildren<Collider>();
 
@@ -174,6 +177,10 @@ public class MovementComponent : MonoBehaviour
         }
 
         speed = bRun ? movement.RunSpeed : movement.WalkSpeed;
+        if (ChargeMovementMultiplier > 0f)
+        {
+            speed *= ChargeMovementMultiplier;
+        }
         Vector3 moveDir = Vector3.zero;
 
         if (targetDirection.magnitude > 1e-3f)
@@ -181,8 +188,15 @@ public class MovementComponent : MonoBehaviour
             moveDir = (Vector3.right * targetDirection.x) + (Vector3.forward * targetDirection.y);
             moveDir.y = 0;
 
-            // 즉시 해당 방향을 바라보게 회전
-            transform.localRotation = Quaternion.LookRotation(moveDir);
+            Vector2 facing = targetDirection;
+            if (playerInput != null && playerInput.Facing.sqrMagnitude > 0f)
+            {
+                facing = playerInput.Facing;
+            }
+            if (facing.sqrMagnitude > 0.000001f)
+            {
+                transform.localRotation = Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.y));
+            }
             moveDir = moveDir.normalized * speed;
         }
 

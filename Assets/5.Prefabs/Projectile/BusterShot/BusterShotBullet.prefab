@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8666969156022858486
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6445913767317325550}
+  - component: {fileID: 2535213386439368821}
+  - component: {fileID: 7666535226833773119}
+  - component: {fileID: 2418952478152150841}
+  - component: {fileID: 3918541597471857659}
+  m_Layer: 6
+  m_Name: BusterShotBullet
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6445913767317325550
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8666969156022858486}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!54 &2535213386439368821
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8666969156022858486}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!135 &7666535226833773119
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8666969156022858486}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.39000002
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2418952478152150841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8666969156022858486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 727aa029a9dd41afb7e14ae1221369d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BusterShotProjectile
+  force: 27
+  life: 0.4
+  ignoreLayer:
+    serializedVersion: 2
+    m_Bits: 224
+  bombEffectName: 
+  impactSoundName: sfx_magic_magnum_hit
+  explosionObjectName: BusterShotExplosion
+  explosionDamageMultiplier: 1
+  explodeOnLifeEnd: 1
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  groundSearchDistance: 6
+--- !u!114 &3918541597471857659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8666969156022858486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 257bdac87b074e8ebf6f91eed25bde7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BusterShotBulletVFX
+  effectMaterial: {fileID: 2100000, guid: 99659bb1e00f456c8175e1a941e4fd4a, type: 2}
+  coreColor: {r: 1.6, g: 1.9, b: 2, a: 1}
+  mainColor: {r: 0.25, g: 0.9, b: 1.6, a: 1}
+  deepColor: {r: 0.05, g: 0.25, b: 0.9, a: 1}
+  shellRadius: 0.41599998
+  vortexSize: 0.806
+  glowSize: 1.9499999
+  pulseAmplitude: 0.06
+  pulseFrequency: 18
+  vortexSpinSpeed: 3.5
+  arcCount: 4
+  arcSegments: 14
+  arcRadius: 0.54599994
+  arcSpanDegrees: 220
+  arcSpeedMin: 9
+  arcSpeedMax: 15
+  arcWidth: 0.065
+  trailLength: 1.8199999
+  trailWidth: 0.28599998

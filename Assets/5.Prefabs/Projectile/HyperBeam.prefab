@@ -4828,7 +4828,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &6102902948933549580
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -4847,6 +4847,8 @@ ParticleSystemRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -4868,9 +4870,11 @@ ParticleSystemRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 4
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -4902,7 +4906,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!1 &3084739287560114170
 GameObject:
   m_ObjectHideFlags: 0
@@ -9799,7 +9802,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &7899554737591112886
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -9818,6 +9821,8 @@ ParticleSystemRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -9839,9 +9844,11 @@ ParticleSystemRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 4
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -9873,7 +9880,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!1 &5685263652887145642
 GameObject:
   m_ObjectHideFlags: 0
@@ -14702,7 +14708,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &5740888641013691948
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -14721,6 +14727,8 @@ ParticleSystemRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -14742,9 +14750,11 @@ ParticleSystemRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 4
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -14776,7 +14786,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!1 &5732943835196546463
 GameObject:
   m_ObjectHideFlags: 0
@@ -19605,7 +19614,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &8880728735699951925
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -19624,6 +19633,8 @@ ParticleSystemRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -19645,9 +19656,11 @@ ParticleSystemRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 4
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -19679,7 +19692,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!1 &5904922040541714445
 GameObject:
   m_ObjectHideFlags: 0
@@ -19752,6 +19764,75 @@ MonoBehaviour:
   toonMaterial: {fileID: 2100000, guid: 4d85343b63c448b6b677f52b12f65ef7, type: 2}
   beamMesh: {fileID: 4300000, guid: bd9474b5d25e7534aa08693d0a5648de, type: 3}
   beamMeshNoseAtMinZ: 1
+  rimColor: {r: 1.3, g: 0.85, b: 1.6, a: 1}
+  innerColor: {r: 0.6, g: 0.08, b: 1.1, a: 1}
+  glowColor: {r: 0.35, g: 0.05, b: 0.7, a: 1}
+  shadowColor: {r: 0.05, g: 0, b: 0.1, a: 1}
+  arcCoreColor: {r: 1.8, g: 1.6, b: 2, a: 1}
+  arcColor: {r: 0.9, g: 0.4, b: 1.4, a: 1}
+  widthMultiplier: 0.95
+  chargeLineWidth: 0.12
+  swirlRadiusScale: 1.28
+  glowRadiusScale: 2.4
+  overshootScale: 1.8
+  overshootTime: 0.16
+  fadeOutTime: 0.2
+  pulseAmplitude: 0.18
+  steppedFps: 30
+  beamStreakCount: 40
+  beamStreakRate: 120
+  beamStreakSpeedMin: 70
+  beamStreakSpeedMax: 110
+  beamStreakLengthMin: 2
+  beamStreakLengthMax: 5
+  beamStreakRadiusMin: 0.2
+  beamStreakRadiusMax: 1.6
+  streakWidth: 0.12
+  sparkCount: 80
+  impactSparkRate: 100
+  muzzleBurstCount: 22
+  sparkSpeedMin: 20
+  sparkSpeedMax: 42
+  sparkLifeMin: 0.12
+  sparkLifeMax: 0.35
+  sparkDrag: 8
+  arcCount: 10
+  arcSegments: 10
+  arcRefreshInterval: 0.03
+  arcRadiusMin: 0.9
+  arcRadiusMax: 2
+  arcLengthMin: 2.5
+  arcLengthMax: 7
+  arcJitter: 0.6
+  arcWidth: 0.12
+  arcVisibleChance: 0.85
+  impactArcCount: 6
+  impactArcLength: 2.6
+  muzzleRingSize: 3.4
+  muzzleRingPopTime: 0.08
+  muzzleSmokeSize: 2.8
+  muzzleGlowSize: 1.8
+  impactFlareSize: 3.4
+  swirlSpeed: 4.2
+  swirlCoverage: 0.75
+  innerHot: 0.5
+  chargeConvergeRate: 70
+  chargeGlowMultiplier: 2.2
+  fireFlashSize: 6
+  fireFlashTime: 0.1
+  pulseRingCount: 8
+  pulseRingInterval: 0.09
+  pulseRingSpeed: 34
+  pulseRingStartScale: 2.3
+  pulseRingEndScale: 3.5
+  impactWaveCount: 4
+  impactWaveInterval: 0.14
+  impactWaveDuration: 0.3
+  impactWaveSize: 4.5
+  useCameraShake: 1
+  holdShakeInterval: 0.25
+  fireShake: {fileID: 11400000, guid: 68d7608f8a064af4aad66f300d838fe8, type: 2}
+  holdShake: {fileID: 11400000, guid: 4469c6d29400c4441b34fe3bb9e02dda, type: 2}
 --- !u!1 &7468546402791153297
 GameObject:
   m_ObjectHideFlags: 0
@@ -24580,7 +24661,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &3299552216123465904
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -24599,6 +24680,8 @@ ParticleSystemRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -24620,9 +24703,11 @@ ParticleSystemRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 4
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -24654,7 +24739,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!1 &9217590560476746450
 GameObject:
   m_ObjectHideFlags: 0
@@ -29483,7 +29567,7 @@ ParticleSystem:
     vectorLabel1_3: W
 --- !u!199 &5457925374363389198
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -29502,6 +29586,8 @@ ParticleSystemRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -29523,9 +29609,11 @@ ParticleSystemRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 4
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -29557,4 +29645,3 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0

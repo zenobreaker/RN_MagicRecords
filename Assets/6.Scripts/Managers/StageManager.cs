@@ -89,6 +89,7 @@ public sealed class StageManager : MonoBehaviour
             }
 
             stageState = StageState.Preparing;
+            SoundManager.Instance.SafeInvoke(sound => sound.PlayStageBGM(currentStage.battleBGM));
             int currentWave = 1;
 
             // 풀러 대기

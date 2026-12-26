@@ -201,7 +201,7 @@ MonoBehaviour:
   surfaceNames: []
   damageColor: {r: 0, g: 0, b: 0, a: 0}
   changeColorTime: 0.15
-  isBoss: 0
+  isBoss: 1
 --- !u!114 &6935533249999259378
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -315,7 +315,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier:
-  preserveBossReactionResistance: 0
+  preserveBossReactionResistance: 1
   baseReactionResistance: 1
 --- !u!114 &3238301985186339086
 MonoBehaviour:

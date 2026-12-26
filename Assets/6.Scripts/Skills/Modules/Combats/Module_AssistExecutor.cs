@@ -14,6 +14,8 @@ public sealed class Module_AssistExecutor : SkillModule
     public Vector3 spawnOffset = new Vector3(0f, 1.5f, 0f);
     [Min(0f)] public float formationRadius = 1.5f;
     [Min(0.01f)] public float weaponLifetime = 0.6f;
+    [Tooltip("일제 사격 순간 한 번 재생하는 카메라 셰이크입니다.")]
+    public SO_CameraShakePreset cameraShake;
 
     /// <summary>주변의 서로 다른 적을 등급 내림차순, 같은 등급에서는 거리순으로 찾습니다.</summary>
     private List<Character> FindTargets(Character owner)
@@ -81,6 +83,7 @@ public sealed class Module_AssistExecutor : SkillModule
         {
             return;
         }
+        bool hasFired = false;
         // 우선순위 순환 배정으로 총 6발을 유지하며 나머지는 첫 대상부터 추가합니다.
         for (int i = 0; i < TotalShots; i++)
         {
@@ -104,6 +107,11 @@ public sealed class Module_AssistExecutor : SkillModule
                     skill.Runtime.Combat.IsCritical, skill.Runtime.DamageMultiplier, projectilePoolName);
             }
             ObjectPooler.FinishSpawn(obj);
+            hasFired = true;
+        }
+        if (hasFired)
+        {
+            MovableCameraShaker.Instance.SafeInvoke(shaker => shaker.PlayPreset(cameraShake));
         }
     }
 }

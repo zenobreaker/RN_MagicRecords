@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7024304992400803840
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1930837485920414384}
+  - component: {fileID: 1786518161457228380}
+  m_Layer: 0
+  m_Name: BusterShotCharge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1930837485920414384
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7024304992400803840}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1786518161457228380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7024304992400803840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be4465bca234beba133cad5235a25e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BusterShotChargeVFX
+  effectMaterial: {fileID: 2100000, guid: 99659bb1e00f456c8175e1a941e4fd4a, type: 2}
+  coreColor: {r: 1.6, g: 1.9, b: 2, a: 1}
+  mainColor: {r: 0.25, g: 0.9, b: 1.6, a: 1}
+  deepColor: {r: 0.05, g: 0.25, b: 0.9, a: 1}
+  chargeTime: 0.45
+  shellRadius: 0.416
+  vortexSize: 0.806
+  glowSize: 1.95
+  startScale: 0.2
+  endScale: 1.1
+  flickerAmount: 0.08
+  sparkCount: 28
+  sparkRate: 70
+  sparkSpawnRadiusMin: 1.2
+  sparkSpawnRadiusMax: 2.2
+  sparkSpeedMin: 6
+  sparkSpeedMax: 10
+  sparkWidth: 0.06
+  arcCount: 3
+  arcSegments: 14
+  arcStartRadius: 1
+  arcEndRadius: 0.55
+  arcStartSpeed: 6
+  arcEndSpeed: 18
+  arcSpanDegrees: 200
+  arcWidth: 0.06

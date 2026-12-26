@@ -70,6 +70,12 @@ public class SO_ActiveSkillData : SO_SkillData
     [Header("Skill Settings")]
     [Tooltip("AI용 값이므로 웬만하면 건들지 않는다.")]
     public float range = -1;
+    [Range(0f, 90f), Tooltip("정면 기준 좌우 각각의 조준 보정 각도입니다. 0이면 보정하지 않습니다.")]
+    public float aimAngle;
+    [Min(0f), Tooltip("조준할 적을 찾는 최대 거리입니다.")]
+    public float aimDistance;
+    [Tooltip("조준 방향을 확정할 시점입니다.")]
+    public AimTiming aimTiming;
     [Min(0f), Tooltip("플레이어가 시전을 시작할 때 한 번 소비하는 마나입니다. 모든 스킬 레벨에 동일하게 적용합니다.")]
     public float manaCost;
     //public float cooldown;
@@ -95,4 +101,13 @@ public class SO_ActiveSkillData : SO_SkillData
             return range;
         }
     }
+}
+
+/// <summary>플레이어의 사격 방향 확정 시점입니다.</summary>
+public enum AimTiming
+{
+    FirstShot,
+    EachShot,
+    CastStart,
+    ChargeRelease
 }

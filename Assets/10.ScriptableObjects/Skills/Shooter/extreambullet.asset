@@ -17,7 +17,7 @@ MonoBehaviour:
   skillDescription: skill_desc_extreambullet
   keywords:
   - "\uC0AC\uCD9C"
-  isDevelopmentLocked: 1
+  isDevelopmentLocked: 0
   learnableLevel: 10
   maxLevel: 10
   skillUpgradeCost: 
@@ -43,6 +43,9 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -73,6 +76,9 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -103,6 +109,9 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -133,6 +142,9 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -163,6 +175,9 @@ MonoBehaviour:
         Reaction: 0
         DamageType: 0
         Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
         HeightValue: 0
         StopFrame: 0
         HitImpactIndex: 0
@@ -175,22 +190,318 @@ MonoBehaviour:
     spawnCount: 1
     angle: 0
   range: -1
+  aimAngle: 25
+  aimDistance: 10.8
+  aimTiming: 0
+  manaCost: 20
   isConcurrentSkill: 0
   actionData:
-    subStateName: 
-    stateName: 
+    subStateName: Skill01
+    stateName: Skill
     layerName: 
-    actionSpeed: 1
+    actionSpeed: 1.2
     droneReactionType: 1
-    weaponActionName: 
-    SoundName: 
+    weaponActionName: Action
+    SoundName: Gun_Normal2
     impulseDirection: {x: 0, y: 0, z: 0}
     csp: {fileID: 0}
     bCanMove: 0
   phaseList:
-  - phaseName: 
+  - phaseName: "\uC120\uB51C\uB808\uC774"
     isInstant: 0
-    modules: []
+    modules:
+    - rid: 9167119900000000201
+    - rid: 9167119900000000202
+    - rid: 9167119900000000203
+    - rid: 9167119900000000204
+    - rid: 9167119900000000205
+    - rid: 9167119900000000206
+    - rid: 9167119900000000207
+    - rid: 9167119900000000208
+  - phaseName: "\uC0AC\uACA9"
+    isInstant: 0
+    modules:
+    - rid: 9167119900000000209
+    - rid: 9167119900000000210
+    - rid: 9167119900000000211
+    - rid: 9167119900000000212
+    - rid: 9167119900000000213
+    - rid: 9167119900000000214
+    - rid: 9167119900000000215
+    - rid: 9167119900000000216
+  - phaseName: "\uC885\uB8CC"
+    isInstant: 0
+    modules:
+    - rid: 9167119900000000217
+    - rid: 9167119900000000218
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 9167119900000000201
+      type: {class: Module_MagicBulletConsum, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 1
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 1
+        useFireIntervalMultiplier: 0
+        maxConsumeCount: 3
+        consumePerPhase: 0
+        applyMode: 0
+        requireLastAttackPassive: 0
+    - rid: 9167119900000000202
+      type: {class: Module_BulletConsumeDamageBonus, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 1
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        bonusPerBullet: 0.15
+    - rid: 9167119900000000203
+      type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        parameterName: IsCharging
+        paramType: 0
+        boolValue: 1
+        resetBoolOnPhaseExit: 0
+        floatValue: 0
+        intValue: 0
+    - rid: 9167119900000000204
+      type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        actionData:
+          subStateName: Charging_Start
+          stateName: Charging
+          layerName: 
+          actionSpeed: 1
+          droneReactionType: 1
+          weaponActionName: 
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          bCanMove: 0
+        restartFromBeginning: 0
+        useMovementAnimation: 0
+        syncFireInterval: 0
+        fireInterval: 0.1
+    - rid: 9167119900000000205
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 0
+        useChargeMovementOverride: 0
+    - rid: 9167119900000000206
+      type: {class: Module_StartWeaponVFX, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        effectPrefab: {fileID: 7024304992400803840, guid: 8d27b52cc2dbee04cbe23415bb1489ec, type: 3}
+        spawnAtOwner: 0
+        useAllEffectSpawnPoints: 1
+        specificEffectSpawnIndices: 
+        effectId: buster_charge
+        followEffectSpawnPoint: 1
+        tintByCharge: 0
+    - rid: 9167119900000000207
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        soundName: Laser_Charging
+    - rid: 9167119900000000208
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 0
+        targetPhaseIndex: 0
+        delayTime: 0.45
+        useCastRecoveryDelay: 0
+    - rid: 9167119900000000209
+      type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        parameterName: IsCharging
+        paramType: 0
+        boolValue: 0
+        resetBoolOnPhaseExit: 0
+        floatValue: 0
+        intValue: 0
+    - rid: 9167119900000000210
+      type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        actionData:
+          subStateName: Skill01
+          stateName: Skill
+          layerName: 
+          actionSpeed: 1
+          droneReactionType: 1
+          weaponActionName: Action
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          bCanMove: 0
+        restartFromBeginning: 0
+        useMovementAnimation: 0
+        syncFireInterval: 0
+        fireInterval: 0.1
+    - rid: 9167119900000000211
+      type: {class: Module_StopWeaponVFX, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        effectId: buster_charge
+    - rid: 9167119900000000212
+      type: {class: Module_SpawnWeaponVFX, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 3
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        effectPrefab: {fileID: 3949684426608293477, guid: ab914ae1a83b6144586fc5457470a1d6, type: 3}
+        spawnAtOwner: 0
+        useAllEffectSpawnPoints: 1
+        specificEffectSpawnIndices: 
+    - rid: 9167119900000000213
+      type: {class: Module_SpawnObject, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 3
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        damageApplyType: 0
+        damageMultiplier: 1
+        damageData:
+          damageType: 0
+          baseDamage: 10
+          statCoefficient: 0
+          bDownable: 0
+          bLauncher: 0
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          hitData:
+            Reaction: 2
+            DamageType: 0
+            Distance: 1
+            PushDistance: 0
+            StrongHitShake: 0
+            DisableHitShake: 0
+            HeightValue: 0
+            StopFrame: 0
+            HitImpactIndex: 0
+            HitSoundName: 
+            HitParticle: {fileID: 0}
+            HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+            HitParticleScaleOffset: {x: 1, y: 1, z: 1}
+          ignoreDefenseRate: 0
+        spawnPosition: {x: 0, y: 1, z: 1}
+        spawnRotation: {x: 0, y: 0, z: 0}
+        patternType: 0
+        baseSpawnCount: 1
+        baseAngleBetween: 0
+        spawnObj: {fileID: 0}
+        objectName: BusterShotBullet
+        broadcastAttackOnSpawn: 0
+        cancelMortarWithSkill: 0
+        trackUntilPhaseEnd: 0
+        baseLifeTime: -1
+        useLevelDuration: 0
+        lifetimeBonusPerBullet: 0
+        childRangeBonusPerBullet: 0
+    - rid: 9167119900000000214
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 5
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        soundName: Gun_03
+    - rid: 9167119900000000215
+      type: {class: Module_CameraShake, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 3
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        preset: {fileID: 11400000, guid: bbac034642590544aa45d68b309193ef, type: 2}
+        impulseDirection: {x: 0, y: 0, z: 0}
+        settings: {fileID: 0}
+    - rid: 9167119900000000216
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 4
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 0
+        targetPhaseIndex: 0
+        delayTime: 0.15
+        useCastRecoveryDelay: 1
+    - rid: 9167119900000000217
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 1
+        speedMultiplier: 1
+        unlockOnPhaseExit: 0
+        useChargeMovementOverride: 0
+    - rid: 9167119900000000218
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 2
+        targetPhaseIndex: 0
+        delayTime: 0
+        useCastRecoveryDelay: 0

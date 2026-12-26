@@ -67,6 +67,9 @@ public class SO_ActiveSkillDataEditor : Editor
             {
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("levelDatas"));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("range"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("aimAngle"), new GUIContent("조준 보정 각도 (±°)"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("aimDistance"), new GUIContent("조준 거리"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("aimTiming"), new GUIContent("조준 확정 시점"));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("manaCost"));
                 //EditorGUILayout.PropertyField(serializedObject.FindProperty("cooldown"));
                 //EditorGUILayout.PropertyField(serializedObject.FindProperty("limitCooldown"));

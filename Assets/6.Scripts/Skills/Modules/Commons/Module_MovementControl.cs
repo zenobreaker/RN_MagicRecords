@@ -20,6 +20,8 @@ public class Module_MovementControl : SkillModule
     public float speedMultiplier = 0.5f;
 
     public bool unlockOnPhaseExit;
+    [Tooltip("충전 단계에서 시전 컨텍스트의 이동 허용 설정을 적용합니다.")]
+    public bool useChargeMovementOverride;
 
     /// <summary>Restore movement when the locking phase finishes or is cancelled.</summary>
     public override void OnPhaseExit(Character owner, ActiveSkill skill, PhaseSkill phase)
@@ -46,6 +48,16 @@ public class Module_MovementControl : SkillModule
         switch (controlType)
         {
             case MovementControlType.LockMovement:
+                if (useChargeMovementOverride && skill != null && skill.Runtime.Cast.ChargeMovementSpeedMultiplier > 0f)
+                {
+                    if (agent != null && agent.isActiveAndEnabled)
+                    {
+                        agent.isStopped = false;
+                        agent.updateRotation = false;
+                    }
+                    move.SafeInvoke(component => component.Move());
+                    break;
+                }
                 if (agent != null && agent.isActiveAndEnabled)
                 {
                     agent.isStopped = true;

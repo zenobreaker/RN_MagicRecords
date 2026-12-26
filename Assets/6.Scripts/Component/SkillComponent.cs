@@ -52,6 +52,12 @@ public sealed class SkillComponent : ActionComponent
     /// <summary>현재 조작 중인 스킬의 시전·충전 표시 정보를 반환합니다.</summary>
     public bool TryGetCastProgress(out string skillName, out float progress)
     {
+        return TryGetCastProgress(out skillName, out progress, out _);
+    }
+
+    public bool TryGetCastProgress(out string skillName, out float progress, out bool fullyCharged)
+    {
+        fullyCharged = false;
         skillName = string.Empty;
         progress = 0f;
         if (string.IsNullOrEmpty(currentSlotName) || skillSlotTable == null ||
@@ -61,6 +67,8 @@ public sealed class SkillComponent : ActionComponent
             return false;
         }
         skillName = skill.Name;
+        fullyCharged = skill.isWaitingForRelease && skill.IsCasting == false &&
+            Module_RequireFullCharge.IsFullyCharged(skill);
         return true;
     }
 
@@ -72,6 +80,22 @@ public sealed class SkillComponent : ActionComponent
             return string.IsNullOrEmpty(currentSlotName) == false && skillSlotTable != null &&
                 skillSlotTable.TryGetValue(currentSlotName, out var skill) &&
                 skill != null && skill.IsActive && skill.IsCasting;
+        }
+    }
+
+    /// <summary>충전 대기 중에만 적용하는 이동 배율입니다. 0이면 기존 이동 제한을 유지합니다.</summary>
+    public float ChargingMovementSpeedMultiplier
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(currentSlotName) || skillSlotTable == null ||
+                skillSlotTable.TryGetValue(currentSlotName, out var skill) == false ||
+                skill == null || skill.IsActive == false || skill.isWaitingForRelease == false || skill.IsEnding)
+            {
+                return 0f;
+            }
+
+            return Mathf.Clamp01(skill.Runtime.Cast.ChargeMovementSpeedMultiplier);
         }
     }
 
@@ -587,6 +611,20 @@ public sealed class SkillComponent : ActionComponent
         }
     }
 
+
+    /// <summary>공격을 입력하기 전 조준 표시에 사용할 현재 무기의 기본 공격입니다.</summary>
+    public ActiveSkill BasicAttackForAim
+    {
+        get
+        {
+            if (skillSlotTable != null && skillSlotTable.TryGetValue(nameof(SkillSlot.Default), out var basic))
+            {
+                return basic;
+            }
+
+            return null;
+        }
+    }
 
     public bool TryGetRegisteredActiveSkill(
         SkillSlot slot,

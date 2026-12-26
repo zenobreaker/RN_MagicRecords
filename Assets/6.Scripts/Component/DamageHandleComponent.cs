@@ -75,6 +75,7 @@ public class DamageHandleComponent : MonoBehaviour
         // 실제 체력이 줄어든 직접 타격만 피드백을 주며 지속 피해에는 진동하지 않습니다.
         if (previousHealth > health.GetCurrentHP && damageEvent.IsDOTEffect() == false &&
             damageEvent.IsStatusEffectDamage == false &&
+            (damageEvent.hitData == null || damageEvent.hitData.DisableHitShake == false) &&
             (character is Player || (character is Enemy && attacker != null && attacker.GetComponent<Player>() != null)))
         {
             bool strongHit = character is Player && damageEvent.hitData != null && damageEvent.hitData.StrongHitShake;

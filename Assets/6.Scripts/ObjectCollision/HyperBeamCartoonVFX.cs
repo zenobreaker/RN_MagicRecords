@@ -125,6 +125,8 @@ public class HyperBeamCartoonVFX
     [Header("Camera Shake")]
     [SerializeField] private bool useCameraShake = true;             // MovableCameraShaker(Cinemachine Impulse) 사용
     [SerializeField] private float holdShakeInterval = 0.25f;        // 유지 중 약한 진동 간격
+    [SerializeField] private SO_CameraShakePreset fireShake;         // 발사 순간. 비우면 공용 강한 진동
+    [SerializeField] private SO_CameraShakePreset holdShake;         // 유지 중. 비우면 공용 약한 진동
 
     private static readonly int CoreColorId = Shader.PropertyToID("_CoreColor");
     private static readonly int MainColorId = Shader.PropertyToID("_MainColor");
@@ -542,6 +544,13 @@ public class HyperBeamCartoonVFX
     {
         if (useCameraShake == false || MovableCameraShaker.Instance == null)
         {
+            return;
+        }
+
+        SO_CameraShakePreset preset = isStrong ? fireShake : holdShake;
+        if (preset != null)
+        {
+            MovableCameraShaker.Instance.PlayPreset(preset);
             return;
         }
 
