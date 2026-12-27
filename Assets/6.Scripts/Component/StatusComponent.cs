@@ -295,6 +295,14 @@ public class StatusComponent : MonoBehaviour
         return value.FinalValue;
     }
 
+    /// <summary>기본값 대비 현재 스탯의 비율입니다. 기본값이 없으면 1을 반환합니다.</summary>
+    public float GetStatusRatio(StatusType type)
+    {
+        float current = GetStatusValue(type);
+        float baseValue = status?.Get(type)?.baseValue ?? 0f;
+        return baseValue > 0f ? Mathf.Max(0f, current / baseValue) : 1f;
+    }
+
     public float GetMaxHP()
     {
         return healthPointComponent?.GetMaxHP ?? 0.0f;

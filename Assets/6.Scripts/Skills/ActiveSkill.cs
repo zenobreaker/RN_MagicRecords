@@ -142,7 +142,15 @@ public abstract class ActiveSkill
     protected bool isCasting = false;
     protected int expectedAnimEventPhaseIndex = 0;
     public bool isWaitingForRelease = false;
-    protected float chargeStartTime = 0f;
+
+    /// <summary>캐스팅이 끝나기 전에 키를 뗐는지 여부입니다. 캐스팅 뒤에 조준하는 스킬이 바로 확정할 때 사용합니다.</summary>
+    public bool ReleasedDuringCast
+    {
+        get;
+        private set;
+    }
+    private double? chargeStartTime;
+    private float initialCharge;
 
     public bool IsCasting
     {
@@ -600,7 +608,8 @@ public abstract class ActiveSkill
         }
 
         isWaitingForRelease = false;
-        chargeStartTime = Time.time;
+        ReleasedDuringCast = false;
+        chargeStartTime = null;
 
         PrepareCasting();
         if (IsActive == false || IsEnding)
@@ -741,8 +750,7 @@ public abstract class ActiveSkill
 
         if (isWaitingForRelease)
         {
-            // 현재까지 누르고 있는 시간 계산
-            Runtime.Cast.ChargedTime += deltaTime * Runtime.Cast.ChargeSpeedMultiplier;
+            RefreshCharge();
 
             if (Runtime.Cast.IsInstantCast ||
                (Runtime.Cast.AutoFireOnMaxCharge &&
@@ -897,12 +905,45 @@ public abstract class ActiveSkill
     protected abstract void ApplyEffects();     // 개별 효과 적용
 
 
-    // 키를 뗐을 때 호출되는 함수
+    /// <summary>충전 단계 진입 시점과 모디파이어로 선충전된 양을 기록한다.</summary>
+    public void BeginCharge(float fallbackTime)
+    {
+        var cast = Runtime.Cast;
+        if (cast.MaxChargeTime <= 0f)
+        {
+            cast.MaxChargeTime = Mathf.Max(0f, fallbackTime);
+        }
+
+        initialCharge = cast.ChargedTime;
+        chargeStartTime = Time.timeAsDouble;
+        isWaitingForRelease = true;
+    }
+
+    /// <summary>키 해제가 업데이트보다 먼저 들어와도 같은 시각의 충전량으로 판정한다.</summary>
+    private void RefreshCharge()
+    {
+        if (chargeStartTime.HasValue == false)
+        {
+            return;
+        }
+
+        var cast = Runtime.Cast;
+        float elapsed = Mathf.Max(0f, (float)(Time.timeAsDouble - chargeStartTime.Value));
+        cast.ChargedTime = Mathf.Min(cast.MaxChargeTime, initialCharge + elapsed * cast.ChargeSpeedMultiplier);
+    }
+
+    /// <summary>키를 놓은 시점의 충전량으로 다음 단계를 실행한다.</summary>
     public virtual void OnReleaseKey()
     {
+        if (isCasting)
+        {
+            ReleasedDuringCast = true;
+        }
+
         // 차징 중(0페이즈)일 때 키를 뗐다면?
         if (isWaitingForRelease)
         {
+            RefreshCharge();
             AimInput.SafeInvoke(input => input.LockChargeAim(this));
             isWaitingForRelease = false;
 
@@ -911,7 +952,6 @@ public abstract class ActiveSkill
             {
                 Runtime.Cast.ChargedTime = Runtime.Cast.MaxChargeTime;
             }
-            // (즉발이 아니라면 Update에서 누적된 ChargedTime이 그대로 유지되므로 아무것도 안 해도 됨!)
 
             EndPhaseAndNext();
         }

@@ -2294,7 +2294,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7991a8e1fded49f7acb577108432c911, type: 2}
   commonSkillTree:
     id: 0
-    allSkills: []
+    allSkills:
+    - {fileID: 11400000, guid: 4de3ec1821ef3144fb703985e497ccf2, type: 2}
+    - {fileID: 11400000, guid: 761e2bbd855e8b4439002886d2520e4e, type: 2}
+    - {fileID: 11400000, guid: e70cf1ea415e838408f6bd66d69f5b85, type: 2}
+    - {fileID: 11400000, guid: a4bde067a9d43ae49a6c5f15b6f6b11e, type: 2}
+    - {fileID: 11400000, guid: 77999d7529bf9614db9ea1ca52f05d61, type: 2}
   onwerSkillTreeList:
   - id: 1
     allSkills: []
@@ -2689,6 +2694,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 89f50ce55b2b4a7a939b4750517a391d, type: 3}
   - soundName: sfx_magic_spreadshot_hit_02
     clip: {fileID: 8300000, guid: 93b39f0e623048159695413423868b52, type: 3}
+  - soundName: sfx_evade_ping
+    clip: {fileID: 8300000, guid: d60ce37a31c258f43998fed825e8ccd9, type: 3}
   masterMixer: {fileID: 24100000, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}
   bgmGroup: {fileID: 2889626302884008671, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}
   sfxGroup: {fileID: -809776525529572944, guid: abf4aac28bd7b5e42b06c0bff1367cc4, type: 2}

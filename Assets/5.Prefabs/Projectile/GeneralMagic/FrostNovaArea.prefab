@@ -1,0 +1,167 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7001346275065684468
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7660448214478315980}
+  - component: {fileID: 6628457989668347174}
+  - component: {fileID: 4260051817925109536}
+  m_Layer: 6
+  m_Name: FrostNovaArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7660448214478315980
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7001346275065684468}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4181535396349747400}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6628457989668347174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7001346275065684468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc4fe6e4da086bf4a895dd0738a8c28b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AoEProjectile
+  explosionRadius: 4
+  expandDuration: 0.25
+  expandCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  lifeTime: 1.9
+  hitLayer:
+    serializedVersion: 2
+    m_Bits: 264
+  useConeShape: 0
+  coneAngle: 90
+  damageDuration: 0.5
+  isMultiHit: 0
+  tickRate: 0.5
+  hitCheckRate: 0.05
+  aoeParticle: {fileID: 0}
+  visualRoot: {fileID: 0}
+--- !u!114 &4260051817925109536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7001346275065684468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f9bda9be7bc2c0459eb31489a79c4e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FrostHitEffect
+  slowDefinition: {fileID: 11400000, guid: 109e289e5d084bd097c934b5c20c7b38, type: 2}
+  slowRate: 0.4
+  slowDuration: 3
+  freezeDefinition: {fileID: 11400000, guid: 342477eb369441849f499d80ad56e91f, type: 2}
+  freezeRadius: 2.5
+  freezeDuration: 1.2
+  freezeVisualName: FrozenEffect
+--- !u!1001 &2516427306911849270
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7660448214478315980}
+    m_Modifications:
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2349333355653076322, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+      propertyPath: m_Name
+      value: FX_FrostNova
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+--- !u!4 &4181535396349747400 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1795785081314671614, guid: 19ef142bcefd0cc4bb73fda68a18bbce, type: 3}
+  m_PrefabInstance: {fileID: 2516427306911849270}
+  m_PrefabAsset: {fileID: 0}

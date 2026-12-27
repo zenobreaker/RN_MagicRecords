@@ -58,6 +58,7 @@ public class MovementComponent : MonoBehaviour
     private Rigidbody rigid;
     private LaunchComponent launch;
     private SkillComponent skills;
+    private StatusComponent status;
     private float ChargeMovementMultiplier => skills.SafeInvoke(value => value.ChargingMovementSpeedMultiplier);
     private bool IsStateMovementBlocked
     {
@@ -95,6 +96,7 @@ public class MovementComponent : MonoBehaviour
         rigid = GetComponent<Rigidbody>();
         launch = GetComponent<LaunchComponent>();
         skills = GetComponent<SkillComponent>();
+        status = GetComponent<StatusComponent>();
         playerInput = GetComponent<PlayerInputComponent>();
 
         ownerColliders = GetComponentsInChildren<Collider>();
@@ -180,6 +182,11 @@ public class MovementComponent : MonoBehaviour
         if (ChargeMovementMultiplier > 0f)
         {
             speed *= ChargeMovementMultiplier;
+        }
+        // 이동속도 스탯의 증감을 실제 이동에 반영합니다. 플레이어의 기존 이동 밸런스는 유지합니다.
+        if (playerInput == null && status != null)
+        {
+            speed *= status.GetStatusRatio(StatusType.MOVESPEED);
         }
         Vector3 moveDir = Vector3.zero;
 

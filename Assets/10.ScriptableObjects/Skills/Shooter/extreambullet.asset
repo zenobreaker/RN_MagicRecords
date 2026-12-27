@@ -26,7 +26,7 @@ MonoBehaviour:
   levelDatas:
   - range: 0
     limitMinCooldown: 3
-    cooldown: 26
+    cooldown: 10
     castingTime: 0
     chargeTime: 0
     duration: 0
@@ -193,7 +193,7 @@ MonoBehaviour:
   aimAngle: 25
   aimDistance: 10.8
   aimTiming: 0
-  manaCost: 20
+  manaCost: 100
   isConcurrentSkill: 0
   actionData:
     subStateName: Skill01
@@ -257,7 +257,7 @@ MonoBehaviour:
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
-        bonusPerBullet: 0.15
+        bonusPerBullet: 0.05
     - rid: 9167119900000000203
       type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
       data:

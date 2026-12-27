@@ -14,6 +14,9 @@ public class Player
     , IWeaponUser
 {
 
+    /// <summary>회피 중 상대의 직접 공격을 피한 순간 알립니다.</summary>
+    public event Action OnAttackEvaded;
+
     private ComboComponent comboComponent;
     private WeaponComponent weapon;
     private SkillComponent skill;
@@ -360,6 +363,7 @@ public class Player
             (skill == null || skill.AllowsDefensiveBenefits))
         {
             MovableSlower.Instance.SafeInvoke(v => v.Start_Slow(this));
+            OnAttackEvaded?.Invoke();
             return false;
         }
         return true;

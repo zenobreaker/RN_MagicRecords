@@ -26,7 +26,7 @@ MonoBehaviour:
   levelDatas:
   - range: 0
     limitMinCooldown: 3
-    cooldown: 20
+    cooldown: 12
     castingTime: -1
     chargeTime: 0
     duration: 3
@@ -188,7 +188,7 @@ MonoBehaviour:
   aimAngle: 0
   aimDistance: 0
   aimTiming: 0
-  manaCost: 25
+  manaCost: 120
   isConcurrentSkill: 0
   actionData:
     subStateName: 
@@ -205,6 +205,8 @@ MonoBehaviour:
   - phaseName: "\uC870\uC900"
     isInstant: 0
     modules:
+    - rid: 6191970669643956431
+    - rid: 6191970669643956432
     - rid: 6191970669643956375
     - rid: 6191970669643956376
     - rid: 6191970669643956377
@@ -228,6 +230,27 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 6191970669643956431
+      type: {class: Module_MagicBulletConsum, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 1
+        useFireIntervalMultiplier: 0
+        maxConsumeCount: 5
+        consumePerPhase: 0
+        applyMode: 0
+        requireLastAttackPassive: 0
+    - rid: 6191970669643956432
+      type: {class: Module_BulletConsumeDamageBonus, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        bonusPerBullet: 0.02
     - rid: 6191970669643956375
       type: {class: Module_HitReactionResistance, ns: , asm: Assembly-CSharp}
       data:
@@ -306,6 +329,7 @@ MonoBehaviour:
           m_Bits: 129
         markerPrefab: {fileID: 6509878025620195562, guid: 9b4efa9bd39e29e4390ccd397888d488, type: 3}
         markerRadius: 3.5
+        radiusBonusPerBullet: 0.02
     - rid: 6191970669643956380
       type: {class: Module_HitReactionResistance, ns: , asm: Assembly-CSharp}
       data:

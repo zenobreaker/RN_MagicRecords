@@ -104,6 +104,8 @@ public sealed class SkillComponent : ActionComponent
 
 
     public event Action<bool> OnSkillUse;
+    /// <summary>회피로 진행 중인 기술을 캔슬해 캔슬 쿨다운이 시작된 순간 알립니다.</summary>
+    public event Action OnSubActionCancel;
     public event Action OnBasicAttackBulletReloaded;
 
     /// <summary>기본 공격 모듈이 실제로 탄환을 보충한 경우에만 알립니다.</summary>
@@ -783,6 +785,7 @@ public sealed class SkillComponent : ActionComponent
         if (isActionCancel && skill.IsActive)
         {
             subActionCancelCooldownRemaining = Mathf.Max(0f, subActionCancelCooldown);
+            OnSubActionCancel?.Invoke();
         }
 
         NotifyCooldownState(slotName, skill);

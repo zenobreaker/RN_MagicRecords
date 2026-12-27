@@ -23,6 +23,7 @@ public class BulletRainZone
 
     [Header("Area")]
     [SerializeField] private float radius = 3.5f;
+    private float radiusMultiplier = 1f;
     [Tooltip("SetLifeTime이 호출되지 않았을 때의 유지 시간")]
     [SerializeField] private float defaultDuration = 3f;
     [SerializeField] private LayerMask groundLayer = (1 << 0) | (1 << 7);
@@ -134,8 +135,14 @@ public class BulletRainZone
     {
         get
         {
-            return radius;
+            return radius * radiusMultiplier;
         }
+    }
+
+    /// <summary>이번 시전의 탄환 소모량에 따른 반경 배율을 설정한다.</summary>
+    public void SetRadiusMultiplier(float multiplier)
+    {
+        radiusMultiplier = Mathf.Max(1f, multiplier);
     }
 
     /// <summary>연속 틱마다 화면이 흔들리지 않도록 공용 타격 진동을 끕니다. 응집 착탄은 전용 셰이크를 사용합니다.</summary>
@@ -210,13 +217,14 @@ public class BulletRainZone
 
         if (areaMarker != null)
         {
-            areaMarker.Show(transform.position, radius);
+            areaMarker.Show(transform.position, Radius);
         }
     }
 
     protected override void OnDisable()
     {
         base.OnDisable();
+        radiusMultiplier = 1f;
 
         lifeTimeOverride = -1f;
         followTarget = false;
@@ -324,7 +332,7 @@ public class BulletRainZone
             }
 
             // 범위 원 안에 고르게 떨어진다
-            Vector2 random = Random.insideUnitCircle * radius;
+            Vector2 random = Random.insideUnitCircle * Radius;
             Vector3 ground = SnapToGround(transform.position + new Vector3(random.x, 0f, random.y));
             Vector3 offset = slantDirection * slant + Random.insideUnitSphere * 0.3f;
 
@@ -439,7 +447,7 @@ public class BulletRainZone
             float ease = 1f - (1f - progress) * (1f - progress);
 
             // 바닥에 눕힌 충격파 고리
-            float ringScale = (concentrated ? radius * 2f : impactRingSize) * Mathf.Lerp(0.25f, 1f, ease);
+            float ringScale = (concentrated ? Radius * 2f : impactRingSize) * Mathf.Lerp(0.25f, 1f, ease);
             Draw(MuzzleFlashMeshes.Quad, Matrix4x4.TRS(position, flat, Vector3.one * ringScale), ModeRing, alpha, impacts[i].seed);
 
             // 짧은 섬광 (앞 40% 구간)
@@ -507,7 +515,7 @@ public class BulletRainZone
     {
         Vector3 center = transform.position;
         Vector3 sphereCenter = center + Vector3.up * ((heightAbove - heightBelow) * 0.5f);
-        float sphereRadius = Mathf.Sqrt(radius * radius + Mathf.Pow((heightAbove + heightBelow) * 0.5f, 2f));
+        float sphereRadius = Mathf.Sqrt(Radius * Radius + Mathf.Pow((heightAbove + heightBelow) * 0.5f, 2f));
         int count = Physics.OverlapSphereNonAlloc(sphereCenter, sphereRadius, overlapBuffer, hitLayer, QueryTriggerInteraction.UseGlobal);
         hitThisTick.Clear();
         bool hitAny = false;
@@ -545,7 +553,7 @@ public class BulletRainZone
             Vector3 flat = closest - center;
             float height = flat.y;
             flat.y = 0f;
-            if (flat.sqrMagnitude > radius * radius)
+            if (flat.sqrMagnitude > Radius * Radius)
             {
                 continue;
             }
@@ -564,7 +572,7 @@ public class BulletRainZone
     /// <summary>조준 범위에서 가장 가까운 적을 한 번 지정하며 대상 소멸 후에는 마지막 위치를 유지합니다.</summary>
     private void FindTrackingTarget()
     {
-        int count = Physics.OverlapSphereNonAlloc(transform.position, radius, overlapBuffer, hitLayer);
+        int count = Physics.OverlapSphereNonAlloc(transform.position, Radius, overlapBuffer, hitLayer);
         float nearest = float.MaxValue;
         for (int i = 0; i < count; i++)
         {
@@ -642,7 +650,7 @@ public class BulletRainZone
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(1f, 0.55f, 0.1f, 0.6f);
-        Gizmos.DrawWireSphere(transform.position, radius);
+        Gizmos.DrawWireSphere(transform.position, Radius);
     }
 #endif
 }

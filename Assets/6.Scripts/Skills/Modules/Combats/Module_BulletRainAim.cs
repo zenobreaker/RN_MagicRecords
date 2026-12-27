@@ -46,6 +46,9 @@ public class Module_BulletRainAim : SkillModule
     [Tooltip("표식 반경. 낙하 범위(BulletRainZone.radius)와 맞춘다")]
     public float markerRadius = 3.5f;
 
+    [Min(0f), Tooltip("소모한 탄환 한 발당 불릿 레인 반경 증가율")]
+    public float radiusBonusPerBullet;
+
     private BulletRainTargetMarker marker;
     private PlayerInputComponent input;
     private Vector3 aimPosition;
@@ -59,6 +62,8 @@ public class Module_BulletRainAim : SkillModule
             return;
         }
 
+        skill.Runtime.Spawn.BulletRainRadiusMultiplier =
+            1f + skill.Runtime.Combat.ConsumedBulletCount * Mathf.Max(0f, radiusBonusPerBullet);
         input = owner.GetComponent<PlayerInputComponent>();
         holdTime = 0f;
         isManual = false;
@@ -66,9 +71,9 @@ public class Module_BulletRainAim : SkillModule
         skill.Runtime.Spawn.TargetPosition = aimPosition;
         FaceTowards(owner, aimPosition);
 
-        // 키를 뗄 때까지 이 페이즈에 머무른다. 플레이어 입력이 없는 시전자(AI)는 바로 확정한다
+        // 키를 뗄 때까지 이 페이즈에 머무른다. 플레이어 입력이 없는 시전자(AI)와 캐스팅 중에 이미 키를 뗀 경우는 바로 확정한다
         skill.isWaitingForRelease = true;
-        if (input == null)
+        if (input == null || skill.ReleasedDuringCast)
         {
             skill.OnReleaseKey();
         }
@@ -90,7 +95,7 @@ public class Module_BulletRainAim : SkillModule
         if (isManual == false)
         {
             isManual = true;
-            ShowMarker();
+            ShowMarker(skill.Runtime.Spawn.BulletRainRadiusMultiplier);
         }
 
         Vector2 move = input != null ? input.MoveInput : Vector2.zero;
@@ -241,7 +246,7 @@ public class Module_BulletRainAim : SkillModule
         owner.transform.rotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
     }
 
-    private void ShowMarker()
+    private void ShowMarker(float radiusMultiplier)
     {
         if (markerPrefab == null)
         {
@@ -260,7 +265,7 @@ public class Module_BulletRainAim : SkillModule
             }
         }
 
-        marker.Show(aimPosition, markerRadius);
+        marker.Show(aimPosition, markerRadius * radiusMultiplier);
     }
 
     /// <summary>

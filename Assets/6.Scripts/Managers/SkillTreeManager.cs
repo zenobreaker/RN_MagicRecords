@@ -330,7 +330,7 @@ public class SkillTreeManager
         skillByClassIdTable.Clear();
         if (commonSkillTree?.allSkills != null)
         {
-            commonSkillTree.Initialize();
+            commonSkillTree.Initialize(OnSkillRuntimeDataChanged);
         }
 
         foreach (SkillTree skillTree in classSkillTreeList)
@@ -355,7 +355,8 @@ public class SkillTreeManager
 
         foreach (var skillSave in savedData.skillSaveDatas)
         {
-            var runtimeSkill = tree.GetSkillRuntimeDataByID(skillSave.skillID);
+            var runtimeSkill = tree.GetSkillRuntimeDataByID(skillSave.skillID) ??
+                commonSkillTree?.GetSkillRuntimeDataByID(skillSave.skillID);
             if (runtimeSkill == null)
             {
                 continue;
@@ -376,7 +377,7 @@ public class SkillTreeManager
     {
         if (skillByClassIdTable.TryGetValue(classID, out SkillTree tree))
         {
-            return tree.GetSkillRuntimeDataByID(skillID);
+            return tree.GetSkillRuntimeDataByID(skillID) ?? commonSkillTree?.GetSkillRuntimeDataByID(skillID);
         }
 
         return null;
@@ -429,6 +430,11 @@ public class SkillTreeManager
         for (int i = 0; i <= 50; i++)
         {
             List<SkillRuntimeData> rdList = skillTree.GetSkillRuntimeDatasByLevel(i);
+            if (commonSkillTree != null)
+            {
+                rdList.AddRange(commonSkillTree.GetSkillRuntimeDatasByLevel(i));
+            }
+
             foreach (SkillRuntimeData rd in rdList)
             {
                 SkillSaveData saveData = new SkillSaveData();

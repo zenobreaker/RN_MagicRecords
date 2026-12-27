@@ -192,7 +192,7 @@ MonoBehaviour:
   aimAngle: 25
   aimDistance: 24
   aimTiming: 3
-  manaCost: 30
+  manaCost: 150
   isConcurrentSkill: 0
   actionData:
     subStateName: Combo_4
@@ -209,6 +209,7 @@ MonoBehaviour:
   - phaseName: "\uCDA9\uC804"
     isInstant: 0
     modules:
+    - rid: 6191970669643956433
     - rid: 6191970669643956424
     - rid: 6191970669643956405
     - rid: 6191970669643956406
@@ -225,6 +226,7 @@ MonoBehaviour:
     - rid: 6191970669643956412
     - rid: 6191970669643956413
     - rid: 6191970669643956414
+    - rid: 6191970669643956434
     - rid: 6191970669643956415
     - rid: 6191970669643956416
     - rid: 6191970669643956417
@@ -240,6 +242,29 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 6191970669643956434
+      type: {class: Module_GainLaserEnergy, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        baseGain: 10
+        gainPerConsumedBullet: 1
+        energyIcon: {fileID: 21300000, guid: c638799056f5eb942a1fe83383f54d01, type: 3}
+        skipIfEnergyConsumed: 1
+    - rid: 6191970669643956433
+      type: {class: Module_ConsumeLaserEnergy, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 1
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        energyCost: 10
+        ignoreDefenseBonus: 0
+        chargeTimeMultiplier: 0.7
     - rid: 6191970669643956405
       type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
       data:
@@ -362,7 +387,7 @@ MonoBehaviour:
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
-        bonusPerBullet: 0.05
+        bonusPerBullet: 0.03
     - rid: 6191970669643956415
       type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
       data:

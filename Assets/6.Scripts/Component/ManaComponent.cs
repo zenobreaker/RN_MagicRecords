@@ -61,7 +61,7 @@ public sealed class ManaComponent : MonoBehaviour
             return recovery * Mathf.Max(0f, 1f + bonus);
         }
     }
-    public float HitRecoveryRatio => Mathf.Clamp01(hitRecoveryRatio + RecordModifiers.y);
+    public float HitRecoveryRatio => Mathf.Clamp01(hitRecoveryRatio + RecordModifiers.y) * 0.7f;
     public float SkillHitEfficiency => skillHitEfficiency;
     public event Action<float, float> OnChanged;
 

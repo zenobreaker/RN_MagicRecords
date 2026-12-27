@@ -231,5 +231,37 @@ MonoBehaviour:
     prefab: {fileID: 4267057735089936027, guid: a9e4dec015189a04d955d07b440e1898, type: 3}
     size: 3
     parentTransform: {fileID: 0}
+  - tag: FireballProjectile
+    prefab: {fileID: 4901807616994811243, guid: 5ce548a4e20e0e042883bca682e363cf, type: 3}
+    size: 3
+    parentTransform: {fileID: 0}
+  - tag: FireballExplosion
+    prefab: {fileID: 5390494603740261315, guid: 390ed22deed84924bb94f61a5809f00b, type: 3}
+    size: 3
+    parentTransform: {fileID: 0}
+  - tag: FrostNovaArea
+    prefab: {fileID: 7001346275065684468, guid: a1a1873af9e212644ba1aff68525ba20, type: 3}
+    size: 2
+    parentTransform: {fileID: 0}
+  - tag: LightningStrikeArea
+    prefab: {fileID: 3896119238695636384, guid: 4f68c8854c24b5c4d9a3e06c5bcfc7b1, type: 3}
+    size: 2
+    parentTransform: {fileID: 0}
+  - tag: IceRocketProjectile
+    prefab: {fileID: 5048877806662213595, guid: 2252aa6b99820104b86feaed891da27d, type: 3}
+    size: 3
+    parentTransform: {fileID: 0}
+  - tag: IceRocketHit
+    prefab: {fileID: 4560151122054829743, guid: f4299ff8ac6aa3248a35877c0ac55d04, type: 3}
+    size: 3
+    parentTransform: {fileID: 0}
+  - tag: FrozenEffect
+    prefab: {fileID: 8816914071494161502, guid: ebe6469472249cf41913415ed2afaf10, type: 3}
+    size: 8
+    parentTransform: {fileID: 0}
+  - tag: ManaBarrierEffect
+    prefab: {fileID: 1391214245747370168, guid: ce5c25dc54ba7274b87b672aee84440e, type: 3}
+    size: 2
+    parentTransform: {fileID: 0}
   prewarmBatchSize: 24
   prewarmFrameBudgetMs: 4

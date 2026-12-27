@@ -425,6 +425,11 @@ public class Module_SpawnObject : SkillModule
             // 4. Target Position
             // --------------------------------------------------------
 
+            if (obj.TryGetComponent<BulletRainZone>(out var rain))
+            {
+                rain.SetRadiusMultiplier(skill.Runtime.Spawn.BulletRainRadiusMultiplier);
+            }
+
             if (obj.TryGetComponent<ITargetableEffect>(
                     out var targetable))
             {

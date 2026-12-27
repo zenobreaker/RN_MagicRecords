@@ -119,6 +119,7 @@ public struct SpawnPointData
 public sealed class SpawnContext
 {
     public float SearchRadius;
+    public float BulletRainRadiusMultiplier = 1f;
 
     public int ChainCount;
 
