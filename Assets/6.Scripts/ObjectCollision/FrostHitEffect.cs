@@ -5,8 +5,9 @@ using UnityEngine;
 [RequireComponent(typeof(BaseProjectile))]
 public sealed class FrostHitEffect : MonoBehaviour
 {
-    private const string SlowEffectID = "Skill_FrostSlow";
-    private const string FreezeEffectID = "Skill_FrostFreeze";
+    // 빙결 속성 탄환과 같은 서리 단계를 공유합니다. 둔화가 1단계, 빙결이 2단계입니다.
+    public const string SlowEffectID = "Skill_FrostSlow";
+    public const string FreezeEffectID = "Skill_FrostFreeze";
 
     [Header("Slow")]
     [SerializeField] private SO_BaseEffect slowDefinition;
@@ -68,8 +69,7 @@ public sealed class FrostHitEffect : MonoBehaviour
     /// <summary>중심과의 수평 거리와 적 등급으로 빙결 대상을 가립니다.</summary>
     private bool CanFreeze(GameObject target)
     {
-        if (target.TryGetComponent<Enemy>(out var enemy) == false || enemy.Boss ||
-            enemy.GetGrade() == MonsterGrade.ELITE || enemy.GetGrade() == MonsterGrade.BOSS)
+        if (IsFreezableGrade(target) == false)
         {
             return false;
         }
@@ -77,5 +77,12 @@ public sealed class FrostHitEffect : MonoBehaviour
         Vector3 offset = target.transform.position - transform.position;
         offset.y = 0f;
         return offset.sqrMagnitude <= freezeRadius * freezeRadius;
+    }
+
+    /// <summary>엘리트와 보스를 제외한 적만 빙결됩니다.</summary>
+    public static bool IsFreezableGrade(GameObject target)
+    {
+        return target.TryGetComponent<Enemy>(out var enemy) && enemy.Boss == false &&
+            enemy.GetGrade() != MonsterGrade.ELITE && enemy.GetGrade() != MonsterGrade.BOSS;
     }
 }

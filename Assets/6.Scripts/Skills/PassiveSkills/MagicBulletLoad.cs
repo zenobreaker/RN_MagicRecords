@@ -5,10 +5,17 @@ public struct BulletData
 {
     public bool isCrit;
     public int recordMode;
+    public MagicElement element;
+    // 탄환 한 발을 구분하는 번호입니다. 여러 번 적중하는 공격이 같은 탄환 효과를 반복 적용하지 않게 합니다.
+    public int bulletId;
+    private static int nextBulletId;
+
     public BulletData(bool isCrit)
     {
         this.isCrit = isCrit;
         recordMode = 0;
+        element = MagicElement.None;
+        bulletId = ++nextBulletId;
     }
 }
 
@@ -120,6 +127,20 @@ public class Passive_MagicBulletLoad
             bool isCrit = currentBullet == 4 || currentBullet == 7;
             currentBullet = currentBullet % maxBullets;
             bullets.Enqueue(new BulletData(isCrit));
+        }
+
+        NotifyBulletChanged();
+    }
+
+    /// <summary>장전된 탄환을 순서와 치명타 여부를 유지한 채 지정한 속성으로 바꿉니다.</summary>
+    public void ConvertBullets(MagicElement element)
+    {
+        int count = bullets.Count;
+        for (int i = 0; i < count; i++)
+        {
+            BulletData bullet = bullets.Dequeue();
+            bullet.element = element;
+            bullets.Enqueue(bullet);
         }
 
         NotifyBulletChanged();

@@ -67,6 +67,7 @@ public class DamageData
     [NonSerialized] public bool IsSubAction;
     [NonSerialized] public bool SuppressRecordTriggers;
     [NonSerialized] public int SpecialBulletMode;
+    [NonSerialized] public IReadOnlyList<BulletData> MagicBullets;
     [NonSerialized] public bool CannotCrit;
     [NonSerialized] public IReadOnlyList<string> SkillTags;
 
@@ -139,6 +140,7 @@ public class DamageData
         clone.IsSubAction = IsSubAction;
         clone.SuppressRecordTriggers = SuppressRecordTriggers;
         clone.SpecialBulletMode = SpecialBulletMode;
+        clone.MagicBullets = MagicBullets;
         clone.CannotCrit = CannotCrit;
         clone.SkillTags = SkillTags;
         return clone;
@@ -293,6 +295,8 @@ public class DamageEvent
     public bool KilledTarget;
     public bool IsStatusEffectDamage;
     public int SpecialBulletMode;
+    // 이 피해에 소모된 탄환입니다. 탄환을 쓰지 않은 공격은 null입니다.
+    public IReadOnlyList<BulletData> MagicBullets;
     public IReadOnlyList<string> SkillTags;
 
     public float BaseDamage;

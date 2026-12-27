@@ -33,6 +33,8 @@ public class SO_SkillData : ScriptableObject
     public string skillDescription;
     [Tooltip("Keyword text or localization keys shown on the record card.")]
     public List<string> keywords = new();
+    [Tooltip("스킬의 원소 속성. 반응형 마력탄이 장전된 탄환을 이 속성으로 바꿉니다.")]
+    public MagicElement element;
     [Tooltip("미구현 스킬의 습득, 장착, 탐사 중 획득을 잠급니다. 구현 완료 후 해제하세요.")]
     public bool isDevelopmentLocked;
     public int learnableLevel;

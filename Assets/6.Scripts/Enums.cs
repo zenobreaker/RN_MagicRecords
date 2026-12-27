@@ -296,6 +296,17 @@ public enum RecordType
 }
 
 // 필터링을 위한 Enum (시트의 TargetFilter와 맞춤)
+/// <summary>스킬과 마법 탄환의 원소 속성입니다. 저장된 값이 바뀌지 않도록 새 속성은 뒤에 추가합니다.</summary>
+public enum MagicElement
+{
+    None = 0,
+    Fire,
+    Ice,
+    Lightning,
+    Dark,
+    Light,
+}
+
 public enum TargetFilterType
 {
     ALL,

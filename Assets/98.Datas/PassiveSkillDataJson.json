@@ -129,7 +129,12 @@
       "activation": "0",
       "class ": "shooter",
       "concept": "record",
-      "modules": []
+      "modules": [
+        {
+          "type": "RecordElementalBulletModule",
+          "json": "{\"tag\": \"원소\", \"reloadWhenEmpty\": 1, \"burn\": {\"asset\": \"Assets/10.ScriptableObjects/Effects/SO_Burn.asset\"}, \"burnDuration\": 6, \"burnAttackRatio\": 0.3, \"slow\": {\"asset\": \"Assets/10.ScriptableObjects/Effects/SO_Debuff_MoveSpeed.asset\"}, \"slowRate\": 0.4, \"slowDuration\": 3, \"freeze\": {\"asset\": \"Assets/10.ScriptableObjects/Effects/SO_Ice.asset\"}, \"freezeDuration\": 1.2, \"freezeVisualName\": \"FrozenEffect\", \"shock\": {\"asset\": \"Assets/10.ScriptableObjects/Effects/SO_Shock.asset\"}, \"shockDuration\": 5, \"shockDamageByStage\": [0.03, 0.05, 0.07], \"drainRatio\": 0.02, \"shield\": {\"asset\": \"Assets/10.ScriptableObjects/Effects/SO_Buff_Shield.asset\"}, \"shieldHealthRatio\": 0.05, \"shieldDuration\": 5, \"triggerTime\": 2}"
+        }
+      ]
     },
     {
       "id": "32",

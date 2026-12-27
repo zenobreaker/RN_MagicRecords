@@ -108,6 +108,7 @@ public abstract class BaseProjectile
         if (ConsumedBullets.Count > 0)
         {
             cachedDamageData.SpecialBulletMode = ConsumedBullets[0].recordMode;
+            cachedDamageData.MagicBullets = ConsumedBullets;
             if (cachedDamageData.SpecialBulletMode == 2)
             {
                 cachedDamageData.ignoreDefenseRate = Mathf.Clamp01(cachedDamageData.ignoreDefenseRate + 0.3f);

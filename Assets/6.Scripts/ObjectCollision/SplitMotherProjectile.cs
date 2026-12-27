@@ -59,7 +59,9 @@ public class SplitMotherProjectile
             SoundName = damageData.SoundName,
             impulseDirection = damageData.impulseDirection,
             csp = damageData.csp,
-            hitData = damageData.hitData?.Clone() ?? new HitData()
+            hitData = damageData.hitData?.Clone() ?? new HitData(),
+            // 자탄도 모탄이 소모한 탄환의 속성 효과를 이어받습니다.
+            MagicBullets = ConsumedBullets
         };
         if (childPushDistance > 0f)
         {

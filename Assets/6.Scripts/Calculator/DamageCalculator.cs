@@ -48,6 +48,7 @@ public static class DamageCalculator
         evt.IsSubAction = data.IsSubAction;
         evt.SuppressRecordTriggers = data.SuppressRecordTriggers;
         evt.SpecialBulletMode = data.SpecialBulletMode;
+        evt.MagicBullets = data.MagicBullets;
         evt.SkillTags = data.SkillTags;
         if (evt.IsBasicAttack)
         {

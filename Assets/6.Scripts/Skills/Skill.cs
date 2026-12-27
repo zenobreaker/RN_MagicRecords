@@ -52,6 +52,11 @@ public abstract class Skill
         get;
         private set;
     } = new List<string>();
+    public MagicElement Element
+    {
+        get;
+        private set;
+    }
 
     public Skill()
     {
@@ -72,6 +77,7 @@ public abstract class Skill
         LevelDatas = skillData.levelDatas;
         Keywords = skillData.keywords != null
             ? new List<string>(skillData.keywords) : new List<string>();
+        Element = skillData.element;
     }
 
     public virtual void SetLevel(int level)
