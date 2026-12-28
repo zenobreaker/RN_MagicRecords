@@ -68,8 +68,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 9999999999999
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 89083baa40d1e3e4db2a9dc760c91486, type: 2}
-  m_sharedMaterial: {fileID: -1060875758328996976, guid: 89083baa40d1e3e4db2a9dc760c91486, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: c414e1263a3ce124e9d2541e1483ebbd, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: cb0c052d0bbc80943a56417101faefb7, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -151,3 +151,41 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   critColor: {r: 0.6509434, g: 0.15298635, b: 0, a: 1}
+  riseDistance: 2.2
+  riseDuration: 0.35
+  riseCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.65
+      value: 0.62
+      inSlope: 1.9
+      outSlope: 1.9
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0.15
+      outSlope: 0.15
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  driftDistance: 0.3
+  driftDuration: 0.65
+  fadeDuration: 0.4
