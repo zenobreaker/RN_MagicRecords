@@ -30,6 +30,13 @@ public class SO_SkillEventHandler : ScriptableObject
         private set;
     }
 
+    /// <summary>현재 장전된 탄환입니다. 나중에 켜진 HUD도 탄환 속성을 표시할 수 있게 보관합니다.</summary>
+    public IReadOnlyCollection<BulletData> MagicBullets
+    {
+        get;
+        private set;
+    }
+
     #region EQUIP SKILL
     public void OnSetting_ActiveSkill(SkillSlot slot, ActiveSkill skill)
     {
@@ -83,6 +90,7 @@ public class SO_SkillEventHandler : ScriptableObject
 
     public void OnChangedBullets(Queue<BulletData> bullets)
     {
+        MagicBullets = bullets;
         MagicBulletCount = bullets == null ? 0 : bullets.Count;
         OnChangeBullets?.Invoke(bullets);
     }

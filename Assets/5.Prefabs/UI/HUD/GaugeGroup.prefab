@@ -594,6 +594,18 @@ MonoBehaviour:
   iconPrefab: {fileID: -3619536730123967769, guid: 56733c12d63631a47b2a9269184f632a, type: 3}
   maxVisibleIcons: 10
   countText: {fileID: 2505687241155286346}
+  elementIcon: {fileID: 21300000, guid: 1ca415d734b84277ac4e11dbbf304b99, type: 3}
+  elementColors:
+  - element: 1
+    color: {r: 1.0, g: 0.4157, b: 0.2392, a: 1}
+  - element: 2
+    color: {r: 0.302, g: 0.6392, b: 1.0, a: 1}
+  - element: 3
+    color: {r: 1.0, g: 0.851, b: 0.2392, a: 1}
+  - element: 4
+    color: {r: 0.6431, g: 0.3608, b: 1.0, a: 1}
+  - element: 5
+    color: {r: 1.0, g: 0.9843, b: 0.902, a: 1}
 --- !u!1 &7204849981224090654
 GameObject:
   m_ObjectHideFlags: 0
