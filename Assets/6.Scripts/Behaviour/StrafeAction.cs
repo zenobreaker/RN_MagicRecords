@@ -55,6 +55,11 @@ public partial class StrafeAction : Action
         {
             monsterAI = null;
         }
+        if (monsterAI != null && monsterAI.UsesGroupMovement)
+        {
+            // 무리 전투 중에는 AIController가 이동을 지시합니다.
+            return Status.Success;
+        }
         if (monsterAI != null && monsterAI.IsCombatMovementBlocked)
         {
             movement.SafeInvoke(value => value.SetDirection(Vector2.zero));
@@ -223,6 +228,12 @@ public partial class StrafeAction : Action
     // 💡 6. 노드가 끝날 때 멈춰주는 안전장치 추가!
     protected override void OnEnd()
     {
+        if (monsterAI != null && monsterAI.UsesGroupMovement)
+        {
+            changedStoppingDistance = false;
+            return;
+        }
+
         if (movement != null)
         {
             movement.SetDirection(Vector2.zero); // 다리 멈춰!

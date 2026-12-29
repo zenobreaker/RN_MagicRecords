@@ -24,7 +24,7 @@ MonoBehaviour:
   skillDescription: ""
   maxLevel: 1
   levelDatas: []
-  range: 3
+  range: 14
   manaCost: 0
   isConcurrentSkill: 0
   actionData:
@@ -132,8 +132,8 @@ MonoBehaviour:
         maxRectSize:
           x: 0.2
           y: 1.4
-        fanRadius: 3
-        fanAngle: 70
+        fanRadius: 15
+        fanAngle: 50
     - rid: 106
       type:
         class: "Module_MovementControl"
@@ -166,7 +166,7 @@ MonoBehaviour:
               y: 1
               z: 1
           ignoreDefenseRate: 0
-        objectName: "IceWave"
+        objectName: "SculptureIceWave"
         damageMultiplier: 1
         baseSpawnCount: 1
         baseAngleBetween: 0

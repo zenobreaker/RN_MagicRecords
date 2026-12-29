@@ -37,6 +37,12 @@ public partial class NavigateWithMovementAction : Action
         {
             monsterAI = null;
         }
+        if (monsterAI != null && monsterAI.UsesGroupMovement)
+        {
+            // 무리 전투 중에는 AIController가 이동을 지시합니다.
+            m_NavMeshAgent = null;
+            return Status.Success;
+        }
         if (monsterAI != null && monsterAI.IsCombatMovementBlocked)
         {
             Movement.Value.SetDirection(Vector2.zero);
@@ -146,6 +152,12 @@ public partial class NavigateWithMovementAction : Action
 
     protected override void OnEnd()
     {
+        if (monsterAI != null && monsterAI.UsesGroupMovement)
+        {
+            changedStoppingDistance = false;
+            return;
+        }
+
         if (Movement.Value != null)
         {
             Movement.Value.SetDirection(Vector2.zero);

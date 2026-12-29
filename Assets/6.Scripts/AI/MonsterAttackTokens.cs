@@ -11,6 +11,12 @@ internal sealed class MonsterAttackTokens
     private const float RushInterval = 3.5f;
     private static readonly ConditionalWeakTable<GameObject, MonsterAttackTokens> groups = new();
 
+    /// <summary>같은 대상을 둘러싸는 자리도 공격 권한과 함께 관리합니다.</summary>
+    public MonsterSurroundFormation Formation
+    {
+        get;
+    } = new();
+
     private readonly List<AIController> waiting = new();
     private AIController approaching;
     private readonly List<AIController> attacking = new(Capacity);

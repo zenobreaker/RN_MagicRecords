@@ -850,7 +850,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f53ae699252000c468663b062b072afd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  distance: 10
+  distance: 16
   angle: 60
   lostTime: 2
   layerMask:
@@ -1001,7 +1001,7 @@ MonoBehaviour:
       value: 0.6
     - type: 3
       ctype: 5
-      value: 3
+      value: 14
     skill:
       fileID: 11400000
       guid: "f63bac5ce12343a19901611fd43d22e7"

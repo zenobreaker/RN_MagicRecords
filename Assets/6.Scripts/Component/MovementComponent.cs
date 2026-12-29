@@ -38,6 +38,9 @@ public class MovementComponent : MonoBehaviour
         get;
         private set;
     }
+    private const float CombatTurnSpeed = 540f;
+    private float combatSpeedRatio = 1f;
+    private Vector3 combatFacing;
     private bool bRun = false;
     private bool bCanMove = true;
 
@@ -137,6 +140,17 @@ public class MovementComponent : MonoBehaviour
     {
         targetDirection = direction;
         bRun = isRunning;
+        combatSpeedRatio = 1f;
+        combatFacing = Vector3.zero;
+    }
+
+    /// <summary>무리 전투용 이동입니다. 대상을 바라본 채 느리게 옆이나 뒤로 움직일 수 있습니다.</summary>
+    public void SetCombatDirection(Vector2 direction, float speedRatio, Vector3 facing)
+    {
+        SetDirection(direction);
+        // 비켜 가는 힘이 약하면 그만큼 천천히 움직입니다.
+        combatSpeedRatio = Mathf.Clamp01(speedRatio * Mathf.Min(1f, direction.magnitude));
+        combatFacing = facing;
     }
 
     public void SetMoveSpeed(float speed)
@@ -188,7 +202,14 @@ public class MovementComponent : MonoBehaviour
         {
             speed *= status.GetStatusRatio(StatusType.MOVESPEED);
         }
+        speed *= combatSpeedRatio;
         Vector3 moveDir = Vector3.zero;
+        bool facesTarget = combatFacing.sqrMagnitude > 0.0001f;
+        if (facesTarget)
+        {
+            transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                Quaternion.LookRotation(combatFacing), CombatTurnSpeed * Time.deltaTime);
+        }
 
         if (targetDirection.magnitude > 1e-3f)
         {
@@ -200,7 +221,7 @@ public class MovementComponent : MonoBehaviour
             {
                 facing = playerInput.Facing;
             }
-            if (facing.sqrMagnitude > 0.000001f)
+            if (facesTarget == false && facing.sqrMagnitude > 0.000001f)
             {
                 transform.localRotation = Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.y));
             }

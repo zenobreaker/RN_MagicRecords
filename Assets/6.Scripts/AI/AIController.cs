@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Unity.Behavior;
 using UnityEngine;
+using UnityEngine.AI;
 
 public enum AICombatStyle
 {
@@ -19,6 +20,9 @@ public class AIController : MonoBehaviour
     [SerializeField, Min(0f)] private float monsterRecoveryDuration = 0.5f;
     [Tooltip("몬스터가 피격 반응을 마친 뒤 추격과 새 공격을 쉬는 시간입니다.")]
     [SerializeField, Min(0f)] private float hitRecoveryDuration = 0.5f;
+
+    [Header("Group Combat")]
+    [SerializeField] private MonsterGroupSettings groupSettings = new();
 
     [SerializeField] protected List<PatternEntry> patternEntries = new();
 
@@ -61,15 +65,21 @@ public class AIController : MonoBehaviour
     private bool usesAttackTokens;
     private MonsterAttackTokens attackTokens;
     private GameObject tokenTarget;
+    private MonsterGroupMovement groupMovement;
     private float fieldRange;
     private float approachDeadline;
     private const float ApproachTimeout = 2f;
     private const float ApproachMargin = 0.5f;
 
-    /// <summary>풀 반환 시 다음 개체에 공격 권한을 넘깁니다.</summary>
+    /// <summary>토큰을 쓰는 몬스터는 행동 트리 대신 무리 이동이 위치를 정합니다.</summary>
+    public bool UsesGroupMovement => attackTokens != null && groupMovement != null;
+
+    /// <summary>풀 반환 시 다음 개체에 공격 권한과 자리를 넘깁니다.</summary>
     private void OnDisable()
     {
         ReleaseAttackToken();
+        groupMovement?.Leave();
+        movement.SafeInvoke(value => value.SetDirection(Vector2.zero));
         attackTokens = null;
         tokenTarget = null;
     }
@@ -121,6 +131,10 @@ public class AIController : MonoBehaviour
         {
             waveRush = patternEntries.Find(entry => entry.slotName == "waveRush");
             usesAttackTokens = waveRush != null || patternEntries.Exists(entry => entry.requiresMeleeToken);
+            if (usesAttackTokens && movement != null && TryGetComponent<NavMeshAgent>(out var agent))
+            {
+                groupMovement = new MonsterGroupMovement(transform, movement, agent, groupSettings);
+            }
         }
         patternsInitialized = true;
 
@@ -212,6 +226,8 @@ public class AIController : MonoBehaviour
             DoAction();
         }
 
+        UpdateGroupMovement();
+
         if (IsMonsterAI || perception == null || aiBehaivour == null)
         {
             return;
@@ -227,6 +243,32 @@ public class AIController : MonoBehaviour
             GameObject target = perception.GetTarget();
             aiBehaivour.SetTarget(target);
         }
+    }
+
+    /// <summary>공격 차례인 개체는 접근시키고 나머지는 대상을 둘러싸 대기시킵니다.</summary>
+    private void UpdateGroupMovement()
+    {
+        if (UsesGroupMovement == false)
+        {
+            return;
+        }
+        if (context.Target == null || state == null || state.DeadMode)
+        {
+            groupMovement.Leave();
+            return;
+        }
+
+        bool attacking = approachDeadline > 0f;
+        // 원거리 공격은 자리에서 바로 쏠 수 있도록 사거리보다 조금 안쪽에 섭니다.
+        float radius = attacking || fieldRange <= defaultStopRange ? fieldRange : fieldRange - ApproachMargin;
+        groupMovement.Join(attackTokens.Formation, radius);
+        if (IsCombatMovementBlocked)
+        {
+            groupMovement.Hold();
+            return;
+        }
+
+        groupMovement.Tick(context.TargetPosition, radius, attacking);
     }
 
     private void ExecutePattern(PatternEntry patternEntry)
@@ -345,7 +387,8 @@ public class AIController : MonoBehaviour
                 fieldRange = range;
                 continue;
             }
-            if (inRange == false && (combatStyle == AICombatStyle.RANGE || distance > defaultStopRange + ApproachMargin))
+            float waitingRange = Mathf.Max(defaultStopRange, UsesGroupMovement ? groupMovement.SlotRadius : 0f);
+            if (inRange == false && (combatStyle == AICombatStyle.RANGE || distance > waitingRange + ApproachMargin))
             {
                 continue;
             }
