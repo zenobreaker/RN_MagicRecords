@@ -194,6 +194,7 @@ MonoBehaviour:
   aimDistance: 10.8
   aimTiming: 0
   manaCost: 100
+  recoveryTimeMultiplier: 0.75
   isConcurrentSkill: 0
   actionData:
     subStateName: Skill01
@@ -479,7 +480,7 @@ MonoBehaviour:
         useFireIntervalMultiplier: 0
         transitionType: 0
         targetPhaseIndex: 0
-        delayTime: 0.15
+        delayTime: 0.1125
         useCastRecoveryDelay: 1
     - rid: 9167119900000000217
       type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}

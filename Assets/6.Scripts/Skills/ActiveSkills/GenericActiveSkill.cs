@@ -204,6 +204,7 @@ public class GenericActiveSkill : ActiveSkill
 
     protected override void OnPhaseExited()
     {
+        EndRecoveryPlayback();
         if (executorForCast != null)
         {
             return;
@@ -296,6 +297,10 @@ public class GenericActiveSkill : ActiveSkill
         if (IsCurrentPhase(version) && HasPendingPhaseChange == false && Runtime.Cast.RecoveryDelayOverride >= 0f)
         {
             StartCastRecovery(true);
+        }
+        if (IsCurrentPhase(version) && HasPendingPhaseChange == false)
+        {
+            BeginRecoveryPlayback();
         }
     }
 

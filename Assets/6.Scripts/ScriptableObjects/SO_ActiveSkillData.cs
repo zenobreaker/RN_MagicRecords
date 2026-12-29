@@ -78,6 +78,8 @@ public class SO_ActiveSkillData : SO_SkillData
     public AimTiming aimTiming;
     [Min(0f), Tooltip("플레이어가 시전을 시작할 때 한 번 소비하는 마나입니다. 모든 스킬 레벨에 동일하게 적용합니다.")]
     public float manaCost;
+    [Range(0.1f, 1f), Tooltip("타격 판정이 나온 뒤 동작이 끝날 때까지 걸리는 시간의 배율입니다. 1이면 원래 애니메이션 길이, 0.75면 후딜레이가 25% 짧아집니다. 모듈에 적힌 지연 시간에는 적용하지 않습니다.")]
+    public float recoveryTimeMultiplier = 1f;
     //public float cooldown;
     //public float limitCooldown;
     //public float castingTime;

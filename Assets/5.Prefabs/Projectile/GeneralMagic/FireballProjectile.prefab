@@ -101,9 +101,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 224
   bombEffectName: 
-  impactSoundName: Explode_01
+  impactSoundName: 
   explosionObjectName: FireballExplosion
   explosionDamageMultiplier: 1
+  explosionSoundName: Fire_Explode
   explodeOnLifeEnd: 1
   groundLayer:
     serializedVersion: 2

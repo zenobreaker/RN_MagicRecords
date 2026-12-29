@@ -659,6 +659,29 @@ public abstract class ActiveSkill
         OnCastingCompleted?.Invoke(this);
     }
 
+    /// <summary>타격 판정이 나온 뒤의 남은 동작만 빠르게 재생해 후딜레이를 줄입니다. 선딜레이와 발사 시점은 바뀌지 않습니다.</summary>
+    protected void BeginRecoveryPlayback()
+    {
+        if (concurrentCast || AimSettings == null || AimSettings.recoveryTimeMultiplier >= 1f)
+        {
+            return;
+        }
+
+        float speed = 1f / Mathf.Max(0.1f, AimSettings.recoveryTimeMultiplier);
+        ownerCharacter.SafeInvoke(character => character.Visual).SafeInvoke(visual => visual.SetRecoverySpeedMultiplier(speed));
+    }
+
+    /// <summary>페이즈나 스킬이 끝나면 재생 속도를 원래대로 되돌립니다.</summary>
+    protected void EndRecoveryPlayback()
+    {
+        if (concurrentCast)
+        {
+            return;
+        }
+
+        ownerCharacter.SafeInvoke(character => character.Visual).SafeInvoke(visual => visual.SetRecoverySpeedMultiplier(1f));
+    }
+
     private void BeginSkillAction()
     {
         if (concurrentCast)

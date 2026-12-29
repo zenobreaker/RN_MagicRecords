@@ -48,6 +48,8 @@ public sealed class CharacterVisual : MonoBehaviour
     }
     private Character character; // 💡 상위 객체에 있는 논리 컴포넌트
     private float originAnimSpeed;
+    private float slowSpeedMultiplier = 1f;
+    private float recoverySpeedMultiplier = 1f;
     private readonly HashSet<int> supersededActionStates = new HashSet<int>();
     private string expectedActionState;
     private string expectedActionFullPath;
@@ -253,9 +255,22 @@ public sealed class CharacterVisual : MonoBehaviour
     // 💡 3. 애니메이션 배속 설정 (Slow 적용 시 호출)
     public void SetAnimationSpeedMultiplier(float multiplier)
     {
+        slowSpeedMultiplier = multiplier;
+        ApplyAnimatorSpeed();
+    }
+
+    /// <summary>공격 후딜레이 동안의 재생 배속을 설정합니다. 둔화와 역경직 배속에 곱해집니다.</summary>
+    public void SetRecoverySpeedMultiplier(float multiplier)
+    {
+        recoverySpeedMultiplier = multiplier;
+        ApplyAnimatorSpeed();
+    }
+
+    private void ApplyAnimatorSpeed()
+    {
         if (Animator != null)
         {
-            Animator.speed = originAnimSpeed * multiplier;
+            Animator.speed = originAnimSpeed * slowSpeedMultiplier * recoverySpeedMultiplier;
         }
     }
 

@@ -17,6 +17,7 @@ MonoBehaviour:
   skillDescription: skill_desc_fireball
   keywords:
   - "\uC6D0\uC18C"
+  - "\uC0AC\uCD9C"
   element: 1
   isDevelopmentLocked: 0
   learnableLevel: 1
@@ -320,7 +321,7 @@ MonoBehaviour:
         movementRepeatInterval: 0.1
         executeOncePerPhase: 0
         useFireIntervalMultiplier: 0
-        soundName: Whoosh
+        soundName: Fire_Cast
     - rid: 6191970691981508866
       type: {class: Module_CameraShake, ns: , asm: Assembly-CSharp}
       data:
@@ -342,7 +343,7 @@ MonoBehaviour:
         useFireIntervalMultiplier: 0
         transitionType: 2
         targetPhaseIndex: 0
-        delayTime: 0.4
+        delayTime: 0.3
         useCastRecoveryDelay: 0
     - rid: 6191970691981508868
       type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}

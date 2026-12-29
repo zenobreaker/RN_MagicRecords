@@ -193,6 +193,7 @@ MonoBehaviour:
   aimDistance: 24
   aimTiming: 3
   manaCost: 150
+  recoveryTimeMultiplier: 0.75
   isConcurrentSkill: 0
   actionData:
     subStateName: Combo_4
@@ -501,7 +502,7 @@ MonoBehaviour:
         useFireIntervalMultiplier: 0
         transitionType: 0
         targetPhaseIndex: 0
-        delayTime: 0.2
+        delayTime: 0.15
         useCastRecoveryDelay: 1
     - rid: 6191970669643956421
       type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}

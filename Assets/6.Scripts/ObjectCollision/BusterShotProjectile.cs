@@ -15,6 +15,8 @@ public class BusterShotProjectile
     [SerializeField] private string explosionObjectName = "BusterShotExplosion";
     [Tooltip("폭발 전체 데미지 배율. 첫 피해/지속 피해 배율은 BusterShotExplosion에서 정한다.")]
     [SerializeField] private float explosionDamageMultiplier = 1f;
+    [Tooltip("폭발할 때 재생할 효과음. 적중과 사거리 끝 폭발에 모두 적용하며, 비워 두면 재생하지 않는다.")]
+    [SerializeField] private string explosionSoundName = "";
     [Tooltip("사거리 끝에 도달해도 폭발한다.")]
     [SerializeField] private bool explodeOnLifeEnd = true;   // 수명(사거리)이 다해도 폭발
     [Tooltip("폭발 위치를 바닥으로 내리기 위한 레이어")]
@@ -146,6 +148,7 @@ public class BusterShotProjectile
         }
 
         hasExploded = true;
+        SoundManager.Instance.SafeInvoke(v => v.PlaySFX(explosionSoundName));
 
         Vector3 groundPoint = FindGroundPoint(position);
         Quaternion rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);

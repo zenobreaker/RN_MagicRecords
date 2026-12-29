@@ -17,6 +17,7 @@ MonoBehaviour:
   skillDescription: skill_desc_icerocket
   keywords:
   - "\uC6D0\uC18C"
+  - "\uC0AC\uCD9C"
   element: 2
   isDevelopmentLocked: 0
   learnableLevel: 1
@@ -342,7 +343,7 @@ MonoBehaviour:
         useFireIntervalMultiplier: 0
         transitionType: 2
         targetPhaseIndex: 0
-        delayTime: 0.4
+        delayTime: 0.3
         useCastRecoveryDelay: 0
     - rid: 6191970691981508876
       type: {class: Module_SetAnimParam, ns: , asm: Assembly-CSharp}
