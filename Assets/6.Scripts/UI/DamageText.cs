@@ -126,6 +126,10 @@ public class DamageText : MonoBehaviour
         {
             colorTag = Constants.POISON_DMG_COLOR;
         }
+        else if (evt.hitData.DamageType == DamageType.DOT_HATERD)
+        {
+            colorTag = Constants.HATRED_DMG_COLOR;
+        }
 
         // 추가 피해처럼 따로 표시하는 숫자는 지정한 색을 우선합니다.
         if (string.IsNullOrEmpty(colorOverride) == false)
