@@ -827,8 +827,8 @@ public class UIManager : Singleton<UIManager>
     //--------------------------------------------------------------------------
     // Damage Text
     //--------------------------------------------------------------------------
-    public void DrawDamageText(Vector3 pos, float value, DamageEvent damageEvent)
+    public void DrawDamageText(Vector3 pos, float value, DamageEvent damageEvent, string colorOverride = null)
     {
-        DamageTextPooler.Instance.SafeInvoke(v => v.ShowDamage(pos, value, damageEvent));
+        DamageTextPooler.Instance.SafeInvoke(v => v.ShowDamage(pos, value, damageEvent, colorOverride));
     }
 }

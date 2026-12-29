@@ -75,12 +75,14 @@ public static class DamageCalculator
         }
 
         // 잃은 체력 비례 데미지
+        float missingHPDamage = 0.0f;
         if (damageEvent.MissingHPRatio > 0.0f)
         {
             float mx = status.GetMaxHP();
             float curhp = status.GetCurrentHP();
             float missingHP = mx - curhp;
-            resultDamage += missingHP * damageEvent.MissingHPRatio;
+            missingHPDamage = missingHP * damageEvent.MissingHPRatio;
+            resultDamage += missingHPDamage;
         }
 
         // 최대 체력 비례 데미지
@@ -88,6 +90,9 @@ public static class DamageCalculator
         {
             resultDamage += status.GetMaxHP() * damageEvent.MaxHPRatio;
         }
+
+        // 이후의 방어력과 증감 배율은 모든 피해에 똑같이 곱해지므로 비율은 그대로 유지됩니다.
+        damageEvent.MissingHPDamageShare = resultDamage > 0.0f ? missingHPDamage / resultDamage : 0.0f;
 
         // 방어 무시
         if (damageEvent.IgnoreDefenseRate > 0f)

@@ -317,6 +317,7 @@ public class DamageEvent
     //TODO : 잃은 체력 비례 데미지의 대한 상한 조건이 서로 상이할 경우 사용
     //public List<MissingHPDamageModifier> MissingHPModifiers { get; } = new List<MissingHPDamageModifier>();
     public float MissingHPRatio; // 잃은 체력 비례 데미지
+    public float MissingHPDamageShare; // 최종 피해 중 잃은 체력 비례 데미지가 차지하는 비율(표시용)
     public float IgnoreDefenseRate;  // 방어력 무시 데미지
     public float MaxHPRatio; // 최대 체력 비례 데미지
     public float DamageAmp;

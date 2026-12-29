@@ -5,6 +5,8 @@ public class DamageHandleComponent : MonoBehaviour
 {
     public Action OnDamaged;
     [SerializeField] private float dmgFontOffsetY = 1.5f;
+    [Tooltip("잃은 체력 비례 추가 피해 숫자를 기본 피해 숫자보다 위에 띄우는 높이")]
+    [SerializeField] private float missingHPFontOffsetY = 1.5f;
 
     private Character character;
     private HealthPointComponent health;
@@ -103,9 +105,20 @@ public class DamageHandleComponent : MonoBehaviour
         return true;
     }
 
+    /// <summary>잃은 체력 비례 추가 피해는 따로 떼어 보라색 숫자로 보여 줍니다. 두 숫자의 합은 실제 피해와 같습니다.</summary>
     private void ShowDamageText(float value, DamageEvent damageEvent)
     {
         Vector3 pos = transform.position + Vector3.up * dmgFontOffsetY;
-        UIManager.Instance.SafeInvoke(v => v.DrawDamageText(pos, value, damageEvent));
+        int baseDamage = Mathf.RoundToInt(value * (1f - damageEvent.MissingHPDamageShare));
+        int bonusDamage = Mathf.RoundToInt(value) - baseDamage;
+        if (bonusDamage <= 0)
+        {
+            UIManager.Instance.SafeInvoke(v => v.DrawDamageText(pos, value, damageEvent));
+            return;
+        }
+
+        Vector3 bonusPos = pos + Vector3.up * missingHPFontOffsetY;
+        UIManager.Instance.SafeInvoke(v => v.DrawDamageText(pos, baseDamage, damageEvent));
+        UIManager.Instance.SafeInvoke(v => v.DrawDamageText(bonusPos, bonusDamage, damageEvent, Constants.MISSING_HP_DMG_COLOR));
     }
 }

@@ -22,7 +22,7 @@ public class DamageTextPooler : Singleton<DamageTextPooler>
         }
     }
 
-    public void ShowDamage(Vector3 worldPos, float damage, DamageEvent damgeEvent)
+    public void ShowDamage(Vector3 worldPos, float damage, DamageEvent damgeEvent, string colorOverride = null)
     {
         // 1. 현재 인덱스의 텍스트를 가져옵니다. (사용 중이든 아니든 무조건 가져옵니다)
         DamageText dt = textPools[currentIndex];
@@ -36,7 +36,7 @@ public class DamageTextPooler : Singleton<DamageTextPooler>
         // 4. 값 세팅 및 켜기
         Vector3 finalPos = worldPos + jitter;
         dt.gameObject.SetActive(true);
-        dt.DrawDamage(finalPos, damage, damgeEvent);
+        dt.DrawDamage(finalPos, damage, damgeEvent, colorOverride);
 
         // 5. 다음 인덱스로 이동 (끝에 도달하면 다시 0번으로 돌아갑니다)
         currentIndex = (currentIndex + 1) % poolSize;

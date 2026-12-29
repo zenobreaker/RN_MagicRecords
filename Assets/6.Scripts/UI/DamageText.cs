@@ -98,7 +98,7 @@ public class DamageText : MonoBehaviour
         Play(position);
     }
 
-    public void DrawDamage(Vector3 position, float value, DamageEvent evt)
+    public void DrawDamage(Vector3 position, float value, DamageEvent evt, string colorOverride = null)
     {
         if (text == null)
         {
@@ -125,6 +125,12 @@ public class DamageText : MonoBehaviour
         else if (evt.hitData.DamageType == DamageType.DOT_POISON)
         {
             colorTag = Constants.POISON_DMG_COLOR;
+        }
+
+        // 추가 피해처럼 따로 표시하는 숫자는 지정한 색을 우선합니다.
+        if (string.IsNullOrEmpty(colorOverride) == false)
+        {
+            colorTag = colorOverride;
         }
 
         text.text = $"<color=#{colorTag}>{finalValue}</color>";
