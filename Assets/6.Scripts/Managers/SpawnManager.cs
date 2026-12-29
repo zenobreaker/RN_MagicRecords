@@ -47,6 +47,13 @@ public sealed class SpawnManager : MonoBehaviour
         }
     }
 
+    /// <summary>이번 스테이지에서 마지막으로 처치한 보스</summary>
+    public Enemy LastDefeatedBoss
+    {
+        get;
+        private set;
+    }
+
     private void Awake()
     {
         if (soPlayerObject != null)
@@ -268,6 +275,7 @@ public sealed class SpawnManager : MonoBehaviour
             }
         }
 
+        LastDefeatedBoss = null;
         spawnedPlayers.Clear();
         spawnedEnemies.Clear();
     }
@@ -289,6 +297,10 @@ public sealed class SpawnManager : MonoBehaviour
     private void OnEnemyDead(Character enemy)
     {
         spawnedEnemies.Remove(enemy);
+        if (enemy is Enemy defeated && defeated.Boss)
+        {
+            LastDefeatedBoss = defeated;
+        }
 
         if (spawnedEnemies.Count == 0)
         {

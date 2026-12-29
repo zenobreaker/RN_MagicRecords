@@ -11,6 +11,7 @@ public struct StageResult
     public bool IsPlayerDead;
     public bool IsExploreFinished;
     public int ClearedWave;
+    public Enemy DefeatedBoss;
 }
 
 
@@ -224,7 +225,8 @@ public sealed class StageManager : MonoBehaviour
             {
                 IsSuccess = (isPlayerDead == false),
                 IsPlayerDead = isPlayerDead,
-                ClearedWave = currentWave - 1
+                ClearedWave = currentWave - 1,
+                DefeatedBoss = spawnManager.LastDefeatedBoss
             };
         }
         catch (OperationCanceledException)

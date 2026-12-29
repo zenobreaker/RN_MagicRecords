@@ -553,6 +553,12 @@ public sealed class SkillComponent : ActionComponent
             return false;
         }
 
+        // 죽기 직전에 눌러 둔 공격이 사망 동작을 끊고 실행되지 않게 합니다.
+        if (rootObject != null && rootObject.TryGetComponent<StateComponent>(out var ownerState) && ownerState.DeadMode)
+        {
+            return false;
+        }
+
         if (slotName != nameof(SkillSlot.SubAction))
         {
             return true;

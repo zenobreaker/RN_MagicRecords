@@ -1,5 +1,7 @@
-﻿using System;
+﻿using Cysharp.Threading.Tasks;
+using System;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -266,7 +268,8 @@ public class AppManager
 
     #region Explore
 
-    public void HandleStageResult(StageResult result)
+    /// <summary>결과를 먼저 저장하고, 종료 연출이 끝난 뒤 결과 UI나 보상 UI를 엽니다.</summary>
+    public async UniTask HandleStageResultAsync(StageResult result, CancellationToken token)
     {
         if (exploreManager == null)
         {
@@ -284,6 +287,7 @@ public class AppManager
             }
 
             SaveIfDirty();
+            await PlayStageEndingAsync(result, token);
             if (result.IsSuccess)
             {
                 MoveToNextNodeScene();
@@ -312,6 +316,10 @@ public class AppManager
         {
             exploreManager.InvalidateRunAfterDefeat();
         }
+
+        // 연출 도중 게임을 꺼도 승패가 바뀌지 않도록 먼저 저장합니다.
+        SaveIfDirty();
+        await PlayStageEndingAsync(result, token);
 
         if (exploreManager.RunStatus == RunStatus.ChapterCleared)
         {
@@ -346,6 +354,17 @@ public class AppManager
 
         // 4. 저장
         SaveIfDirty();
+    }
+
+
+    /// <summary>스테이지 씬에 배치된 종료 연출이 있으면 재생합니다.</summary>
+    private async UniTask PlayStageEndingAsync(StageResult result, CancellationToken token)
+    {
+        var ending = FindFirstObjectByType<StageEndingSequence>();
+        if (ending != null)
+        {
+            await ending.PlayAsync(result, token);
+        }
     }
 
 

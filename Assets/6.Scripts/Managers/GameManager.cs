@@ -124,7 +124,7 @@ public class GameManager
                 EnterStage(stageManager.CurrentStageInfo);
                 return;
             }
-            AppManager.Instance.HandleStageResult(result);
+            await AppManager.Instance.HandleStageResultAsync(result, token);
         }
         catch (OperationCanceledException error)
         {

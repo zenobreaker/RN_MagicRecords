@@ -42,6 +42,17 @@ public class Player
         combatInputEnabled = enabled;
     }
 
+    private bool isStageEnding;
+
+    /// <summary>종료 연출 동안 조작과 피해를 막고, 사망한 모습이 결과창까지 남도록 합니다.</summary>
+    public void LockForStageEnding()
+    {
+        isStageEnding = true;
+        SetCombatInputEnabled(false);
+        GetComponent<MovementComponent>().SafeInvoke(movement => movement.Stop());
+        CancelInvoke(nameof(Dead));
+    }
+
 
     private int jobID;
     public int JobID
@@ -358,6 +369,11 @@ public class Player
 
     protected override bool CanReceiveDamage(DamageEvent damageEvent)
     {
+        if (isStageEnding)
+        {
+            return false;
+        }
+
         // Existing direct-hit evade rule does not suppress ongoing DOT damage.
         if (damageEvent.IsDOTEffect() == false && state != null && state.EvadeMode &&
             (skill == null || skill.AllowsDefensiveBenefits))
@@ -377,6 +393,7 @@ public class Player
             collider.enabled = false;
         }
 
+        SetCombatInputEnabled(false);
         Invoke(nameof(Dead), 1f);
         visual.SafeInvoke(v => v.PlayDeadAnimation());
     }

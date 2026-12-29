@@ -342,6 +342,11 @@ public class UIManager : Singleton<UIManager>
             return;
         }
 
+        if (StageEndingSequence.IsPlaying)
+        {
+            return;
+        }
+
         if (lastCancelFrame == Time.frameCount)
         {
             return;
@@ -688,7 +693,7 @@ public class UIManager : Singleton<UIManager>
 
     public void OpenPausePopUp()
     {
-        if (IsInGame())
+        if (IsInGame() && StageEndingSequence.IsPlaying == false)
         {
             var ui = OpenUI<UIPopUpPause>(true); // 일시정지도 팝업
         }

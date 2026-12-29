@@ -180,6 +180,18 @@ public class Enemy
         Invoke(nameof(Dead), 2f);
     }
 
+    /// <summary>처치 연출이 끝날 때까지 쓰러진 모습을 유지합니다.</summary>
+    public void HoldBodyForEnding()
+    {
+        CancelInvoke(nameof(Dead));
+    }
+
+    /// <summary>처치 연출이 끝난 개체를 기존 사망 처리로 풀에 반환합니다.</summary>
+    public void ReleaseBodyAfterEnding()
+    {
+        Dead();
+    }
+
     public bool KillForCheat()
     {
         if (isActiveAndEnabled == false || healthPoint == null || healthPoint.Dead ||
