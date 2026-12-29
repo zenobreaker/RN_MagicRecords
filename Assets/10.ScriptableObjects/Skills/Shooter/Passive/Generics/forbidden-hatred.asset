@@ -57,8 +57,13 @@ MonoBehaviour:
     version: 2
     RefIds:
     - rid: 9167119419310342258
-      type: {class: Module_Passive_DamagePerDebuff, ns: , asm: Assembly-CSharp}
+      type: {class: Module_Passive_HatredOnCursedTarget, ns: , asm: Assembly-CSharp}
       data:
         triggerTime: 4
-        damageAmpPerEffect: 0.1
-        damageAmpPerLevel: 0
+        cooldownByLevel:
+        - 12
+        - 10
+        - 8
+        fallbackCooldown: 12
+        duration: 4
+        attackRatio: 0.2
