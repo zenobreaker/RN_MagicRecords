@@ -58,6 +58,8 @@ public class Character
 
     // 슬로우 관리를 위한 토큰 (코루틴 대체)
     private CancellationTokenSource slowCts;
+    private CancellationTokenSource hitStopCts;
+    private float nextHitStopTime;
 
     #region ACTION
     public event Action<ActionData, Character> OnAttackExecuted;
@@ -124,7 +126,13 @@ public class Character
         {
             slowCts.Cancel();
             slowCts.Dispose();
+            slowCts = null;
         }
+
+        // 풀에서 다시 꺼낸 개체가 이전 둔화와 역경직을 이어받지 않게 합니다.
+        CancelHitStop();
+        nextHitStopTime = 0f;
+        ResetSpeed();
     }
 
     public virtual void End_Damaged()
@@ -316,20 +324,55 @@ public class Character
         MovableStopper.Instance.Regist(this);
     }
 
+    /// <summary>이 캐릭터만 역경직합니다. 최소 간격 안의 요청은 강제 적용이 아니면 무시합니다.</summary>
+    public bool TryApplyHitStop(int frame, float minimumInterval, bool ignoreInterval = false)
+    {
+        if (frame < 1 || isActiveAndEnabled == false || (ignoreInterval == false && Time.time < nextHitStopTime))
+        {
+            return false;
+        }
+
+        nextHitStopTime = Time.time + Mathf.Max(0f, minimumInterval);
+        CancelHitStop();
+        hitStopCts = new CancellationTokenSource();
+        Start_FrameDelay(frame, hitStopCts.Token).Forget();
+        return true;
+    }
+
+    private void CancelHitStop()
+    {
+        if (hitStopCts != null)
+        {
+            hitStopCts.Cancel();
+            hitStopCts.Dispose();
+            hitStopCts = null;
+        }
+
+        visual.SafeInvoke(component => component.SetHitStopped(false));
+    }
+
     // 역경직(HitStop) 로직도 UniTask로 깔끔하게 변경
     public async UniTask Start_FrameDelay(int frame, CancellationToken token)
     {
         // 정지
-        visual?.SetAnimationSpeedMultiplier(0.0f);
+        visual.SafeInvoke(component => component.SetHitStopped(true));
 
-        // 지정된 물리 프레임만큼 대기
-        for (int i = 0; i < frame; i++)
+        try
         {
-            await UniTask.WaitForFixedUpdate();
+            // 지정된 물리 프레임만큼 대기
+            for (int i = 0; i < frame; i++)
+            {
+                await UniTask.WaitForFixedUpdate(token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // 취소한 쪽이 새 역경직을 시작하거나 배속을 복구합니다.
+            return;
         }
 
         // 복구
-        ResetSpeed();
+        visual.SafeInvoke(component => component.SetHitStopped(false));
     }
     #endregion
 

@@ -84,6 +84,17 @@ public class DamageHandleComponent : MonoBehaviour
             MovableCameraShaker.Instance.SafeInvoke(shaker => shaker.PlayHitImpulse(strongHit));
         }
         damageEvent.KilledTarget = previousHealth > 0f && health.GetCurrentHP <= 0f;
+        if (previousHealth > health.GetCurrentHP && character is Enemy hitEnemy &&
+            attacker != null && attacker.GetComponent<Player>() != null)
+        {
+            MovableStopper.Instance.SafeInvoke(stopper => stopper.PlayHitStop(hitEnemy, damageEvent));
+            if (damageEvent.KilledTarget == false && TryGetComponent<StateComponent>(out var state) &&
+                state.ApplyBreakDamage(damageEvent, attacker, attackerStatus))
+            {
+                MovableStopper.Instance.SafeInvoke(stopper => stopper.PlayBreakStop(hitEnemy));
+                MovableCameraShaker.Instance.SafeInvoke(shaker => shaker.PlayHitImpulse(true));
+            }
+        }
         if (attacker != null && attacker.TryGetComponent<ManaComponent>(out var mana))
         {
             mana.RecoverOnHit(damageEvent, previousHealth - health.GetCurrentHP, gameObject);

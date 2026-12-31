@@ -15,6 +15,8 @@ public class Module_MagicBulletConsum : SkillModule
     public BulletEffectApplyMode applyMode = BulletEffectApplyMode.FirstAttackOnly;
     [Tooltip("마지막 평타 마탄 사용 패시브를 보유했을 때만 소비합니다.")]
     public bool requireLastAttackPassive;
+    [Tooltip("탄창을 거의 모두 쓰는 스킬이 항상 치명타가 되지 않도록 치명타 탄환의 확정 치명타를 무시합니다. 치명타 확률은 그대로 적용합니다.")]
+    public bool ignoreGuaranteedCritical;
 
     public Module_MagicBulletConsum()
     {
@@ -44,11 +46,12 @@ public class Module_MagicBulletConsum : SkillModule
                 return;
             }
 
-            skill.Runtime.Combat.ConsumeMagicBulletsForPhase(provider, maxConsumeCount, applyMode, skill.PhaseVersion);
+            skill.Runtime.Combat.ConsumeMagicBulletsForPhase(provider, maxConsumeCount, applyMode,
+                skill.PhaseVersion, ignoreGuaranteedCritical);
         }
         else
         {
-            skill.Runtime.Combat.ConsumeMagicBullets(provider, maxConsumeCount, applyMode);
+            skill.Runtime.Combat.ConsumeMagicBullets(provider, maxConsumeCount, applyMode, ignoreGuaranteedCritical);
         }
     }
 }

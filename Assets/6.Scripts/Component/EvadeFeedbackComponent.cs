@@ -40,6 +40,11 @@ public class EvadeFeedbackComponent : MonoBehaviour
     [SerializeField, Min(0f)] private float flashSize = 3.2f;
     [SerializeField] private float flashHeight = 1f;
 
+    [Header("Just Evade Flash")]
+    [SerializeField, ColorUsage(true, true)] private Color justFlashTintColor = new Color(2.4f, 1.5f, 0.3f, 1f);
+    [Tooltip("저스트 회피 섬광의 크기 배율")]
+    [SerializeField, Min(1f)] private float justFlashScale = 1.5f;
+
     [Header("Timing")]
     [Tooltip("한 번의 회피로 여러 공격을 피해도 연출이 겹치지 않게 하는 최소 간격(초)")]
     [SerializeField, Min(0f)] private float minimumInterval = 0.3f;
@@ -79,6 +84,7 @@ public class EvadeFeedbackComponent : MonoBehaviour
     private float nextPlayTime;
     private float flashAge;
     private bool isFlashing;
+    private bool isJustFlash;
     private Vector3 flashPosition;
 
     private void Awake()
@@ -102,6 +108,7 @@ public class EvadeFeedbackComponent : MonoBehaviour
         if (player != null)
         {
             player.OnAttackEvaded += Play;
+            player.OnJustEvaded += PlayJustEvade;
         }
         if (skill != null)
         {
@@ -114,6 +121,7 @@ public class EvadeFeedbackComponent : MonoBehaviour
         if (player != null)
         {
             player.OnAttackEvaded -= Play;
+            player.OnJustEvaded -= PlayJustEvade;
         }
         if (skill != null)
         {
@@ -158,7 +166,22 @@ public class EvadeFeedbackComponent : MonoBehaviour
             return;
         }
 
+        StartFeedback(false);
+    }
+
+    /// <summary>직전 회피 연출과 간격이 겹쳐도 금색 섬광으로 저스트 회피 성공을 구분해 보여 줍니다.</summary>
+    private void PlayJustEvade()
+    {
+        if (isActiveAndEnabled)
+        {
+            StartFeedback(true);
+        }
+    }
+
+    private void StartFeedback(bool isJustEvade)
+    {
         nextPlayTime = Time.time + minimumInterval;
+        isJustFlash = isJustEvade;
         SoundManager.Instance.SafeInvoke(manager => manager.PlaySFX(soundName));
 
         isFlashing = true;
@@ -332,16 +355,18 @@ public class EvadeFeedbackComponent : MonoBehaviour
         float remaining = 1f - progress;
         float ease = 1f - remaining * remaining;
 
-        DrawFlashMesh(MuzzleFlashMeshes.Quad, billboard, flashSize * Mathf.Lerp(0.3f, 1f, ease), ModeRing, remaining);
-        DrawFlashMesh(MuzzleFlashMeshes.Star, billboard, flashSize * 0.7f * remaining, ModeStar, remaining);
-        DrawFlashMesh(MuzzleFlashMeshes.Quad, billboard, flashSize * 0.6f, ModeGlow, remaining * remaining);
+        float size = isJustFlash ? flashSize * justFlashScale : flashSize;
+
+        DrawFlashMesh(MuzzleFlashMeshes.Quad, billboard, size * Mathf.Lerp(0.3f, 1f, ease), ModeRing, remaining);
+        DrawFlashMesh(MuzzleFlashMeshes.Star, billboard, size * 0.7f * remaining, ModeStar, remaining);
+        DrawFlashMesh(MuzzleFlashMeshes.Quad, billboard, size * 0.6f, ModeGlow, remaining * remaining);
     }
 
     private void DrawFlashMesh(Mesh mesh, Quaternion rotation, float size, float mode, float alpha)
     {
         block.Clear();
         block.SetColor(CoreColorId, flashCoreColor);
-        block.SetColor(TintColorId, flashTintColor);
+        block.SetColor(TintColorId, isJustFlash ? justFlashTintColor : flashTintColor);
         block.SetFloat(ModeId, mode);
         block.SetFloat(AlphaId, alpha);
         Graphics.RenderMesh(CreateRenderParams(flashMaterial), mesh, 0,

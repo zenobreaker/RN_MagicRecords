@@ -60,6 +60,7 @@ public class SplitMotherProjectile
             impulseDirection = damageData.impulseDirection,
             csp = damageData.csp,
             hitData = damageData.hitData?.Clone() ?? new HitData(),
+            IsJustEvadeCounter = damageData.IsJustEvadeCounter,
             // 자탄도 모탄이 소모한 탄환의 속성 효과를 이어받습니다.
             MagicBullets = ConsumedBullets
         };

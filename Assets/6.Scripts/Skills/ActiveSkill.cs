@@ -379,6 +379,7 @@ public abstract class ActiveSkill
         DamageData snapshot = source != null ? source.Clone() : new DamageData();
         snapshot.IsBasicAttack = IsBasicAttack;
         snapshot.IsSubAction = IsSubAction;
+        snapshot.IsJustEvadeCounter = Runtime?.Combat != null && Runtime.Combat.IsJustEvadeCounter;
         snapshot.SkillTags = Keywords;
         return snapshot;
     }
@@ -607,6 +608,11 @@ public abstract class ActiveSkill
             ps?.BroadcastOnSkillCast(evt, this.Runtime);
         }
 
+        if (IsBasicAttack == false && IsSubAction == false && SpawnsDamageObject())
+        {
+            JustEvadeEffect.ConsumeForCast(ownerCharacter, Runtime);
+        }
+
         isWaitingForRelease = false;
         ReleasedDuringCast = false;
         chargeStartTime = null;
@@ -636,6 +642,34 @@ public abstract class ActiveSkill
         // 사용이 성립한 시점에만 충전하며 탄환 생성이나 후속 페이즈에서는 중복 지급하지 않습니다.
         ownerCharacter.SafeInvoke(character => character.GetComponent<GuideDrone>())
             .SafeInvoke(drone => drone.OnSkillUsed(this));
+    }
+
+    /// <summary>
+    /// 이번 시전에서 바로 피해를 주는 스킬인지 구분합니다. 보호막 스킬과,
+    /// 소환 내내 강화가 남는 어시스트 웨폰은 한 번짜리 강화 버프를 소모하지 않습니다.
+    /// </summary>
+    private bool SpawnsDamageObject()
+    {
+        foreach (PhaseSkill phase in phaseList)
+        {
+            if (phase?.modules != null && phase.modules.Exists(module => module is Module_SpawnObject spawn &&
+                spawn.spawnObj.SafeInvoke(prefab => prefab.GetComponent<AssistDrone>() != null) == false))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>레코드와 능력치가 반영된 재사용 시간의 기본값 대비 비율입니다.</summary>
+    public float CooldownRatio
+    {
+        get
+        {
+            float baseCooldown = LevelDatas != null && LevelDatas.Count > 0 ? LevelDatas[GetSkillLevel()].cooldown : 0f;
+            return baseCooldown > 0f ? maxCooldown / baseCooldown : 1f;
+        }
     }
 
     protected virtual void PrepareCasting()

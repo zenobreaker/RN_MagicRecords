@@ -12,6 +12,8 @@ public class HealthPointComponent : MonoBehaviour
     [SerializeField] private string uiEnemyName = "EnemyHealthbar";
     [SerializeField] private float speed = 2.0f;
     [SerializeField] private float hideTime = 3.0f;
+    [SerializeField] private Color breakGaugeColor = new Color(1f, 0.72f, 0.2f, 1f);
+    [SerializeField] private Color brokenGaugeColor = new Color(0.45f, 0.95f, 1f, 1f);
 
     [Header("HUD Hanlder")]
     [SerializeField] private SO_HUDHandler handler;
@@ -19,6 +21,7 @@ public class HealthPointComponent : MonoBehaviour
 
     private Image hpGauge;
     private Image delayGauge;
+    private Image breakGauge;
     private Canvas uiEnemyCanvas;
     private Character ownerChar;
 
@@ -98,6 +101,28 @@ public class HealthPointComponent : MonoBehaviour
             Transform delay = uiEnemyCanvas.transform.FindChildByName("Image_Foreground_Delay");
             hpGauge = gauge.GetComponent<Image>();
             delayGauge = delay.GetComponent<Image>();
+            breakGauge = uiEnemyCanvas.transform.FindChildByName("Image_Break")
+                .SafeInvoke(value => value.GetComponent<Image>());
+            breakGauge.SafeInvoke(value => value.transform.parent.gameObject.SetActive(false));
+        }
+    }
+
+    /// <summary>엘리트의 머리 위 체력바 아래에 브레이크 게이지를 표시합니다. 일반 몬스터는 숨긴 상태를 유지합니다.</summary>
+    public void SetBreakGauge(float ratio, bool isBroken)
+    {
+        if (breakGauge == null)
+        {
+            return;
+        }
+
+        breakGauge.transform.parent.gameObject.SetActive(true);
+        breakGauge.fillAmount = ratio;
+        breakGauge.color = isBroken ? brokenGaugeColor : breakGaugeColor;
+        if (isBroken)
+        {
+            isShow = true;
+            currentHideTime = hideTime;
+            uiEnemyCanvas.SafeInvoke(canvas => canvas.gameObject.SetActive(true));
         }
     }
 
@@ -161,6 +186,7 @@ public class HealthPointComponent : MonoBehaviour
         currentHideTime = 0f;
         hpGauge.SafeInvoke(gauge => gauge.fillAmount = 1f);
         delayGauge.SafeInvoke(gauge => gauge.fillAmount = 1f);
+        breakGauge.SafeInvoke(gauge => gauge.transform.parent.gameObject.SetActive(false));
         uiEnemyCanvas.SafeInvoke(canvas => canvas.gameObject.SetActive(false));
     }
 

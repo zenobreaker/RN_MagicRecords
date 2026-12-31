@@ -99,6 +99,25 @@ public class AIController : MonoBehaviour
         aiBehaivour.SafeInvoke(ai => ai.SetTarget(target));
     }
 
+    /// <summary>체력과 관계없이 후반 패턴 순서로 전환합니다. 풀에서 재등장하면 기본 순서로 돌아갑니다.</summary>
+    public void SwitchToLatePatterns()
+    {
+        if (latePatternOrder.Length == 0)
+        {
+            return;
+        }
+
+        latePatternActive = true;
+        orderedPatternIndex = 0;
+    }
+
+    /// <summary>지정한 슬롯의 패턴을 AI가 선택할 수 있는지 설정합니다.</summary>
+    public void SetPatternUsable(string slotName, bool usable)
+    {
+        PatternEntry entry = patternEntries.Find(pattern => pattern.slotName == slotName);
+        entry?.SetruntimeIsUse(usable);
+    }
+
     public StateComponent State
     {
         get

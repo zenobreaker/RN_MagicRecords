@@ -397,10 +397,10 @@ MonoBehaviour:
   - "spread"
   - "rush"
   latePatternOrder:
+  - "frenzy"
   - "spread"
   - "rush"
   - "shot"
-  - "rush"
   latePatternHealth: 0.5
   patternEntries:
   - slotName: "shot"
@@ -441,6 +441,19 @@ MonoBehaviour:
     skill:
       fileID: 11400000
       guid: "45746e7ebd4f49e1b4d544c9f5d85827"
+      type: 2
+  - slotName: "frenzy"
+    defaultIsUse: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 0.6
+    - type: 3
+      ctype: 5
+      value: 12
+    skill:
+      fileID: 11400000
+      guid: "2b0accecbf365d8fabfc966924f51894"
       type: 2
 --- !u!114 &170239112187763671
 MonoBehaviour:

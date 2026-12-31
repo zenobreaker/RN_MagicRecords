@@ -45,6 +45,13 @@ public class Enemy
         private set;
     }
 
+    /// <summary>이 개체를 등록한 스폰 관리자입니다. 증원과 분리 개체를 같은 전투에 등록할 때 사용합니다.</summary>
+    public SpawnManager Spawner
+    {
+        get;
+        private set;
+    }
+
     private LaunchComponent launch;
 
     protected SkillComponent skill;
@@ -106,6 +113,7 @@ public class Enemy
             state.OnStateTypeChanged -= ChangeType;
         }
 
+        Spawner = null;
         BattleManager.Instance.SafeInvoke(v => v.UnreistEnemy(this));
         CancelInvoke();
         ObjectPooler.ReturnToPool(gameObject);
@@ -302,6 +310,11 @@ public class Enemy
         {
             SetGrade(data.monsterGrade);
         }
+    }
+
+    public void SetSpawner(SpawnManager spawnManager)
+    {
+        Spawner = spawnManager;
     }
 
     /// <summary>웨이브 생성 시 풀에서 꺼낸 개체의 사망 상태와 전투 능력치를 초기화합니다.</summary>

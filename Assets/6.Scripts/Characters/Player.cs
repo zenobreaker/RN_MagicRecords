@@ -16,6 +16,21 @@ public class Player
 
     /// <summary>회피 중 상대의 직접 공격을 피한 순간 알립니다.</summary>
     public event Action OnAttackEvaded;
+    /// <summary>회피 직후의 짧은 구간에 공격을 피했을 때 회피 한 번당 한 번만 알립니다.</summary>
+    public event Action OnJustEvaded;
+
+    [Header("Just Evade")]
+    [SerializeField, Min(0f), Tooltip("회피 시작 후 저스트 회피로 인정하는 시간(초)입니다. 0이면 사용하지 않습니다.")]
+    private float justEvadeWindow = 0.13f;
+    [SerializeField, Min(0), Tooltip("저스트 회피 시 장전하는 마법탄 수입니다.")]
+    private int justEvadeReloadCount = 1;
+    [SerializeField, Min(0f), Tooltip("다음 피해 스킬의 피해 증가 비율입니다. 0.3이면 30% 증가합니다.")]
+    private float justEvadeDamageBonus = 0.3f;
+    [SerializeField, Min(0f), Tooltip("다음 스킬 강화가 유지되는 시간(초)입니다.")]
+    private float justEvadeBuffDuration = 3f;
+
+    private float evadeStartTime;
+    private bool canJustEvade;
 
     private ComboComponent comboComponent;
     private WeaponComponent weapon;
@@ -378,11 +393,37 @@ public class Player
         if (damageEvent.IsDOTEffect() == false && state != null && state.EvadeMode &&
             (skill == null || skill.AllowsDefensiveBenefits))
         {
-            MovableSlower.Instance.SafeInvoke(v => v.Start_Slow(this));
+            TryJustEvade(damageEvent);
             OnAttackEvaded?.Invoke();
             return false;
         }
         return true;
+    }
+
+    /// <summary>회피 시작 직후에 피한 공격이면 적을 늦추고 탄환과 다음 스킬 강화를 지급합니다.</summary>
+    private void TryJustEvade(DamageEvent damageEvent)
+    {
+        if (canJustEvade == false || damageEvent.IsStatusEffectDamage || Time.time - evadeStartTime > justEvadeWindow)
+        {
+            return;
+        }
+
+        canJustEvade = false;
+        MovableSlower.Instance.SafeInvoke(slower => slower.Start_Slow(this));
+
+        if (skill != null && justEvadeReloadCount > 0)
+        {
+            skill.GetCapability<IMagicBulletProvider>()?.Reload(justEvadeReloadCount);
+        }
+
+        if (justEvadeDamageBonus > 0f && justEvadeBuffDuration > 0f &&
+            TryGetComponent<EffectComponent>(out var effects))
+        {
+            Sprite icon = subActionSkill.SafeInvoke(data => data.skillImage);
+            effects.ApplyEffect(new JustEvadeEffect(justEvadeDamageBonus, justEvadeBuffDuration, icon), gameObject, gameObject);
+        }
+
+        OnJustEvaded?.Invoke();
     }
 
     protected override void OnDamageDeath()
@@ -409,6 +450,12 @@ public class Player
         if (newType == StateType.Dead)
         {
             OnDead?.Invoke(this);
+        }
+
+        canJustEvade = newType == StateType.Evade && justEvadeWindow > 0f;
+        if (canJustEvade)
+        {
+            evadeStartTime = Time.time;
         }
 
     }

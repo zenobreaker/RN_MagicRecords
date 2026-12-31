@@ -12,6 +12,19 @@ public sealed class SkillComponent : ActionComponent
 
     [SerializeField, Min(0f)] private float subActionCancelCooldown = 7f;
 
+    [Header("Sub Action Charge (플레이어 전용)")]
+    [SerializeField, Min(0), Tooltip("연속으로 사용할 수 있는 회피 횟수입니다. 0이면 제한하지 않습니다.")]
+    private int subActionMaxCharges = 2;
+    [SerializeField, Min(0f), Tooltip("회피 1회를 다시 충전하는 시간(초)입니다. 공격속도와 쿨다운 감소가 회피 쿨다운과 같은 비율로 적용됩니다.")]
+    private float subActionRechargeTime = 1.2f;
+
+    private int usedSubActionCharges;
+    private float subActionRechargeRemaining;
+    private float subActionRechargeDuration;
+
+    /// <summary>남은 회피 충전이 없어 재충전을 기다리는 상태입니다.</summary>
+    public bool IsSubActionOutOfCharges => isPlayerOwner && subActionMaxCharges > 0 && usedSubActionCharges >= subActionMaxCharges;
+
     private float subActionCancelCooldownRemaining;
     public float SubActionCancelCooldownRemaining
     {
@@ -165,6 +178,8 @@ public sealed class SkillComponent : ActionComponent
 
         currentSlotName = string.Empty;
         subActionCancelCooldownRemaining = 0f;
+        usedSubActionCharges = 0;
+        subActionRechargeRemaining = 0f;
         base.EndDoAction();
         base.OnDisable();
     }
@@ -219,6 +234,7 @@ public sealed class SkillComponent : ActionComponent
     private void Update()
     {
         subActionCancelCooldownRemaining = Mathf.Max(0f, subActionCancelCooldownRemaining - Time.deltaTime);
+        UpdateSubActionCharge(Time.deltaTime);
         if (skillSlotTable == null)
         {
             return;
@@ -256,6 +272,45 @@ public sealed class SkillComponent : ActionComponent
                 NotifyCooldownProgress(currentSlot, skill);
             }
         }
+    }
+
+    /// <summary>사용한 회피를 한 번씩 순서대로 다시 충전합니다.</summary>
+    private void UpdateSubActionCharge(float deltaTime)
+    {
+        if (usedSubActionCharges <= 0)
+        {
+            return;
+        }
+
+        subActionRechargeRemaining -= deltaTime;
+        if (subActionRechargeRemaining > 0f)
+        {
+            return;
+        }
+
+        usedSubActionCharges--;
+        subActionRechargeRemaining = usedSubActionCharges > 0 ? subActionRechargeDuration : 0f;
+    }
+
+    private void SpendSubActionCharge(ActiveSkill skill)
+    {
+        if (isPlayerOwner == false || subActionMaxCharges <= 0)
+        {
+            return;
+        }
+
+        subActionRechargeDuration = subActionRechargeTime * skill.CooldownRatio;
+        if (usedSubActionCharges == 0)
+        {
+            subActionRechargeRemaining = subActionRechargeDuration;
+        }
+        usedSubActionCharges++;
+    }
+
+    /// <summary>쿨다운 감소 레코드가 회피 재충전에도 같은 비율로 적용되게 합니다.</summary>
+    public void ReduceSubActionRecharge(float ratio)
+    {
+        subActionRechargeRemaining *= Mathf.Clamp01(1f - ratio);
     }
 
     private void NotifyCooldownState(
@@ -320,6 +375,12 @@ public sealed class SkillComponent : ActionComponent
         {
             remaining = subActionCancelCooldownRemaining;
             duration = subActionCancelCooldown;
+            return;
+        }
+        if (slot == SkillSlot.SubAction && IsSubActionOutOfCharges)
+        {
+            remaining = subActionRechargeRemaining;
+            duration = subActionRechargeDuration;
             return;
         }
         remaining = skill?.CurrentCooldown ?? 0f;
@@ -584,6 +645,7 @@ public sealed class SkillComponent : ActionComponent
                 out var skill))
         {
             return skill != null &&
+                   (skillName != nameof(SkillSlot.SubAction) || IsSubActionOutOfCharges == false) &&
                    skill.HasEnoughMana() &&
                    skill.IsOnCooldown == false && skill.IsActive == false && skill.IsCasting == false && skill.IsEnding == false &&
                    (InAction == false || skill.CanUseConcurrently ||
@@ -787,6 +849,10 @@ public sealed class SkillComponent : ActionComponent
         base.DoAction();
 
         skill.Cast(startPhaseIndex, isActionCancel);
+        if (isSubAction && skill.IsActive)
+        {
+            SpendSubActionCharge(skill);
+        }
         // Movement and defense retain their normal reuse rules; only action cancellation waits seven seconds.
         if (isActionCancel && skill.IsActive)
         {

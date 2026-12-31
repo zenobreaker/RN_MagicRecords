@@ -102,7 +102,8 @@ public class EffectComponent : MonoBehaviour
         for (int i = expiredEffects.Count - 1; i >= 0; --i)
         {
             BaseEffect effect = expiredEffects[i];
-            RemoveEffect(effect);
+            // 해제 불가 효과도 지속시간이 끝나면 제거합니다.
+            RemoveEffect(effect, true);
         }
     }
 

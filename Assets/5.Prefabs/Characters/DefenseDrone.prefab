@@ -515,9 +515,9 @@ MonoBehaviour:
   - "mortar"
   - "barrage"
   latePatternOrder:
+  - "radial"
   - "barrage"
   - "mortar"
-  - "barrage"
   latePatternHealth: 0.5
   patternEntries:
   - slotName: "mortar"
@@ -545,6 +545,19 @@ MonoBehaviour:
     skill:
       fileID: 11400000
       guid: "adbe4c533e7c41d9b4608755f700250f"
+      type: 2
+  - slotName: "radial"
+    defaultIsUse: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 0.6
+    - type: 3
+      ctype: 5
+      value: 12
+    skill:
+      fileID: 11400000
+      guid: "2db6beaae8605843ac5e11069e35ea69"
       type: 2
 --- !u!114 &4440592410547144305
 MonoBehaviour:

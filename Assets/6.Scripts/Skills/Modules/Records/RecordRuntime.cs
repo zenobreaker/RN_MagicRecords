@@ -41,6 +41,10 @@ public static class RecordRuntime
             if (skills.TryGetRegisteredActiveSkill(slot, out ActiveSkill skill) && skill != null && skill != excluded)
             {
                 skill.ReduceRemainingCooldown(ratio);
+                if (slot == SkillSlot.SubAction)
+                {
+                    skills.ReduceSubActionRecharge(ratio);
+                }
             }
         }
     }

@@ -75,7 +75,7 @@ public class MovableSlower : MonoBehaviour
     public void Regist(ISlowable slower)
     {
         // 추가 등록해버리나?
-        slowers.Add(slower);
+        slowers.Unique(slower);
     }
 
     public void Delete(ISlowable slower)
@@ -92,19 +92,24 @@ public class MovableSlower : MonoBehaviour
 
         bCanSlowTime = false;
         float shortDuration = duration * 0.2f;
-        slowers.ForEach(slower =>
+        // Destroyed characters from previous stages must not stay registered.
+        slowers.RemoveAll(slower => slower == null || (slower is MonoBehaviour behaviour && behaviour == null));
+        foreach (ISlowable slower in slowers)
         {
-            // 슬로우 타임을 일으킨 대상은 더 빨리 풀리도록
-            if (causer != null)
+            // The evading character keeps full speed so it can counterattack.
+            if (ReferenceEquals(slower, causer))
             {
-                if (slower == causer)
-                {
-                    slower.ApplySlow(shortDuration, slotFactor);
-                }
+                continue;
+            }
+
+            // Pooled enemies waiting for reuse must not carry the slow into their next spawn.
+            if (slower is MonoBehaviour component && component.isActiveAndEnabled == false)
+            {
+                continue;
             }
 
             slower.ApplySlow(duration, slotFactor);
-        });
+        }
 
 
         StartCoroutine(Delay_SlowTime());

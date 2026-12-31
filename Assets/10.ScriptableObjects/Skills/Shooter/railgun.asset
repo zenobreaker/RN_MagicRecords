@@ -380,6 +380,7 @@ MonoBehaviour:
         consumePerPhase: 0
         applyMode: 2
         requireLastAttackPassive: 0
+        ignoreGuaranteedCritical: 1
     - rid: 6191970669643956414
       type: {class: Module_BulletConsumeDamageBonus, ns: , asm: Assembly-CSharp}
       data:

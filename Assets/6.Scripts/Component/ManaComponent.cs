@@ -11,6 +11,8 @@ public sealed class ManaComponent : MonoBehaviour
     [SerializeField, Min(0f)] private float regenerationPerLevel;
     [SerializeField, Range(0f, 1f)] private float hitRecoveryRatio = 0.02f;
     [SerializeField, Range(0f, 1f)] private float skillHitEfficiency = 0.1f;
+    [SerializeField, Range(0f, 1f), Tooltip("마탄의 사수가 기본 공격을 적중했을 때만 사용하는 기본 회복률입니다. 스킬 적중 회복과 레코드 추가 회복에는 영향을 주지 않습니다.")]
+    private float shooterBasicHitRecoveryRatio = 0.04f;
 
     private Character owner;
     private HealthPointComponent health;
@@ -61,9 +63,19 @@ public sealed class ManaComponent : MonoBehaviour
             return recovery * Mathf.Max(0f, 1f + bonus);
         }
     }
-    public float HitRecoveryRatio => Mathf.Clamp01(hitRecoveryRatio + RecordModifiers.y) * 0.7f;
+    public float HitRecoveryRatio => GetRecoveryRatio(hitRecoveryRatio);
+    /// <summary>기본 공격 적중 회복률입니다. 연사가 빠른 마탄의 사수는 전용 회복률을 사용합니다.</summary>
+    public float BasicHitRecoveryRatio => GetRecoveryRatio(
+        owner is Player player && player.JobID == Constants.GLOBAL_SHOTER_JOB_ID
+            ? shooterBasicHitRecoveryRatio
+            : hitRecoveryRatio);
     public float SkillHitEfficiency => skillHitEfficiency;
     public event Action<float, float> OnChanged;
+
+    private float GetRecoveryRatio(float baseRatio)
+    {
+        return Mathf.Clamp01(baseRatio + RecordModifiers.y) * 0.7f;
+    }
 
     private void Awake()
     {
@@ -161,8 +173,10 @@ public sealed class ManaComponent : MonoBehaviour
             return;
         }
 
-        float efficiency = damageEvent.IsBasicAttack ? 1f : skillHitEfficiency;
-        RestoreMana(MaxMana * HitRecoveryRatio * efficiency);
+        float recoveryRatio = damageEvent.IsBasicAttack
+            ? BasicHitRecoveryRatio
+            : HitRecoveryRatio * skillHitEfficiency;
+        RestoreMana(MaxMana * recoveryRatio);
     }
 
     /// <summary>유효한 회복량만 최대 마나 범위 안에서 적용합니다.</summary>

@@ -1,0 +1,355 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 0
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script:
+    fileID: 11500000
+    guid: "a45f9791fc77e874c9cfd4fd8604a80c"
+    type: 3
+  m_Name: "DroneRadialBarrage"
+  m_EditorClassIdentifier: ""
+  id: 7913
+  skillName: "DroneRadialBarrage"
+  skillDescription: ""
+  maxLevel: 1
+  levelDatas: []
+  range: 12
+  manaCost: 0
+  isConcurrentSkill: 0
+  actionData:
+    subStateName: ""
+    stateName: ""
+    layerName: ""
+    actionSpeed: 1
+    droneReactionType: 0
+    bCanMove: 0
+  phaseList:
+  - phaseName: "Aim ring 1"
+    isInstant: 0
+    modules:
+    - rid: 100
+    - rid: 101
+    - rid: 102
+    - rid: 103
+    - rid: 104
+    - rid: 105
+  - phaseName: "Fire ring 1"
+    isInstant: 0
+    modules:
+    - rid: 106
+    - rid: 107
+    - rid: 108
+    - rid: 109
+  - phaseName: "Aim ring 2"
+    isInstant: 0
+    modules:
+    - rid: 110
+    - rid: 111
+    - rid: 112
+    - rid: 113
+    - rid: 114
+    - rid: 115
+  - phaseName: "Fire ring 2"
+    isInstant: 0
+    modules:
+    - rid: 116
+    - rid: 117
+    - rid: 118
+    - rid: 119
+  - phaseName: "Recovery"
+    isInstant: 0
+    modules:
+    - rid: 120
+    - rid: 121
+  references:
+    version: 2
+    RefIds:
+    - rid: 100
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 101
+      type:
+        class: "Module_SetTargetByPerception"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        isAutoTarget: 1
+        defaultDistance: 12
+    - rid: 102
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 103
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 104
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 8
+        angleBetween: 45
+    - rid: 105
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 1
+        duration: 1.2
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 8
+        fallbackAngleBetween: 45
+        startAngleOffset: 0
+        endPhaseOnFinish: 1
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 4
+        rectSize:
+          x: 0.13999999999999999
+          y: 0
+        maxRectSize:
+          x: 0.13999999999999999
+          y: 1.5
+        fanRadius: 4
+        fanAngle: 70
+    - rid: 106
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: sfx_mon_spike_throw
+    - rid: 107
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 108
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        damageApplyType: 2
+        damageData:
+          baseDamage: 6
+          statCoefficient: 0.32
+          hitData:
+            Reaction: 1
+            DamageType: 0
+            Distance: 0
+            PushDistance: 0.2
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "SpikeShot"
+        damageMultiplier: 1
+        baseSpawnCount: 8
+        baseAngleBetween: 45
+        spawnPosition:
+          x: 0
+          y: 1
+          z: 0
+        baseLifeTime: 0.6
+    - rid: 109
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 0.1
+    - rid: 110
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 111
+      type:
+        class: "Module_SetTargetByPerception"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        isAutoTarget: 1
+        defaultDistance: 12
+    - rid: 112
+      type:
+        class: "Module_LookAtTarget"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 113
+      type:
+        class: "Module_MonsterCastPose"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        parameterName: "IsCasting"
+        triggerName: "Casting"
+        exitState: "Idle"
+    - rid: 114
+      type:
+        class: "Module_SetPatternData"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        spawnCount: 9
+        angleBetween: 40
+    - rid: 115
+      type:
+        class: "Module_SpawnWarningSign"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        useBlackboardPattern: 0
+        signType: 1
+        duration: 0.9
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 9
+        fallbackAngleBetween: 40
+        startAngleOffset: 0
+        endPhaseOnFinish: 1
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 4
+        rectSize:
+          x: 0.13999999999999999
+          y: 0
+        maxRectSize:
+          x: 0.13999999999999999
+          y: 1.5
+        fanRadius: 4
+        fanAngle: 70
+    - rid: 116
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        soundName: sfx_mon_spike_throw
+    - rid: 117
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 118
+      type:
+        class: "Module_SpawnObject"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        damageApplyType: 2
+        damageData:
+          baseDamage: 6
+          statCoefficient: 0.32
+          hitData:
+            Reaction: 1
+            DamageType: 0
+            Distance: 0
+            PushDistance: 0.2
+            HeightValue: 0
+            StopFrame: 0
+            HitParticleScaleOffset:
+              x: 1
+              y: 1
+              z: 1
+          ignoreDefenseRate: 0
+        objectName: "SpikeShot"
+        damageMultiplier: 1
+        baseSpawnCount: 9
+        baseAngleBetween: 40
+        spawnPosition:
+          x: 0
+          y: 1
+          z: 0
+        baseLifeTime: 0.6
+    - rid: 119
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 0.1
+    - rid: 120
+      type:
+        class: "Module_MovementControl"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        controlType: 0
+        unlockOnPhaseExit: 1
+    - rid: 121
+      type:
+        class: "Module_PhaseTransition"
+        ns: ""
+        asm: "Assembly-CSharp"
+      data:
+        triggerTime: 0
+        transitionType: 0
+        delayTime: 1.8

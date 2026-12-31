@@ -21,6 +21,8 @@ public class SO_HUDHandler : ScriptableObject
     public event Action<float, float> OnChangeMP_TwoParam;
     public event Action<Character, float, float> OnChangedBossHP_TowParam;
     public event Action<Character, BaseEffect> OnChangedBossEffect_OneParam;
+    /// <summary>보스, 게이지 비율(브레이크 중에는 남은 시간 비율), 브레이크 여부를 전달합니다.</summary>
+    public event Action<Character, float, bool> OnChangedBossBreak;
 
     public event Action<BaseEffect> OnEffect;
 
@@ -81,6 +83,11 @@ public class SO_HUDHandler : ScriptableObject
     public void OnChangedValue_BossHP(Character boss, float value1, float value2)
     {
         OnChangedBossHP_TowParam?.Invoke(boss, value1, value2);
+    }
+
+    public void OnChangedValue_BossBreak(Character boss, float ratio, bool isBroken)
+    {
+        OnChangedBossBreak?.Invoke(boss, ratio, isBroken);
     }
 
     public void OnChangedBossEffect(Character boss, BaseEffect effect)

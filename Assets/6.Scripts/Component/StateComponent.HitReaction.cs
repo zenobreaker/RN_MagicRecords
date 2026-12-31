@@ -179,6 +179,7 @@ public partial class StateComponent
 
     private void Update()
     {
+        UpdateBreak(Time.deltaTime);
         reactionImmunityRemaining = Mathf.Max(0f, reactionImmunityRemaining - Time.deltaTime);
         if (CurrentHitReaction == HitReactionType.None)
         {
@@ -243,6 +244,7 @@ public partial class StateComponent
         CancelHitReaction();
         reactionImmunityRemaining = 0f;
         reactionResistanceSources.Clear();
+        ResetBreak();
     }
 
     private void OnEnable()

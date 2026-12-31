@@ -201,8 +201,11 @@ public sealed class CombatContext
     private int nextBulletAttack;
     private int magicBulletPhaseVersion = -1;
 
+    /// <summary>저스트 회피 강화를 소모한 시전이며 브레이크 게이지를 더 많이 깎습니다.</summary>
+    public bool IsJustEvadeCounter;
+
     public void ConsumeMagicBulletsForPhase(IMagicBulletProvider provider, int maxCount,
-        BulletEffectApplyMode mode, int phaseVersion)
+        BulletEffectApplyMode mode, int phaseVersion, bool ignoreGuaranteedCritical = false)
     {
         if (magicBulletPhaseVersion == phaseVersion)
         {
@@ -214,10 +217,11 @@ public sealed class CombatContext
         ConsumedBullets = Array.Empty<BulletData>();
         nextBulletAttack = 0;
         magicBulletsConsumed = false;
-        ConsumeMagicBullets(provider, maxCount, mode);
+        ConsumeMagicBullets(provider, maxCount, mode, ignoreGuaranteedCritical);
     }
 
-    public void ConsumeMagicBullets(IMagicBulletProvider provider, int maxCount, BulletEffectApplyMode mode)
+    public void ConsumeMagicBullets(IMagicBulletProvider provider, int maxCount, BulletEffectApplyMode mode,
+        bool ignoreGuaranteedCritical = false)
     {
         // One consumption per cast, even with repeated phases/events.
         // ActiveSkill creates a fresh CombatContext for every cast.
@@ -254,6 +258,10 @@ public sealed class CombatContext
                 }
 
                 bullet = new BulletData(isCrit);
+            }
+            if (ignoreGuaranteedCritical)
+            {
+                bullet.isCrit = false;
             }
             consumed.Add(bullet);
         }

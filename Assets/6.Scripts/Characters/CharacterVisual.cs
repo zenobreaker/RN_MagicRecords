@@ -50,6 +50,7 @@ public sealed class CharacterVisual : MonoBehaviour
     private float originAnimSpeed;
     private float slowSpeedMultiplier = 1f;
     private float recoverySpeedMultiplier = 1f;
+    private float hitStopSpeedMultiplier = 1f;
     private readonly HashSet<int> supersededActionStates = new HashSet<int>();
     private string expectedActionState;
     private string expectedActionFullPath;
@@ -266,11 +267,18 @@ public sealed class CharacterVisual : MonoBehaviour
         ApplyAnimatorSpeed();
     }
 
+    /// <summary>역경직 동안 재생을 멈춥니다. 둔화 배속은 건드리지 않아 서로의 효과를 지우지 않습니다.</summary>
+    public void SetHitStopped(bool isStopped)
+    {
+        hitStopSpeedMultiplier = isStopped ? 0f : 1f;
+        ApplyAnimatorSpeed();
+    }
+
     private void ApplyAnimatorSpeed()
     {
         if (Animator != null)
         {
-            Animator.speed = originAnimSpeed * slowSpeedMultiplier * recoverySpeedMultiplier;
+            Animator.speed = originAnimSpeed * slowSpeedMultiplier * recoverySpeedMultiplier * hitStopSpeedMultiplier;
         }
     }
 

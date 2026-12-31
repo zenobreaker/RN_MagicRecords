@@ -87,6 +87,22 @@ public class MonsterGroupData
     public List<int> monsterIDs;
     public List<int> counts;
     public float healthMultiplier = 1f;
+
+    /// <summary>몬스터 ID를 각 count만큼 펼친 스폰 목록을 만듭니다. count가 빠진 항목은 1마리로 봅니다.</summary>
+    public List<int> CreateSpawnList()
+    {
+        var spawnList = new List<int>();
+        for (int i = 0; i < monsterIDs.Count; i++)
+        {
+            int count = counts != null && i < counts.Count ? counts[i] : 1;
+            for (int j = 0; j < count; j++)
+            {
+                spawnList.Add(monsterIDs[i]);
+            }
+        }
+
+        return spawnList;
+    }
 }
 
 [System.Serializable]

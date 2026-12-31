@@ -19,6 +19,8 @@ public class HitData
     public bool StrongHitShake;
     [Tooltip("적중 시 공용 타격 진동을 재생하지 않습니다. 자주 적중하는 장판 공격 등에 사용합니다.")]
     public bool DisableHitShake;
+    [Min(0f), Tooltip("엘리트와 보스의 브레이크 게이지를 깎는 배율입니다. 1이면 피해 세기에 따른 기본값, 0이면 깎지 않습니다.")]
+    public float BreakMultiplier = 1f;
     [HideInInspector] // Reserved legacy launch data; airborne is outside this feature.
     public float HeightValue;
     public int StopFrame;
@@ -48,6 +50,7 @@ public class HitData
         clone.PushDistance = PushDistance;
         clone.StrongHitShake = StrongHitShake;
         clone.DisableHitShake = DisableHitShake;
+        clone.BreakMultiplier = BreakMultiplier;
         clone.HeightValue = HeightValue;
         clone.StopFrame = StopFrame;
         clone.HitImpactIndex = HitImpactIndex;
@@ -65,6 +68,7 @@ public class DamageData
 {
     [NonSerialized] public bool IsBasicAttack;
     [NonSerialized] public bool IsSubAction;
+    [NonSerialized] public bool IsJustEvadeCounter;
     [NonSerialized] public bool SuppressRecordTriggers;
     [NonSerialized] public int SpecialBulletMode;
     [NonSerialized] public IReadOnlyList<BulletData> MagicBullets;
@@ -138,6 +142,7 @@ public class DamageData
         clone.ignoreDefenseRate = this.ignoreDefenseRate;
         clone.IsBasicAttack = IsBasicAttack;
         clone.IsSubAction = IsSubAction;
+        clone.IsJustEvadeCounter = IsJustEvadeCounter;
         clone.SuppressRecordTriggers = SuppressRecordTriggers;
         clone.SpecialBulletMode = SpecialBulletMode;
         clone.MagicBullets = MagicBullets;
@@ -291,6 +296,7 @@ public class DamageEvent
 {
     public bool IsBasicAttack;
     public bool IsSubAction;
+    public bool IsJustEvadeCounter;
     public bool SuppressRecordTriggers;
     public bool KilledTarget;
     public bool IsStatusEffectDamage;

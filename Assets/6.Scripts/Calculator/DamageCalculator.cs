@@ -46,6 +46,7 @@ public static class DamageCalculator
         evt.AttackInstanceID = GetNextAttackInstanceID();
         evt.IsBasicAttack = data.IsBasicAttack;
         evt.IsSubAction = data.IsSubAction;
+        evt.IsJustEvadeCounter = data.IsJustEvadeCounter;
         evt.SuppressRecordTriggers = data.SuppressRecordTriggers;
         evt.SpecialBulletMode = data.SpecialBulletMode;
         evt.MagicBullets = data.MagicBullets;
