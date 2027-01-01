@@ -70,6 +70,7 @@ public class AIController : MonoBehaviour
     private float approachDeadline;
     private const float ApproachTimeout = 2f;
     private const float ApproachMargin = 0.5f;
+    private const float FocusCooldownRate = 1.6f;
 
     /// <summary>토큰을 쓰는 몬스터는 행동 트리 대신 무리 이동이 위치를 정합니다.</summary>
     public bool UsesGroupMovement => attackTokens != null && groupMovement != null;
@@ -198,6 +199,7 @@ public class AIController : MonoBehaviour
         }
 
         UpdateContext();
+        float actionDelta = Time.deltaTime * skill.SafeInvoke(component => component.StageActionRate, 1f);
         if (IsMonsterHitReaction)
         {
             // 경직 중에는 회복 시간을 소모하지 않아, 경직이 끝난 직후 다시 달려들지 않습니다.
@@ -205,7 +207,7 @@ public class AIController : MonoBehaviour
         }
         else
         {
-            recoveryRemaining = Mathf.Max(0f, recoveryRemaining - Time.deltaTime);
+            recoveryRemaining = Mathf.Max(0f, recoveryRemaining - actionDelta);
         }
 
         if (IsMonsterAI)
@@ -234,9 +236,16 @@ public class AIController : MonoBehaviour
             aiBehaivour.SetAttackDistance(targetRange);
         }
 
+        // 탐조등에 발각된 대상에게는 무리 전체의 공격이 더 자주 돌아옵니다.
+        float patternTime = actionDelta;
+        if (attackTokens != null && attackTokens.IsFocused)
+        {
+            patternTime *= FocusCooldownRate;
+        }
+
         foreach (var pattern in patternEntries)
         {
-            pattern.Update(Time.deltaTime, context);
+            pattern.Update(patternTime, context);
         }
 
         // 모든 몬스터는 긴 배회와 별개로 준비된 공격을 검사합니다. 쿨타임과 후딜은 DoAction에서 보장합니다.

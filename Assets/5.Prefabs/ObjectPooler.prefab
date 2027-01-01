@@ -267,5 +267,13 @@ MonoBehaviour:
     prefab: {fileID: 1391214245747370168, guid: ce5c25dc54ba7274b87b672aee84440e, type: 3}
     size: 2
     parentTransform: {fileID: 0}
+  - tag: SwampZone
+    prefab: {fileID: 1148372891216687294, guid: 7e98d19069c585b4f80004fe1d430438, type: 3}
+    size: 4
+    parentTransform: {fileID: 0}
+  - tag: SnowSkid
+    prefab: {fileID: 9131906113477983004, guid: b2ade9b13cb9dc2478829fdf21e75274, type: 3}
+    size: 24
+    parentTransform: {fileID: 0}
   prewarmBatchSize: 24
   prewarmFrameBudgetMs: 4

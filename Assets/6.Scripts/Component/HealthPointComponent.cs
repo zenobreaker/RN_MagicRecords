@@ -258,7 +258,20 @@ public class HealthPointComponent : MonoBehaviour
     public void RestoreCurrentHealth(float value)
     {
         currentHealthPoint = Mathf.Clamp(value, 0, maxHealthPoint);
-        handler.SafeInvoke(v => v.OnChangeValue_HP(currentHealthPoint, maxHealthPoint));
+        // 적의 회복이 플레이어 체력 HUD를 덮어쓰지 않도록 각자의 게이지만 갱신합니다.
+        if (isEnemy == false)
+        {
+            handler.SafeInvoke(v => v.OnChangeValue_HP(currentHealthPoint, maxHealthPoint));
+        }
+        else if (isBoss)
+        {
+            handler.SafeInvoke(v => v.OnChangedValue_BossHP(ownerChar, currentHealthPoint, maxHealthPoint));
+        }
+        else if (hpGauge != null)
+        {
+            hpGauge.fillAmount = currentHealthPoint / maxHealthPoint;
+        }
+
         OnChangedHP_TwoParam?.Invoke(currentHealthPoint, maxHealthPoint);
     }
 }

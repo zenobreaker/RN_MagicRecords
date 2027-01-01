@@ -11,6 +11,7 @@ public class DamageHandleComponent : MonoBehaviour
     private Character character;
     private HealthPointComponent health;
     private StatusComponent status;
+    private FrontalGuardComponent frontalGuard;
 
     public Action<DamageEvent> OnDamagedEvent;
 
@@ -19,6 +20,13 @@ public class DamageHandleComponent : MonoBehaviour
         character = GetComponent<Character>();
         health = GetComponent<HealthPointComponent>();
         status = GetComponent<StatusComponent>();
+        frontalGuard = GetComponent<FrontalGuardComponent>();
+    }
+
+    /// <summary>정면 방어로 막은 공격인지 확인합니다. 막은 공격은 피격 반응도 일으키지 않습니다.</summary>
+    internal bool IsGuarded(GameObject attacker, DamageEvent damageEvent)
+    {
+        return frontalGuard.SafeInvoke(guard => guard.IsBlocking(attacker, damageEvent));
     }
 
     public void OnDamage(GameObject attacker, DamageEvent damageEvent)
@@ -59,6 +67,10 @@ public class DamageHandleComponent : MonoBehaviour
         value *= Mathf.Max(0f, 1f + (attackerStatus != null ? attackerStatus.GetStatusValue(StatusType.DAMAGE_BONUS) : 0f));
         value *= Mathf.Max(0f, 1f + status.GetStatusValue(StatusType.INCOMING_DAMAGE_BONUS));
         value *= Mathf.Clamp01(1f - status.GetStatusValue(StatusType.DAMAGE_REDUCTION));
+        if (IsGuarded(attacker, damageEvent))
+        {
+            value = frontalGuard.ReduceDamage(value);
+        }
         if (status.HasDebuffImmunity && (damageEvent.IsDOTEffect() || damageEvent.IsStatusEffectDamage))
         {
             value = 0f;
@@ -89,7 +101,7 @@ public class DamageHandleComponent : MonoBehaviour
         {
             MovableStopper.Instance.SafeInvoke(stopper => stopper.PlayHitStop(hitEnemy, damageEvent));
             if (damageEvent.KilledTarget == false && TryGetComponent<StateComponent>(out var state) &&
-                state.ApplyBreakDamage(damageEvent, attacker, attackerStatus))
+                state.ApplyBreakDamage(damageEvent, attacker, attackerStatus, previousHealth - health.GetCurrentHP))
             {
                 MovableStopper.Instance.SafeInvoke(stopper => stopper.PlayBreakStop(hitEnemy));
                 MovableCameraShaker.Instance.SafeInvoke(shaker => shaker.PlayHitImpulse(true));

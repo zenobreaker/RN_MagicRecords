@@ -12,11 +12,15 @@ public partial class StateComponent
     [SerializeField, Min(0.1f)] private float eliteBreakDuration = 3f;
     [SerializeField, Min(0f), Tooltip("브레이크 동안 받는 피해 증가 비율입니다. 0.3이면 30% 증가합니다.")]
     private float breakDamageBonus = 0.3f;
+    [SerializeField, Range(0f, 1f), Tooltip("엘리트가 최대 체력의 이 비율만큼 피해를 입으면 첫 브레이크가 걸립니다. 0이면 체력 비율을 반영하지 않습니다.")]
+    private float eliteBreakHealthRatio = 0.5f;
+    [SerializeField, Range(0f, 1f), Tooltip("보스가 최대 체력의 이 비율만큼 피해를 입으면 첫 브레이크가 걸립니다. 0이면 체력 비율을 반영하지 않습니다.")]
+    private float bossBreakHealthRatio = 0.4f;
     [SerializeField, Min(0f), Tooltip("공격력과 같은 피해 한 번이 채우는 게이지입니다. 한 번에 강하게 때릴수록 효율이 높습니다.")]
     private float breakPower = 1.6f;
     [SerializeField, Min(1f), Tooltip("저스트 회피 강화를 소모한 스킬의 게이지 배율입니다.")]
     private float justEvadeBreakMultiplier = 2f;
-    [SerializeField, Range(0.1f, 1f), Tooltip("한 번의 타격이 채울 수 있는 최대 비율입니다.")]
+    [SerializeField, Range(0.1f, 1f), Tooltip("공격력 대비 피해로 계산한 게이지를 한 번의 타격이 채울 수 있는 최대 비율입니다. 체력 비율로 계산한 게이지에는 적용하지 않습니다.")]
     private float maximumHitBreakRatio = 0.5f;
     [SerializeField, Min(0f), Tooltip("브레이크할 때마다 다음 필요 게이지가 늘어나는 비율입니다. 최대 2배까지 늘어납니다.")]
     private float breakGaugeGrowth = 0.25f;
@@ -45,10 +49,12 @@ public partial class StateComponent
     {
         get
         {
-            float gradeRatio = IsBossGrade() ? 1f : eliteBreakGaugeRatio;
-            return breakGaugeMax * gradeRatio * Mathf.Min(2f, 1f + breakCount * breakGaugeGrowth);
+            return BaseBreakGauge * Mathf.Min(2f, 1f + breakCount * breakGaugeGrowth);
         }
     }
+
+    /// <summary>브레이크 횟수에 따른 증가를 뺀 등급별 기본 게이지입니다.</summary>
+    private float BaseBreakGauge => breakGaugeMax * (IsBossGrade() ? 1f : eliteBreakGaugeRatio);
 
     private bool IsBossGrade()
     {
@@ -56,7 +62,7 @@ public partial class StateComponent
     }
 
     /// <summary>플레이어의 직접 타격으로 게이지를 채우고, 가득 차면 무력화한 뒤 true를 반환합니다.</summary>
-    public bool ApplyBreakDamage(DamageEvent damageEvent, GameObject attacker, StatusComponent attackerStatus)
+    public bool ApplyBreakDamage(DamageEvent damageEvent, GameObject attacker, StatusComponent attackerStatus, float healthDamage)
     {
         if (damageEvent == null || damageEvent.IsDOTEffect() || damageEvent.IsStatusEffectDamage ||
             HasMonsterSuperArmor == false || breakGaugeMax <= 0f || DeadMode || IsBroken || isActiveAndEnabled == false)
@@ -65,7 +71,9 @@ public partial class StateComponent
         }
 
         float required = RequiredBreakGauge;
-        breakGauge += Mathf.Min(CalculateBreakPower(damageEvent, attackerStatus), required * maximumHitBreakRatio);
+        float hitPower = Mathf.Min(CalculateBreakPower(damageEvent, attackerStatus), required * maximumHitBreakRatio);
+        // 공격력이 오를수록 처치만 빨라져 브레이크 전에 쓰러지지 않도록, 깎은 체력 비율과 비교해 큰 쪽을 채웁니다.
+        breakGauge += Mathf.Max(hitPower, CalculateHealthBreakPower(damageEvent, healthDamage));
         breakDecayDelayRemaining = breakDecayDelay;
         if (breakGauge < required || TryGetComponent<EffectComponent>(out var effects) == false)
         {
@@ -79,7 +87,11 @@ public partial class StateComponent
         breakEffect = new BreakEffect(duration, breakDamageBonus);
         breakEffect.OnRemovedUI += OnBreakEnded;
         effects.ApplyEffect(breakEffect, gameObject, attacker);
-        character.SafeInvoke(owner => owner.ApplySlow(duration, BrokenAnimationSpeed));
+        if (breakEffect.HasStunAnimation == false)
+        {
+            character.SafeInvoke(owner => owner.ApplySlow(duration, BrokenAnimationSpeed));
+        }
+
         SoundManager.Instance.SafeInvoke(manager => manager.PlaySFX(breakSoundName));
         NotifyBreakGauge();
         OnBroken?.Invoke(duration);
@@ -91,20 +103,42 @@ public partial class StateComponent
     {
         float attack = attackerStatus.SafeInvoke(status => status.GetStatusValue(StatusType.ATTACK));
         float power = breakPower * Mathf.Pow(Mathf.Max(0f, damageEvent.BaseDamage) / Mathf.Max(1f, attack), SingleHitExponent);
+        return power * GetBreakMultiplier(damageEvent);
+    }
+
+    /// <summary>실제로 깎은 체력을 최대 체력 대비 비율로 환산합니다. 보호막이 막은 피해는 포함하지 않습니다.</summary>
+    private float CalculateHealthBreakPower(DamageEvent damageEvent, float healthDamage)
+    {
+        float healthRatio = IsBossGrade() ? bossBreakHealthRatio : eliteBreakHealthRatio;
+        float maximumHealth = GetComponent<HealthPointComponent>().SafeInvoke(health => health.GetMaxHP);
+        if (healthRatio <= 0f || maximumHealth <= 0f)
+        {
+            return 0f;
+        }
+
+        // 기본 게이지를 기준으로 삼아, 다시 브레이크할 때는 늘어난 게이지만큼 더 깎아야 합니다.
+        float power = BaseBreakGauge * Mathf.Max(0f, healthDamage) / (maximumHealth * healthRatio);
+        return power * GetBreakMultiplier(damageEvent);
+    }
+
+    /// <summary>넉백, 강한 경직, 저스트 회피 강화와 스킬별 배율을 두 계산 방식에 똑같이 적용합니다.</summary>
+    private float GetBreakMultiplier(DamageEvent damageEvent)
+    {
+        float multiplier = damageEvent.hitData?.BreakMultiplier ?? 1f;
         if (damageEvent.Reaction == HitReactionType.Knockback)
         {
-            power *= KnockbackBreakBonus;
+            multiplier *= KnockbackBreakBonus;
         }
         else if (damageEvent.Reaction == HitReactionType.Heavy)
         {
-            power *= HeavyBreakBonus;
+            multiplier *= HeavyBreakBonus;
         }
         if (damageEvent.IsJustEvadeCounter)
         {
-            power *= justEvadeBreakMultiplier;
+            multiplier *= justEvadeBreakMultiplier;
         }
 
-        return power * (damageEvent.hitData?.BreakMultiplier ?? 1f);
+        return multiplier;
     }
 
     /// <summary>브레이크 중에는 남은 시간을, 평소에는 한동안 맞지 않은 게이지 감소를 표시합니다.</summary>

@@ -7,6 +7,8 @@ using UnityEngine;
 public sealed class SkillComponent : ActionComponent
 {
     private string currentSlotName = string.Empty;
+    // 전투방의 행동 속도는 이동과 다음 행동 준비에만 반영하고 공격 예고 시간은 보존합니다.
+    internal float StageActionRate = 1f;
     private bool isPlayerOwner;
     private bool isMonsterOwner;
 
@@ -168,6 +170,7 @@ public sealed class SkillComponent : ActionComponent
 
     protected override void OnDisable()
     {
+        StageActionRate = 1f;
         if (skillSlotTable != null)
         {
             foreach (var skill in skillSlotTable.Values)
@@ -260,7 +263,7 @@ public sealed class SkillComponent : ActionComponent
             // 스킬 로직 업데이트
             skill.Update(Time.deltaTime);
 
-            skill.Update_Cooldown(Time.deltaTime);
+            skill.Update_Cooldown(Time.deltaTime * StageActionRate);
             if (hasHudSlot == false)
             {
                 continue;

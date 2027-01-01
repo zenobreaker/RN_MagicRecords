@@ -1,0 +1,215 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a45f9791fc77e874c9cfd4fd8604a80c, type: 3}
+  m_Name: SwampSpread
+  m_EditorClassIdentifier: 
+  id: 7972
+  skillName: SwampSpread
+  skillDescription: 
+  keywords: []
+  element: 0
+  isDevelopmentLocked: 0
+  learnableLevel: 0
+  maxLevel: 1
+  skillUpgradeCost: 
+  skillImage: {fileID: 0}
+  leadingSkillList: 
+  levelDatas: []
+  range: 12
+  aimAngle: 0
+  aimDistance: 0
+  aimTiming: 0
+  manaCost: 0
+  recoveryTimeMultiplier: 1
+  isConcurrentSkill: 0
+  actionData:
+    subStateName: 
+    stateName: 
+    layerName: 
+    actionSpeed: 1
+    droneReactionType: 0
+    weaponActionName: 
+    SoundName: 
+    impulseDirection: {x: 0, y: 0, z: 0}
+    csp: {fileID: 0}
+    bCanMove: 0
+  phaseList:
+  - phaseName: Mark
+    isInstant: 0
+    modules:
+    - rid: 6191970745669648939
+    - rid: 6191970745669648940
+    - rid: 6191970745669648941
+    - rid: 6191970745669648942
+    - rid: 6191970745669648943
+    - rid: 6191970745669648944
+    - rid: 6191970745669648945
+  - phaseName: Recovery
+    isInstant: 0
+    modules:
+    - rid: 6191970745669648946
+    - rid: 6191970745669648947
+    - rid: 6191970745669648970
+  references:
+    version: 2
+    RefIds:
+    - rid: 6191970745669648939
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669648940
+      type: {class: Module_SetTargetByPerception, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        isAutoTarget: 1
+        defaultDistance: 12
+    - rid: 6191970745669648941
+      type: {class: Module_LookAtTarget, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 6191970745669648942
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        soundName: sfx_mon_mortar_fire
+    - rid: 6191970745669648943
+      type: {class: Module_MonsterCastPose, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        parameterName: IsCasting
+        triggerName: Casting
+        exitState: Idle
+    - rid: 6191970745669648944
+      type: {class: Module_SetPatternData, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        spawnCount: 1
+        angleBetween: 0
+    - rid: 6191970745669648945
+      type: {class: Module_SpawnWarningSign, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useBlackboardPattern: 0
+        signType: 0
+        duration: 1.1
+        isSetTargetPos: 1
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 1
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules:
+        - rid: 6191970745669648948
+        radius: 2.5
+        rectSize: {x: 1, y: 1}
+        maxRectSize: {x: 1, y: 1}
+        fanRadius: 2
+        fanAngle: 90
+    - rid: 6191970745669648946
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669648947
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 0
+        targetPhaseIndex: 0
+        delayTime: 1
+        useCastRecoveryDelay: 0
+    - rid: 6191970745669648948
+      type: {class: Module_SpawnGroundZone, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        poolTag: SwampZone
+        useTargetPosition: 1
+        startRadius: 2.5
+        endRadius: 5
+        growTime: 4
+        lifetime: 16
+        maximumCount: 3
+    - rid: 6191970745669648970
+      type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        actionData:
+          subStateName: Combo_1
+          stateName: Action
+          layerName: 
+          actionSpeed: 1
+          droneReactionType: 1
+          weaponActionName: Action
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          bCanMove: 0
+        restartFromBeginning: 0
+        useMovementAnimation: 0
+        syncFireInterval: 0
+        fireInterval: 0.1

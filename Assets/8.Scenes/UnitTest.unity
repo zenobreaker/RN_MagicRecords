@@ -1641,7 +1641,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatStyle: 0
   defaultStopRange: 1.5
+  monsterRecoveryDuration: 0.5
+  hitRecoveryDuration: 0.5
+  groupSettings:
+    slotSpacing: 1.9
+    bodySpacing: 1.3
+    strafeSpeedRatio: 0.35
+    strafeChance: 0.55
+    actionDuration: {x: 1.2, y: 2.8}
   patternEntries: []
+  patternOrder: []
+  latePatternOrder: []
+  supplementalPatternSlots: []
+  latePatternHealth: 0.5
 --- !u!114 &431370923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1696,6 +1708,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caf57f0d6445d6e43a20754fc915766b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultLaserEnergyIcon: {fileID: 0}
 --- !u!114 &431370926
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1710,6 +1723,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useAnimationEvents: 1
   subActionCancelCooldown: 7
+  subActionMaxCharges: 2
+  subActionRechargeTime: 1.2
 --- !u!114 &431370927
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1737,6 +1752,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  breakGaugeMax: 100
+  eliteBreakGaugeRatio: 0.6
+  bossBreakDuration: 3.5
+  eliteBreakDuration: 3
+  breakDamageBonus: 0.3
+  breakPower: 1.6
+  justEvadeBreakMultiplier: 2
+  maximumHitBreakRatio: 0.5
+  breakGaugeGrowth: 0.25
+  breakDecayDelay: 5
+  breakDecayPerSecond: 6
+  breakSoundName: sfx_mon_bodyslam_hit
   lightReactionTime: 0.08
   heavyReactionTime: 0.2
   knockbackReactionTime: 0.15
@@ -1835,6 +1862,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dmgFontOffsetY: 1.5
+  missingHPFontOffsetY: 1.5
 --- !u!114 &431370934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1851,6 +1879,8 @@ MonoBehaviour:
   uiEnemyName: EnemyHealthbar
   speed: 2
   hideTime: 3
+  breakGaugeColor: {r: 1, g: 0.72, b: 0.2, a: 1}
+  brokenGaugeColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   handler: {fileID: 11400000, guid: 505ecbaae7d79c840a63b63fa41f2a96, type: 2}
 --- !u!114 &431370935
 MonoBehaviour:
@@ -1864,6 +1894,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ac8307bd942804f8f0e192d7b440a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  meleeActionSound: 
+  meleeImpactSound: 
   surfaceNames: []
   damageColor: {r: 0, g: 0, b: 0, a: 0}
   changeColorTime: 0.15
@@ -3138,6 +3170,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &870770172
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1808002145706194585, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_Name
+      value: FusedGuardDrone
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.74
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6272285598729769102, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9a4db0e21b1561089c11e90e4707405d, type: 3}
 --- !u!1 &872878103
 GameObject:
   m_ObjectHideFlags: 0
@@ -5314,6 +5403,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useAnimationEvents: 1
   subActionCancelCooldown: 7
+  subActionMaxCharges: 2
+  subActionRechargeTime: 1.2
 --- !u!1 &355404037544070759
 GameObject:
   m_ObjectHideFlags: 0
@@ -5876,6 +5967,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dmgFontOffsetY: 1.5
+  missingHPFontOffsetY: 1.5
 --- !u!1 &1266206718375288804
 GameObject:
   m_ObjectHideFlags: 0
@@ -6124,6 +6216,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  breakGaugeMax: 100
+  eliteBreakGaugeRatio: 0.6
+  bossBreakDuration: 3.5
+  eliteBreakDuration: 3
+  breakDamageBonus: 0.3
+  breakPower: 1.6
+  justEvadeBreakMultiplier: 2
+  maximumHitBreakRatio: 0.5
+  breakGaugeGrowth: 0.25
+  breakDecayDelay: 5
+  breakDecayPerSecond: 6
+  breakSoundName: sfx_mon_bodyslam_hit
   lightReactionTime: 0.08
   heavyReactionTime: 0.2
   knockbackReactionTime: 0.15
@@ -6142,6 +6246,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caf57f0d6445d6e43a20754fc915766b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultLaserEnergyIcon: {fileID: 0}
 --- !u!1 &1661731564089197675
 GameObject:
   m_ObjectHideFlags: 0
@@ -6207,6 +6312,8 @@ MonoBehaviour:
   uiEnemyName: EnemyHealthbar
   speed: 2
   hideTime: 3
+  breakGaugeColor: {r: 1, g: 0.72, b: 0.2, a: 1}
+  brokenGaugeColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   handler: {fileID: 11400000, guid: 505ecbaae7d79c840a63b63fa41f2a96, type: 2}
 --- !u!114 &1809130932115891246
 MonoBehaviour:
@@ -6221,6 +6328,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dmgFontOffsetY: 1.5
+  missingHPFontOffsetY: 1.5
 --- !u!1 &1833609562416866914
 GameObject:
   m_ObjectHideFlags: 0
@@ -7266,9 +7374,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatStyle: 0
   defaultStopRange: 1.5
+  monsterRecoveryDuration: 0.5
+  hitRecoveryDuration: 0.5
+  groupSettings:
+    slotSpacing: 1.9
+    bodySpacing: 1.3
+    strafeSpeedRatio: 0.35
+    strafeChance: 0.55
+    actionDuration: {x: 1.2, y: 2.8}
   patternEntries:
   - slotName: slot1
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -7277,6 +7394,10 @@ MonoBehaviour:
       ctype: 5
       value: 15
     skill: {fileID: 11400000, guid: 1105d551c74d81541a4f31f384357d05, type: 2}
+  patternOrder: []
+  latePatternOrder: []
+  supplementalPatternSlots: []
+  latePatternHealth: 0.5
 --- !u!4 &3311736506795247058
 Transform:
   m_ObjectHideFlags: 0
@@ -7368,6 +7489,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caf57f0d6445d6e43a20754fc915766b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultLaserEnergyIcon: {fileID: 0}
 --- !u!4 &3379771546909839427
 Transform:
   m_ObjectHideFlags: 0
@@ -7504,6 +7626,8 @@ MonoBehaviour:
   uiEnemyName: EnemyHealthbar
   speed: 2
   hideTime: 3
+  breakGaugeColor: {r: 1, g: 0.72, b: 0.2, a: 1}
+  brokenGaugeColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   handler: {fileID: 11400000, guid: 505ecbaae7d79c840a63b63fa41f2a96, type: 2}
 --- !u!4 &3597541860164284719
 Transform:
@@ -7538,6 +7662,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dmgFontOffsetY: 1.5
+  missingHPFontOffsetY: 1.5
 --- !u!33 &3615992141167738542
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -7732,6 +7857,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  breakGaugeMax: 100
+  eliteBreakGaugeRatio: 0.6
+  bossBreakDuration: 3.5
+  eliteBreakDuration: 3
+  breakDamageBonus: 0.3
+  breakPower: 1.6
+  justEvadeBreakMultiplier: 2
+  maximumHitBreakRatio: 0.5
+  breakGaugeGrowth: 0.25
+  breakDecayDelay: 5
+  breakDecayPerSecond: 6
+  breakSoundName: sfx_mon_bodyslam_hit
   lightReactionTime: 0.08
   heavyReactionTime: 0.2
   knockbackReactionTime: 0.15
@@ -8093,9 +8230,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatStyle: 1
   defaultStopRange: 10
+  monsterRecoveryDuration: 0.5
+  hitRecoveryDuration: 0.5
+  groupSettings:
+    slotSpacing: 1.9
+    bodySpacing: 1.3
+    strafeSpeedRatio: 0.35
+    strafeChance: 0.55
+    actionDuration: {x: 1.2, y: 2.8}
   patternEntries:
   - slotName: slot3
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -8109,6 +8255,7 @@ MonoBehaviour:
     skill: {fileID: 11400000, guid: 1ebd485649b3fc14ab134fd18826e723, type: 2}
   - slotName: slot2
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -8119,6 +8266,7 @@ MonoBehaviour:
     skill: {fileID: 11400000, guid: b8626d04137768a489f6ca93738912d3, type: 2}
   - slotName: default
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -8129,6 +8277,7 @@ MonoBehaviour:
     skill: {fileID: 11400000, guid: 7ba8b1c9070294a49ae6640180bb14cb, type: 2}
   - slotName: BreakRush
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -8140,6 +8289,10 @@ MonoBehaviour:
       ctype: 5
       value: 0.8
     skill: {fileID: 11400000, guid: 7ba8b1c9070294a49ae6640180bb14cb, type: 2}
+  patternOrder: []
+  latePatternOrder: []
+  supplementalPatternSlots: []
+  latePatternHealth: 0.5
 --- !u!114 &4181069597057679807
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8154,6 +8307,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useAnimationEvents: 1
   subActionCancelCooldown: 7
+  subActionMaxCharges: 2
+  subActionRechargeTime: 1.2
 --- !u!1 &4248613751839309091
 GameObject:
   m_ObjectHideFlags: 0
@@ -8587,7 +8742,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatStyle: 0
   defaultStopRange: 1.5
+  monsterRecoveryDuration: 0.5
+  hitRecoveryDuration: 0.5
+  groupSettings:
+    slotSpacing: 1.9
+    bodySpacing: 1.3
+    strafeSpeedRatio: 0.35
+    strafeChance: 0.55
+    actionDuration: {x: 1.2, y: 2.8}
   patternEntries: []
+  patternOrder: []
+  latePatternOrder: []
+  supplementalPatternSlots: []
+  latePatternHealth: 0.5
 --- !u!1 &5119074559312595902
 GameObject:
   m_ObjectHideFlags: 0
@@ -8618,6 +8785,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useAnimationEvents: 1
   subActionCancelCooldown: 7
+  subActionMaxCharges: 2
+  subActionRechargeTime: 1.2
 --- !u!1 &5169761270745285328
 GameObject:
   m_ObjectHideFlags: 0
@@ -8646,6 +8815,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  breakGaugeMax: 100
+  eliteBreakGaugeRatio: 0.6
+  bossBreakDuration: 3.5
+  eliteBreakDuration: 3
+  breakDamageBonus: 0.3
+  breakPower: 1.6
+  justEvadeBreakMultiplier: 2
+  maximumHitBreakRatio: 0.5
+  breakGaugeGrowth: 0.25
+  breakDecayDelay: 5
+  breakDecayPerSecond: 6
+  breakSoundName: sfx_mon_bodyslam_hit
   lightReactionTime: 0.08
   heavyReactionTime: 0.2
   knockbackReactionTime: 0.15
@@ -8858,6 +9039,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cafd96edbe1b257448f7fca491e72677, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  justEvadeWindow: 0.13
+  justEvadeReloadCount: 1
+  justEvadeDamageBonus: 0.3
+  justEvadeBuffDuration: 3
   subActionSkill: {fileID: 11400000, guid: 3d194fef15a1a4a4587105d03cd80665, type: 2}
 --- !u!1 &5627385614616570148
 GameObject:
@@ -8975,6 +9160,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ac8307bd942804f8f0e192d7b440a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  meleeActionSound: 
+  meleeImpactSound: 
   surfaceNames: []
   damageColor: {r: 0, g: 0, b: 0, a: 0}
   changeColorTime: 0.15
@@ -9106,6 +9293,8 @@ MonoBehaviour:
   uiEnemyName: EnemyHealthbar
   speed: 2
   hideTime: 3
+  breakGaugeColor: {r: 1, g: 0.72, b: 0.2, a: 1}
+  brokenGaugeColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   handler: {fileID: 11400000, guid: 505ecbaae7d79c840a63b63fa41f2a96, type: 2}
 --- !u!23 &5917220623257145158
 MeshRenderer:
@@ -9380,6 +9569,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ac8307bd942804f8f0e192d7b440a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  meleeActionSound: 
+  meleeImpactSound: 
   surfaceNames: []
   damageColor: {r: 0, g: 0, b: 0, a: 0}
   changeColorTime: 0.15
@@ -9889,6 +10080,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3780d31e642026742a08fd9802fdfd26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  diagonalGrace: 0.08
+  obstructionMask:
+    serializedVersion: 2
+    m_Bits: 129
 --- !u!1 &6797838592961420396
 GameObject:
   m_ObjectHideFlags: 0
@@ -9991,6 +10186,8 @@ MonoBehaviour:
   uiEnemyName: EnemyHealthbar
   speed: 2
   hideTime: 3
+  breakGaugeColor: {r: 1, g: 0.72, b: 0.2, a: 1}
+  brokenGaugeColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   handler: {fileID: 11400000, guid: 505ecbaae7d79c840a63b63fa41f2a96, type: 2}
 --- !u!95 &6855201421187486630
 Animator:
@@ -10129,6 +10326,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   useAnimationEvents: 1
   subActionCancelCooldown: 7
+  subActionMaxCharges: 2
+  subActionRechargeTime: 1.2
 --- !u!1 &7037203216624080806
 GameObject:
   m_ObjectHideFlags: 0
@@ -10462,6 +10661,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caf57f0d6445d6e43a20754fc915766b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultLaserEnergyIcon: {fileID: 0}
 --- !u!4 &7426622849107625217
 Transform:
   m_ObjectHideFlags: 0
@@ -11091,6 +11291,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  breakGaugeMax: 100
+  eliteBreakGaugeRatio: 0.6
+  bossBreakDuration: 3.5
+  eliteBreakDuration: 3
+  breakDamageBonus: 0.3
+  breakPower: 1.6
+  justEvadeBreakMultiplier: 2
+  maximumHitBreakRatio: 0.5
+  breakGaugeGrowth: 0.25
+  breakDecayDelay: 5
+  breakDecayPerSecond: 6
+  breakSoundName: sfx_mon_bodyslam_hit
   lightReactionTime: 0.08
   heavyReactionTime: 0.2
   knockbackReactionTime: 0.15
@@ -11125,6 +11337,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44ac8307bd942804f8f0e192d7b440a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  meleeActionSound: 
+  meleeImpactSound: 
   surfaceNames: []
   damageColor: {r: 0, g: 0, b: 0, a: 0}
   changeColorTime: 0.15
@@ -11663,6 +11877,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dmgFontOffsetY: 1.5
+  missingHPFontOffsetY: 1.5
 --- !u!114 &8962975015275012106
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11705,6 +11920,7 @@ MonoBehaviour:
   regenerationPerLevel: 0
   hitRecoveryRatio: 0.02
   skillHitEfficiency: 0.1
+  shooterBasicHitRecoveryRatio: 0.04
 --- !u!114 &8973307234841707273
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11717,6 +11933,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caf57f0d6445d6e43a20754fc915766b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultLaserEnergyIcon: {fileID: 0}
 --- !u!1 &8973722031828394495
 GameObject:
   m_ObjectHideFlags: 0
@@ -11853,3 +12070,4 @@ SceneRoots:
   - {fileID: 4773465791208561894}
   - {fileID: 1864900429}
   - {fileID: 6309437731679354463}
+  - {fileID: 870770172}

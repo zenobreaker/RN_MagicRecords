@@ -7,6 +7,8 @@ internal sealed class MonsterAttackTokens
 {
     private const int Capacity = 2;
     private const float AttackInterval = 0.85f;
+    private const int FocusedCapacity = 4;
+    private const float FocusedAttackInterval = 0.4f;
     private const float RushLeadTime = 1.65f;
     private const float RushInterval = 3.5f;
     private static readonly ConditionalWeakTable<GameObject, MonsterAttackTokens> groups = new();
@@ -22,6 +24,7 @@ internal sealed class MonsterAttackTokens
     private readonly List<AIController> attacking = new(Capacity);
     private float nextAttack;
     private float nextRush;
+    private float focusUntil;
 
     /// <summary>대상이 사라지면 해당 대기열도 함께 정리됩니다.</summary>
     public static MonsterAttackTokens ForTarget(GameObject target)
@@ -30,6 +33,15 @@ internal sealed class MonsterAttackTokens
     }
 
     public bool CanRush => Time.time >= nextRush;
+
+    /// <summary>대상이 발각되어 공격이 집중되는 중인지 여부입니다.</summary>
+    public bool IsFocused => Time.time < focusUntil;
+
+    /// <summary>지정한 시간 동안 동시에 공격하는 수를 늘리고 공격 간격을 줄입니다.</summary>
+    public void Focus(float duration)
+    {
+        focusUntil = Mathf.Max(focusUntil, Time.time + duration);
+    }
 
     /// <summary>한 번에 한 마리만 대기선 안쪽으로 들여보내고 먼저 요청한 순서를 지킵니다.</summary>
     public bool TryReserve(AIController owner)
@@ -44,7 +56,7 @@ internal sealed class MonsterAttackTokens
             waiting.Add(owner);
         }
 
-        if (waiting[0] != owner || approaching != null || attacking.Count >= Capacity || Time.time < nextAttack)
+        if (waiting[0] != owner || approaching != null || attacking.Count >= (IsFocused ? FocusedCapacity : Capacity) || Time.time < nextAttack)
         {
             return false;
         }
@@ -60,7 +72,7 @@ internal sealed class MonsterAttackTokens
         approaching = null;
         attacking.Add(owner);
         // 돌진 경고 직후 근접 타격까지 같은 순간에 겹치지 않도록 합니다.
-        nextAttack = Time.time + (rush ? RushLeadTime : AttackInterval);
+        nextAttack = Time.time + (rush ? RushLeadTime : IsFocused ? FocusedAttackInterval : AttackInterval);
         if (rush)
         {
             nextRush = Time.time + RushInterval;

@@ -168,6 +168,11 @@ public class Character
             OnDamageDeath();
             return;
         }
+        if (damageHandler.IsGuarded(attacker, damageEvent))
+        {
+            return;
+        }
+
         state?.ApplyHitReaction(damageEvent, attacker, hitPoint);
     }
 

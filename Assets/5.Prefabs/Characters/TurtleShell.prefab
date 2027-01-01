@@ -164,6 +164,7 @@ GameObject:
   - component: {fileID: 7418277009466354878}
   - component: {fileID: 3282444826817650643}
   - component: {fileID: -6445737901130779709}
+  - component: {fileID: 1084115713731707213}
   m_Layer: 8
   m_Name: TurtleShell
   m_TagString: Untagged
@@ -325,10 +326,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 44ac8307bd942804f8f0e192d7b440a7, type: 3}
-  meleeActionSound: sfx_mon_bodyslam_action
-  meleeImpactSound: sfx_mon_dull_hit_01
   m_Name: 
   m_EditorClassIdentifier: 
+  meleeActionSound: sfx_mon_bodyslam_action
+  meleeImpactSound: sfx_mon_dull_hit_01
   surfaceNames: []
   damageColor: {r: 0, g: 0, b: 0, a: 0}
   changeColorTime: 0.15
@@ -349,6 +350,8 @@ MonoBehaviour:
   uiEnemyName: EnemyHealthbar
   speed: 2
   hideTime: 3
+  breakGaugeColor: {r: 1, g: 0.72, b: 0.2, a: 1}
+  brokenGaugeColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   handler: {fileID: 11400000, guid: 505ecbaae7d79c840a63b63fa41f2a96, type: 2}
 --- !u!114 &1182377791769079292
 MonoBehaviour:
@@ -363,6 +366,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dmgFontOffsetY: 1.5
+  missingHPFontOffsetY: 1.5
 --- !u!114 &6929549107665615612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -380,15 +384,23 @@ MonoBehaviour:
     - type: 1
       value:
         baseValue: 10
+        IgnoreNegativeModifiers: 0
+        IgnorePositiveModifiers: 0
     - type: 3
       value:
         baseValue: 1
+        IgnoreNegativeModifiers: 0
+        IgnorePositiveModifiers: 0
     - type: 2
       value:
         baseValue: 1
+        IgnoreNegativeModifiers: 0
+        IgnorePositiveModifiers: 0
     - type: 5
       value:
         baseValue: 0
+        IgnoreNegativeModifiers: 0
+        IgnorePositiveModifiers: 0
 --- !u!114 &3280847854854683388
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -466,6 +478,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  breakGaugeMax: 100
+  eliteBreakGaugeRatio: 0.6
+  bossBreakDuration: 3.5
+  eliteBreakDuration: 3
+  breakDamageBonus: 0.3
+  eliteBreakHealthRatio: 0.5
+  bossBreakHealthRatio: 0.4
+  breakPower: 1.6
+  justEvadeBreakMultiplier: 2
+  maximumHitBreakRatio: 0.5
+  breakGaugeGrowth: 0.25
+  breakDecayDelay: 5
+  breakDecayPerSecond: 6
+  breakSoundName: sfx_mon_bodyslam_hit
+  lightReactionTime: 0.08
+  heavyReactionTime: 0.2
+  knockbackReactionTime: 0.15
+  reactionRecoveryTime: 0.15
+  baseReactionResistance: 0
+  preserveBossReactionResistance: 1
 --- !u!114 &844803614347676926
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -494,7 +526,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   useAnimationEvents: 1
-  skillEventHandler: {fileID: 0}
+  subActionCancelCooldown: 7
+  subActionMaxCharges: 2
+  subActionRechargeTime: 1.2
 --- !u!114 &7418277009466354878
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -507,6 +541,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caf57f0d6445d6e43a20754fc915766b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultLaserEnergyIcon: {fileID: 0}
 --- !u!114 &3282444826817650643
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -521,9 +556,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatStyle: 0
   defaultStopRange: 4
+  monsterRecoveryDuration: 0.5
+  hitRecoveryDuration: 0.5
+  groupSettings:
+    slotSpacing: 1.9
+    bodySpacing: 1.3
+    strafeSpeedRatio: 0.35
+    strafeChance: 0.55
+    actionDuration: {x: 1.2, y: 2.8}
   patternEntries:
+  - slotName: guard
+    defaultIsUse: 1
+    requiresMeleeToken: 0
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 9
+    - type: 3
+      ctype: 5
+      value: 7
+    skill: {fileID: 11400000, guid: 4f64aa02e5a02b5449237aff671cace1, type: 2}
   - slotName: waveRush
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -534,6 +589,7 @@ MonoBehaviour:
     skill: {fileID: 11400000, guid: 5f6974095719475089ec46ee9165a108, type: 2}
   - slotName: slot1
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -552,7 +608,11 @@ MonoBehaviour:
     - type: 3
       ctype: 5
       value: 2
-    skill: {fileID: 11400000, guid: f561829a8243bbc45b5d312bfb6b2dd6, type: 2}
+    skill: {fileID: 11400000, guid: 3215c5c6089bc204cb201c99080db683, type: 2}
+  patternOrder: []
+  latePatternOrder: []
+  supplementalPatternSlots: []
+  latePatternHealth: 0.5
 --- !u!114 &-6445737901130779709
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -572,6 +632,22 @@ MonoBehaviour:
     m_Bits: 264
   dashSpeed: 5
   dashDistance: 5
+--- !u!114 &1084115713731707213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1833609562939488625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56f8fa2610941c0498ffcfa595d4d281, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FrontalGuardComponent
+  damageReduction: 0.7
+  guardAngle: 150
+  blockSoundName: sfx_mon_dull_hit_01
+  blockSoundInterval: 0.12
 --- !u!1 &1842488182837315352
 GameObject:
   m_ObjectHideFlags: 0

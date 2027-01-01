@@ -41,6 +41,11 @@ public class MovementComponent : MonoBehaviour
     private const float CombatTurnSpeed = 540f;
     private float combatSpeedRatio = 1f;
     private Vector3 combatFacing;
+    private Vector3 groundDrift;
+    private Vector3 slideVelocity;
+    private float groundSpeedRatio = 1f;
+    private float slideAcceleration;
+    private float groundEffectTime = float.NegativeInfinity;
     private bool bRun = false;
     private bool bCanMove = true;
 
@@ -153,6 +158,50 @@ public class MovementComponent : MonoBehaviour
         combatFacing = facing;
     }
 
+    /// <summary>이번 물리 프레임에 밟고 있는 바닥 효과를 전달합니다. 겹치면 항목별로 가장 강한 효과만 적용합니다.</summary>
+    public void ApplyGroundEffect(Vector3 drift, float speedRatio, float acceleration)
+    {
+        if (Mathf.Approximately(groundEffectTime, Time.fixedTime) == false)
+        {
+            groundEffectTime = Time.fixedTime;
+            groundDrift = Vector3.zero;
+            groundSpeedRatio = 1f;
+            slideAcceleration = 0f;
+        }
+
+        if (drift.sqrMagnitude > groundDrift.sqrMagnitude)
+        {
+            groundDrift = drift;
+        }
+        groundSpeedRatio = Mathf.Min(groundSpeedRatio, speedRatio);
+        if (acceleration > 0f)
+        {
+            slideAcceleration = slideAcceleration > 0f ? Mathf.Min(slideAcceleration, acceleration) : acceleration;
+        }
+    }
+
+    /// <summary>걷기 속도에 바닥 효과를 더합니다. 효과가 없으면 기존처럼 즉시 목표 속도가 됩니다.</summary>
+    private void SetWalkVelocity(Vector3 desired)
+    {
+        // 장판과 이 컴포넌트의 실행 순서가 바뀌어도 끊기지 않도록 직전 프레임의 효과까지 인정합니다.
+        bool hasGroundEffect = Time.fixedTime - groundEffectTime <= Time.fixedDeltaTime * 1.5f &&
+            (state == null || state.DeadMode == false);
+        Vector3 velocity = desired;
+        if (hasGroundEffect)
+        {
+            desired *= groundSpeedRatio;
+            slideVelocity = slideAcceleration > 0f
+                ? Vector3.MoveTowards(slideVelocity, desired, slideAcceleration * Time.fixedDeltaTime) : desired;
+            velocity = slideVelocity + groundDrift;
+        }
+        else
+        {
+            slideVelocity = desired;
+        }
+
+        rigid.linearVelocity = new Vector3(velocity.x, rigid.linearVelocity.y, velocity.z);
+    }
+
     public void SetMoveSpeed(float speed)
     {
         originSpeed = this.speed;
@@ -203,6 +252,10 @@ public class MovementComponent : MonoBehaviour
             speed *= status.GetStatusRatio(StatusType.MOVESPEED);
         }
         speed *= combatSpeedRatio;
+        if (skills != null)
+        {
+            speed *= skills.StageActionRate;
+        }
         Vector3 moveDir = Vector3.zero;
         bool facesTarget = combatFacing.sqrMagnitude > 0.0001f;
         if (facesTarget)
@@ -243,6 +296,10 @@ public class MovementComponent : MonoBehaviour
         // 외부 이동 중이면 일반 이동 로직을 실행하지 않는다.
         if (bIsExternalMoving || (launch != null && launch.IsLaunching))
         {
+            // 미끄러운 바닥에서 회피를 마치면 걷기 속도만큼은 이어서 미끄러집니다.
+            Vector3 external = rigid.linearVelocity;
+            external.y = 0f;
+            slideVelocity = Vector3.ClampMagnitude(external, movement.WalkSpeed);
             return;
         }
 
@@ -257,14 +314,14 @@ public class MovementComponent : MonoBehaviour
             // 대시 중이 아닐 때만 멈춤 처리 (대시 중에는 DashRoutine이 물리를 통제함)
             if (state == null || state.EvadeMode == false)
             {
-                rigid.linearVelocity = new Vector3(0, rigid.linearVelocity.y, 0);
+                SetWalkVelocity(Vector3.zero);
             }
             return;
         }
 
         if (targetDirection.magnitude <= 0.001f)
         {
-            rigid.linearVelocity = new Vector3(0, rigid.linearVelocity.y, 0);
+            SetWalkVelocity(Vector3.zero);
             return;
         }
 
@@ -273,7 +330,7 @@ public class MovementComponent : MonoBehaviour
         moveDir = moveDir.normalized * speed;
 
         // 벽에 파고들지 않는 안전한 이동(Velocity)
-        rigid.linearVelocity = new Vector3(moveDir.x, rigid.linearVelocity.y, moveDir.z);
+        SetWalkVelocity(moveDir);
     }
 
     // --------------------------------------------------------

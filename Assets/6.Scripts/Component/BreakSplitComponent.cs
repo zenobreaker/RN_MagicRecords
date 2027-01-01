@@ -147,7 +147,11 @@ public sealed class BreakSplitComponent : MonoBehaviour
             return;
         }
 
-        effects.ApplyEffect(new BreakEffect(duration, detachedDamageBonus), detached.gameObject, gameObject);
-        detached.ApplySlow(duration, detachedAnimationSpeed);
+        var breakEffect = new BreakEffect(duration, detachedDamageBonus);
+        effects.ApplyEffect(breakEffect, detached.gameObject, gameObject);
+        if (breakEffect.HasStunAnimation == false)
+        {
+            detached.ApplySlow(duration, detachedAnimationSpeed);
+        }
     }
 }

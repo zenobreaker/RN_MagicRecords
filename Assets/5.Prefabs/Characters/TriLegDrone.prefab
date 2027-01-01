@@ -1387,10 +1387,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 44ac8307bd942804f8f0e192d7b440a7, type: 3}
-  meleeActionSound: sfx_mon_stab_action
-  meleeImpactSound: sfx_mon_dull_hit_02
   m_Name: 
   m_EditorClassIdentifier: 
+  meleeActionSound: sfx_mon_stab_action
+  meleeImpactSound: sfx_mon_dull_hit_02
   surfaceNames: []
   damageColor: {r: 0, g: 0, b: 0, a: 0}
   changeColorTime: 0.15
@@ -1411,6 +1411,8 @@ MonoBehaviour:
   uiEnemyName: EnemyHealthbar
   speed: 2
   hideTime: 3
+  breakGaugeColor: {r: 1, g: 0.72, b: 0.2, a: 1}
+  brokenGaugeColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   handler: {fileID: 11400000, guid: 505ecbaae7d79c840a63b63fa41f2a96, type: 2}
 --- !u!114 &5556102541008194216
 MonoBehaviour:
@@ -1425,6 +1427,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dmgFontOffsetY: 1.5
+  missingHPFontOffsetY: 1.5
 --- !u!114 &2059066165249388437
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1442,15 +1445,23 @@ MonoBehaviour:
     - type: 1
       value:
         baseValue: 10
+        IgnoreNegativeModifiers: 0
+        IgnorePositiveModifiers: 0
     - type: 3
       value:
         baseValue: 1
+        IgnoreNegativeModifiers: 0
+        IgnorePositiveModifiers: 0
     - type: 2
       value:
         baseValue: 1
+        IgnoreNegativeModifiers: 0
+        IgnorePositiveModifiers: 0
     - type: 5
       value:
         baseValue: 0
+        IgnoreNegativeModifiers: 0
+        IgnorePositiveModifiers: 0
 --- !u!114 &24318434840238804
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1508,6 +1519,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f2f178497d6c45a82fa0f94736ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  breakGaugeMax: 100
+  eliteBreakGaugeRatio: 0.6
+  bossBreakDuration: 3.5
+  eliteBreakDuration: 3
+  breakDamageBonus: 0.3
+  breakPower: 1.6
+  justEvadeBreakMultiplier: 2
+  maximumHitBreakRatio: 0.5
+  breakGaugeGrowth: 0.25
+  breakDecayDelay: 5
+  breakDecayPerSecond: 6
+  breakSoundName: sfx_mon_bodyslam_hit
+  lightReactionTime: 0.08
+  heavyReactionTime: 0.2
+  knockbackReactionTime: 0.15
+  reactionRecoveryTime: 0.15
+  baseReactionResistance: 0
+  preserveBossReactionResistance: 1
 --- !u!114 &5942165590628954774
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1536,7 +1565,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   useAnimationEvents: 1
-  skillEventHandler: {fileID: 0}
+  subActionCancelCooldown: 7
+  subActionMaxCharges: 2
+  subActionRechargeTime: 1.2
 --- !u!114 &4672755467162666136
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1549,6 +1580,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: caf57f0d6445d6e43a20754fc915766b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  defaultLaserEnergyIcon: {fileID: 0}
 --- !u!114 &7439071547423502802
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1583,9 +1615,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   combatStyle: 1
   defaultStopRange: 4
+  monsterRecoveryDuration: 0.5
+  hitRecoveryDuration: 0.5
+  groupSettings:
+    slotSpacing: 1.9
+    bodySpacing: 1.3
+    strafeSpeedRatio: 0.35
+    strafeChance: 0.55
+    actionDuration: {x: 1.2, y: 2.8}
   patternEntries:
+  - slotName: flank
+    defaultIsUse: 1
+    requiresMeleeToken: 1
+    conditions:
+    - type: 0
+      ctype: 4
+      value: 6
+    - type: 3
+      ctype: 5
+      value: 6
+    skill: {fileID: 11400000, guid: 840a1ba815b8171469d1819f306a698c, type: 2}
   - slotName: waveRush
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -1596,6 +1648,7 @@ MonoBehaviour:
     skill: {fileID: 11400000, guid: 5f6974095719475089ec46ee9165a108, type: 2}
   - slotName: slot2
     defaultIsUse: 1
+    requiresMeleeToken: 0
     conditions:
     - type: 0
       ctype: 4
@@ -1615,6 +1668,10 @@ MonoBehaviour:
       ctype: 5
       value: 2
     skill: {fileID: 11400000, guid: f561829a8243bbc45b5d312bfb6b2dd6, type: 2}
+  patternOrder: []
+  latePatternOrder: []
+  supplementalPatternSlots: []
+  latePatternHealth: 0.5
 --- !u!114 &7869617671886289350
 MonoBehaviour:
   m_ObjectHideFlags: 0

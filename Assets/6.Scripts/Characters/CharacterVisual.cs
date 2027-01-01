@@ -40,6 +40,13 @@ public sealed class CharacterVisual : MonoBehaviour
     private static readonly int EVADE_HASH = Animator.StringToHash("Evade");
     private static readonly int DASH_HASH = Animator.StringToHash("Dash");
 
+    // 무력화 상태와 파라미터는 이름이 같습니다.
+    private static readonly int STUN_HASH = Animator.StringToHash("StatusEffect");
+    private static readonly int IDLE_HASH = Animator.StringToHash("Idle");
+    private const string StunClipName = "Base_StatusEffect";
+    private const string IdleClipName = "Base_Idle";
+    private const float StunFadeTime = 0.15f;
+
     // --- Components & State ---
     public Animator Animator
     {
@@ -51,6 +58,7 @@ public sealed class CharacterVisual : MonoBehaviour
     private float slowSpeedMultiplier = 1f;
     private float recoverySpeedMultiplier = 1f;
     private float hitStopSpeedMultiplier = 1f;
+    private bool isStunAnimating;
     private readonly HashSet<int> supersededActionStates = new HashSet<int>();
     private string expectedActionState;
     private string expectedActionFullPath;
@@ -250,7 +258,60 @@ public sealed class CharacterVisual : MonoBehaviour
 
     public void PlayDeadAnimation()
     {
+        ClearStunAnimation();
         Animator.SetTrigger("Dead");
+    }
+
+    /// <summary>전용 무력화 동작을 재생합니다. 전용 클립이 없는 캐릭터는 재생하지 않고 false를 반환합니다.</summary>
+    public bool TryPlayStunAnimation()
+    {
+        if (Animator == null || Animator.isActiveAndEnabled == false || HasStunClip() == false)
+        {
+            return false;
+        }
+
+        isStunAnimating = true;
+        Animator.SetBool(STUN_HASH, true);
+        // 직전에 시작된 공격 동작의 전환 중에도 즉시 끊고 넘어가도록 직접 전환합니다.
+        Animator.CrossFadeInFixedTime(STUN_HASH, StunFadeTime, 0, 0f);
+        return true;
+    }
+
+    /// <summary>무력화 동작을 끝내고 대기 동작으로 돌아갑니다. 이미 사망한 캐릭터에는 영향을 주지 않습니다.</summary>
+    public void EndStunAnimation()
+    {
+        if (isStunAnimating == false)
+        {
+            return;
+        }
+
+        ClearStunAnimation();
+        if (Animator != null && Animator.isActiveAndEnabled)
+        {
+            Animator.CrossFadeInFixedTime(IDLE_HASH, StunFadeTime, 0);
+        }
+    }
+
+    private void ClearStunAnimation()
+    {
+        isStunAnimating = false;
+        if (Animator != null && Animator.isActiveAndEnabled)
+        {
+            Animator.SetBool(STUN_HASH, false);
+        }
+    }
+
+    /// <summary>빈 기본 클립이거나 대기 동작을 그대로 넣어 둔 경우는 전용 무력화 동작이 없는 것으로 봅니다.</summary>
+    private bool HasStunClip()
+    {
+        if (Animator.runtimeAnimatorController is not AnimatorOverrideController controller ||
+            Animator.HasState(0, STUN_HASH) == false)
+        {
+            return false;
+        }
+
+        AnimationClip stunClip = controller[StunClipName];
+        return stunClip != null && stunClip.empty == false && stunClip != controller[IdleClipName];
     }
 
     // 💡 3. 애니메이션 배속 설정 (Slow 적용 시 호출)
