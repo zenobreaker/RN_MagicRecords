@@ -25,6 +25,16 @@ public sealed class SpawnManager : MonoBehaviour
     public SO_PlayerObjects soPlayerObject;
     public SO_NPCObjects soNpcObject;
 
+    private MapNodeInfo combatNode;
+    private SO_ExploreNodeSettings nodeSettings;
+
+    /// <summary>이 방에서만 적용할 수식어와 침식을 지정합니다. 증원에도 같은 규칙을 사용합니다.</summary>
+    public void SetCombatNode(MapNodeInfo node)
+    {
+        combatNode = node;
+        nodeSettings = SO_GameSettings.Instance.SafeInvoke(game => game.ExploreNodeSettings);
+    }
+
     private List<Character> spawnedPlayers = new();
     private List<Character> spawnedEnemies = new();
 
@@ -43,8 +53,22 @@ public sealed class SpawnManager : MonoBehaviour
     {
         get
         {
-            return spawnedEnemies.Count;
+            return spawnedEnemies.Count + waveHolders.Count;
         }
+    }
+
+    // 사망 수식어처럼 적이 쓰러진 뒤에도 웨이브를 잠시 끝내지 않아야 하는 대상입니다.
+    private readonly HashSet<object> waveHolders = new();
+
+    /// <summary>해제할 때까지 남은 적 한 기로 계산해 웨이브 종료를 보류합니다.</summary>
+    public void HoldWave(object holder)
+    {
+        waveHolders.Add(holder);
+    }
+
+    public void ReleaseWave(object holder)
+    {
+        waveHolders.Remove(holder);
     }
 
     /// <summary>이번 스테이지에서 마지막으로 처치한 보스</summary>
@@ -124,6 +148,11 @@ public sealed class SpawnManager : MonoBehaviour
 
                 // Setting Status
                 player.SetStatus();
+            if (combatNode?.erosion == NodeErosion.Silence && nodeSettings != null &&
+                player.TryGetComponent<ManaComponent>(out var mana))
+            {
+                mana.StageRegenRate = 1f - nodeSettings.silencePenalty;
+            }
 
                 // 장전 패시브가 현재 무기의 공격 이벤트에 연결될 수 있도록 먼저 장착합니다.
                 player.SetEquipments();
@@ -156,7 +185,9 @@ public sealed class SpawnManager : MonoBehaviour
     }
 
     // 💡 풀러 콜백을 기다려주는 진짜 비동기 NPC 스폰 함수!
-    public async UniTask SpawnNPCAsync(int groupID, List<Transform> spawnPoints, bool isEnemy, CancellationToken token)
+    // hasEliteLeader가 참이면 무리의 엘리트 한 기에 수식어를 붙이고, 엘리트가 없으면 첫 번째 몬스터를 승격합니다.
+    public async UniTask SpawnNPCAsync(int groupID, List<Transform> spawnPoints, bool isEnemy, CancellationToken token,
+        bool hasEliteLeader = false)
     {
         token.ThrowIfCancellationRequested();
         if (spawnPoints == null || spawnPoints.Count <= 0)
@@ -171,6 +202,10 @@ public sealed class SpawnManager : MonoBehaviour
         }
 
         List<int> spawnList = data.CreateSpawnList();
+        if (isEnemy && combatNode?.erosion == NodeErosion.Overgrowth && nodeSettings != null)
+        {
+            AddNormalMonsters(spawnList, nodeSettings.overgrowthBonus);
+        }
         if (spawnList.Count == 0)
         {
             return;
@@ -180,10 +215,13 @@ public sealed class SpawnManager : MonoBehaviour
         int totalToSpawn = spawnList.Count;
         int spawnedCount = 0;
         var spawnedPerPoint = new int[spawnPoints.Count];
+        int leaderIndex = isEnemy && hasEliteLeader ? FindEliteLeaderIndex(spawnList) : -1;
 
-        foreach (var id in spawnList)
+        for (int i = 0; i < spawnList.Count; i++)
         {
             token.ThrowIfCancellationRequested();
+            int id = spawnList[i];
+            bool isEliteLeader = i == leaderIndex;
             int idx = PickLeastUsedPoint(spawnedPerPoint);
             int orderAtPoint = spawnedPerPoint[idx]++;
             string tag = $"NPC_{id}";
@@ -199,7 +237,7 @@ public sealed class SpawnManager : MonoBehaviour
                     }
 
                     npc.transform.position = GetSpreadPosition(spawnPoints[idx].position, orderAtPoint);
-                    SetupSpawnedNPC(npc, id, isEnemy, data.healthMultiplier);
+                    SetupSpawnedNPC(npc, id, isEnemy, data.healthMultiplier, 0f, isEliteLeader);
 
                     spawnedCount++;
                     if (spawnedCount >= totalToSpawn)
@@ -267,9 +305,68 @@ public sealed class SpawnManager : MonoBehaviour
         return spread.position;
     }
 
-    /// <summary>스폰한 NPC에 능력치와 등급을 적용하고 전투 목록에 등록한 뒤 활성화합니다.</summary>
-    private Enemy SetupSpawnedNPC(GameObject npc, int id, bool isEnemy, float healthMultiplier, float healthOverride = 0f)
+    /// <summary>원래 엘리트인 몬스터를 우선하고, 없으면 첫 번째 몬스터를 수식어 대상으로 고릅니다.</summary>
+    internal static int FindEliteLeaderIndex(List<int> spawnList)
     {
+        for (int i = 0; i < spawnList.Count; i++)
+        {
+            if (IsEliteMonster(spawnList[i]))
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>증식 대상은 일반 등급만 허용합니다.</summary>
+    internal static bool IsNormalMonster(int id)
+    {
+        return DataBaseManager.Instance.SafeInvoke(db => db.GetMonsterData(id))?.monsterGrade == MonsterGrade.NORMAL;
+    }
+
+    /// <summary>웨이브 원본에서 일반 몬스터만 복제하고 소수점은 반올림합니다.</summary>
+    internal static void AddNormalMonsters(List<int> spawnList, float ratio)
+    {
+        var normal = spawnList.FindAll(IsNormalMonster);
+        int count = Mathf.FloorToInt(normal.Count * ratio + 0.5f);
+        for (int i = 0; i < count; i++)
+        {
+            spawnList.Add(normal[Random.Range(0, normal.Count)]);
+        }
+    }
+
+    private static bool IsEliteMonster(int id)
+    {
+        MonsterData data = DataBaseManager.Instance.SafeInvoke(db => db.GetMonsterData(id));
+        return data != null && data.monsterGrade == MonsterGrade.ELITE;
+    }
+
+    /// <summary>지도에 표시된 수식어를 우선하고 별도의 이벤트 전투만 스폰 시 추첨합니다.</summary>
+    private void ApplyEliteAffix(Enemy enemy, int id, bool isPromoted, SO_EliteAffixSettings settings)
+    {
+        EliteAffixType affix = combatNode?.affix ?? EliteAffixType.None;
+        if (affix == EliteAffixType.None)
+        {
+            affix = settings.PickAffix(enemy.TryGetComponent<BreakSplitComponent>(out _),
+                enemy.TryGetComponent<ReinforcementSignalComponent>(out _));
+        }
+        if (enemy.TryGetComponent<EliteAffixComponent>(out var component) == false)
+        {
+            component = enemy.gameObject.AddComponent<EliteAffixComponent>();
+        }
+
+        component.Setup(settings, affix, this, id, isPromoted ? settings.PromotedScale : 1f,
+            combatNode?.extraAffix ?? EliteAffixType.None);
+    }
+
+    /// <summary>스폰한 NPC에 능력치와 등급을 적용하고 전투 목록에 등록한 뒤 활성화합니다.</summary>
+    private Enemy SetupSpawnedNPC(GameObject npc, int id, bool isEnemy, float healthMultiplier, float healthOverride = 0f,
+        bool isEliteLeader = false)
+    {
+        SO_EliteAffixSettings affixSettings = isEliteLeader
+            ? SO_GameSettings.Instance.SafeInvoke(game => game.EliteAffixSettings) : null;
+        bool isPromoted = affixSettings != null && IsEliteMonster(id) == false;
         int enemyLayer = LayerMask.NameToLayer("Enemy");
         if (enemyLayer != -1 && isEnemy)
         {
@@ -281,6 +378,15 @@ public sealed class SpawnManager : MonoBehaviour
         {
             // 능력치 조회는 복사본을 반환하므로 이번 스폰에만 적용됩니다.
             statData.hp = healthOverride > 0f ? healthOverride : statData.hp * healthMultiplier;
+            if (combatNode?.erosion == NodeErosion.RedMist && nodeSettings != null)
+            {
+                statData.attack *= 1f + nodeSettings.mistAttackBonus;
+            }
+            if (isPromoted)
+            {
+                statData.hp *= affixSettings.PromotedHealthMultiplier;
+                statData.attack *= affixSettings.PromotedAttackMultiplier;
+            }
         }
 
         if (npc.TryGetComponent<Enemy>(out Enemy enemy))
@@ -288,10 +394,24 @@ public sealed class SpawnManager : MonoBehaviour
             spawnedEnemies.Add(enemy);
             enemy.SetSpawner(this);
             enemy.SetStatData(statData);
+            if (enemy.TryGetComponent<SkillComponent>(out var skills))
+            {
+                skills.StageActionRate = isEnemy && combatNode?.erosion == NodeErosion.WarpedTime && nodeSettings != null
+                    ? 1f + nodeSettings.timeSpeedBonus : 1f;
+            }
 
             if (AppManager.Instance != null)
             {
                 enemy.SetGrade(AppManager.Instance.SafeInvoke(v => v.GetMonsterData(id)));
+            }
+
+            if (isPromoted)
+            {
+                enemy.SetGrade(MonsterGrade.ELITE);
+            }
+            if (affixSettings != null)
+            {
+                ApplyEliteAffix(enemy, id, isPromoted, affixSettings);
             }
 
             enemy.OnDead += OnEnemyDead;
@@ -341,6 +461,8 @@ public sealed class SpawnManager : MonoBehaviour
 
     public void ResetStageSpawns()
     {
+        combatNode = null;
+        nodeSettings = null;
         foreach (var player in spawnedPlayers)
         {
             if (player != null)
@@ -360,6 +482,7 @@ public sealed class SpawnManager : MonoBehaviour
         LastDefeatedBoss = null;
         spawnedPlayers.Clear();
         spawnedEnemies.Clear();
+        waveHolders.Clear();
     }
 
     public void OnEndSpawn()
@@ -378,6 +501,12 @@ public sealed class SpawnManager : MonoBehaviour
 
     private void OnEnemyDead(Character enemy)
     {
+        // 목록에서 빼기 전에 보류를 등록해야 마지막 적의 사망 수식어가 웨이브 종료보다 먼저 처리됩니다.
+        if (enemy.TryGetComponent<EliteAffixComponent>(out var affix))
+        {
+            affix.BeginDeathAction();
+        }
+
         spawnedEnemies.Remove(enemy);
         if (enemy is Enemy defeated && defeated.Boss)
         {

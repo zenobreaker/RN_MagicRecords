@@ -19,7 +19,12 @@ MonoBehaviour:
   recordName: record_name_7
   description: record_desc_stat_atk_atkspeed_inc
   icon: {fileID: 1060462654, guid: 84c09ba676cfad148979f1e21cf4a052, type: 3}
-  keywords: []
+  modifierTargetSkillID: 0
+  modifierFrameOrder: 0
+  modifierFrame: {fileID: 0}
+  keywords:
+  - "\uD654\uB825"
+  - "\uC2E0\uC18D"
   targetFilter: 0
   type: 5
   rarity: 1

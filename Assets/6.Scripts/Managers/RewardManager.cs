@@ -187,7 +187,9 @@ public class RecordReward : IReward
             case RecordRewardMode.RandomByRarity:
                 {
                     var list = AppManager.Instance
-                        .GetRecordByRarity(rarity);
+                        .GetRecordByRarity(rarity)
+                        .FindAll(candidate => AppManager.Instance.GetRecordManager()
+                            .SafeInvoke(manager => manager.IsBannedRecord(candidate)) == false);
 
                     record = list.Count > 0 ? list.Random() : AppManager.Instance.GetRecordManager()?.GetEmptyRecord();
                 }
@@ -342,7 +344,7 @@ public class RewardManager
                 };
     }
 
-    private void AddItemReward(RewardData reward)
+    private void AddItemReward(RewardData reward, float coinBonus = 0f)
     {
         if (reward == null)
         {
@@ -369,6 +371,11 @@ public class RewardManager
         if (item == null)
         {
             return;
+        }
+
+        if (coinBonus > 0f && item is CurrencyItem currency && currency.Type == CurrencyType.EXPOLORE_COIN)
+        {
+            amount += Mathf.FloorToInt(amount * coinBonus + 0.5f);
         }
 
         if (item.category == ItemCategory.EQUIPMENT)
@@ -411,15 +418,23 @@ public class RewardManager
         var explore = AppManager.Instance.SafeInvoke(app => app.GetExploreManager());
         var node = explore.SafeInvoke(manager => manager.GetReplacedNodeInfo());
         var settings = SO_GameSettings.Instance.SafeInvoke(game => game.ExploreNodeSettings);
-        bool eliteReward = explore != null && node != null && node.type == StageType.Combat &&
-            settings != null && settings.GetChapterSettings(explore.Chapter).IsEliteStage(node.contentId);
+        bool eliteReward = node != null && node.IsElite;
+        float coinBonus = node?.erosion == NodeErosion.RedMist && settings != null ? settings.mistCoinBonus : 0f;
         var clearRewardData = AppManager.Instance.SafeInvoke(v => v.GetStageClearRewardData(rewardID));
         if (clearRewardData != null)
         {
             foreach (var rewardid in clearRewardData.rewardIds)
             {
                 var reward = AppManager.Instance.GetRewardData(rewardid);
-                if (eliteReward && reward != null && reward.rewardType == RewardType.RECORD &&
+                if (reward == null)
+                {
+                    continue;
+                }
+                if (reward.rewardType == RewardType.ITEM)
+                {
+                    AddItemReward(reward, coinBonus);
+                }
+                else if (eliteReward && reward.rewardType == RewardType.RECORD &&
                     RewardFactory.Create(reward) is RecordReward recordReward)
                 {
                     recordReward.IsEliteStageReward = true;

@@ -69,6 +69,12 @@ public class Exploration_Main_UI : UiBase
         }
     }
 
+    /// <summary>Upgrade 버튼에서 기억 복원 화면을 엽니다.</summary>
+    public void OpenMemoryRestore()
+    {
+        UIManager.Instance.SafeInvoke(ui => ui.OpenMemoryRestorePopUp());
+    }
+
     // 새 탐사 세팅을 시작할 때 부르는 헬퍼 함수
     private void StartNewExplorationSetup()
     {

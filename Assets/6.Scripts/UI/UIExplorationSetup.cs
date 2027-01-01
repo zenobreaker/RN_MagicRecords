@@ -304,6 +304,10 @@ public class UIExplorationSetup : UIPopUp
             draft = ExploreSkillDraft.Create(setupData, true);
             setupData.startingDraft = draft;
         }
+        else
+        {
+            draft.RefreshStartingRerolls();
+        }
 
         var popup = draft == null ? null : UIManager.Instance.SafeInvoke(ui => ui.OpenUI<RecordUI>(true));
         if (popup == null)

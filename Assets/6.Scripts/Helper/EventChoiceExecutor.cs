@@ -68,6 +68,12 @@ public static class EventCostChecker
         {
             return false;
         }
+        if (choice.ActionParam == EventActionParam.EQUIPPED_SKILL &&
+            (AppManager.Instance.SafeInvoke(app => app.GetExploreManager())
+                .SafeInvoke(explore => explore.GetUpgradeableRunSkills())?.Count ?? 0) == 0)
+        {
+            return false;
+        }
         // 출력 조건을 만족하는 모디파이어가 없으면 빈 레코드만 나오므로 선택지를 막습니다.
         if (choice.ActionParam == EventActionParam.MODIFY_RECORD &&
             records.SafeInvoke(manager => manager.HasModifierRewardCandidate()) == false)

@@ -279,6 +279,12 @@ public class UIPopupEventScreen : UIPopUp
             return;
         }
 
+        if (choice.ActionType == EventActionType.RECORD_SKILL_UP && choice.ActionParam == EventActionParam.EQUIPPED_SKILL)
+        {
+            OpenEventSkillUpgrade(choice);
+            return;
+        }
+
         currentResult =
                     EventChoiceExecutor.Execute(choice);
 
@@ -289,6 +295,48 @@ public class UIPopupEventScreen : UIPopUp
 
         isProcessingChoice = true;
         ProcessRewardAndResult(currentResult);
+    }
+
+    /// <summary>성공 판정을 먼저 한 뒤 강화할 장착 스킬을 고르게 합니다.</summary>
+    private void OpenEventSkillUpgrade(EventChoice choice)
+    {
+        currentResult = EventChoiceExecutor.Execute(choice);
+        if (currentResult == null)
+        {
+            return;
+        }
+
+        isProcessingChoice = true;
+        if (currentResult.IsSuccess == false)
+        {
+            ProcessRewardAndResult(currentResult);
+            return;
+        }
+
+        var explore = AppManager.Instance.GetExploreManager();
+        var popup = UIManager.Instance.SafeInvoke(ui => ui.OpenUI<RecordUI>(true));
+        if (popup == null)
+        {
+            ProcessRewardAndResult(currentResult, true);
+            return;
+        }
+
+        string title = UIRecordSkillUpPopUp.Text("ui_skill_growth_event", "마법 시험 합격 · 스킬 강화");
+        popup.SetSkillUpgrade(explore.GetUpgradeableRunSkills(), title, skill =>
+        {
+            if (explore.TryLevelUpRunSkill(skill) == false)
+            {
+                return false;
+            }
+
+            AppManager.Instance.SaveIfDirty();
+            return true;
+        }, skill =>
+        {
+            string format = UIRecordSkillUpPopUp.Text("ui_event_record_upgraded", "{0} 강화 완료 · Lv.{1}");
+            string detail = string.Format(format, ExploreBuildViewData.Localize(skill.GetSkillName()), skill.currentLevel);
+            ProcessRewardAndResult(currentResult, true, detail);
+        });
     }
 
     /// <summary>보관·인계·패시브 강화는 대상 선택을 확정한 뒤 비용과 결과를 처리합니다.</summary>

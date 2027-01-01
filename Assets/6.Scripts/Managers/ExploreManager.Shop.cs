@@ -109,13 +109,15 @@ public sealed partial class ExploreManager
             .Where(record => excluded.Contains(record.id) == false && names.Contains(ShopRecordName(record)) == false &&
                 policy.GetRecordPrice(record.rarity) != null).ToList();
         var result = new List<ExploreShopOffer>();
+        var buildWeight = manager.CreateBuildWeight();
         highestEligible = false;
         highestShown = false;
         legendaryEligible = false;
         legendaryShown = false;
         while (result.Count + existing.Count < stock.recordSlotCount && candidates.Count > 0)
         {
-            var record = RecordManager.PickWeightedRecord(candidates, stock.rarityMissCount, out bool eligible, out var highest, stock.legendaryRarityMissCount);
+            var record = RecordManager.PickWeightedRecord(candidates, stock.rarityMissCount, out bool eligible, out var highest,
+                stock.legendaryRarityMissCount, false, buildWeight);
             legendaryEligible |= candidates.Any(candidate => candidate.rarity == RecordRarity.LEGENDARY) &&
                 SO_GameSettings.Instance.RecordRarityTable.GetWeight(RecordRarity.LEGENDARY) > 0f;
             highestEligible |= eligible;
@@ -146,7 +148,7 @@ public sealed partial class ExploreManager
     /// <summary>결제에 성공한 리롤만 진열, 다음 가격 및 해당 상점의 보정에 반영합니다.</summary>
     public bool RerollShop(MapNodeInfo node, int displayedPrice)
     {
-        if (IsOpenShop(node) == false || node.shopStock.RerollPrice != displayedPrice)
+        if (IsOpenShop(node) == false || GetShopRerollPrice(node.shopStock) != displayedPrice)
         {
             return false;
         }
@@ -167,7 +169,8 @@ public sealed partial class ExploreManager
                 UIManager.Instance.SafeInvoke(ui => ui.ShowToast("진열할 레코드가 없습니다."));
                 return false;
             }
-            if (SpendShopCoins(displayedPrice) == false)
+            // 코인이 0이면 재화 항목이 없어 0원 결제도 실패하므로 무료 리롤은 결제를 건너뜁니다.
+            if (displayedPrice > 0 && SpendShopCoins(displayedPrice) == false)
             {
                 return false;
             }
@@ -265,6 +268,13 @@ public sealed partial class ExploreManager
                 kind = ExploreShopKind.CharacterLevelUp
             });
         }
+        if (stock.offers.Any(offer => offer.kind == ExploreShopKind.SkillLevelUp) == false)
+        {
+            stock.offers.Add(new ExploreShopOffer
+            {
+                kind = ExploreShopKind.SkillLevelUp
+            });
+        }
 
         foreach (var offer in stock.offers)
         {
@@ -285,6 +295,11 @@ public sealed partial class ExploreManager
             {
                 offer.price = policy?.exploreCharacterLevelUpPrice ?? -1;
                 offer.sold = offer.purchases >= (policy?.exploreCharacterLevelUpLimit ?? 0);
+            }
+            else if (offer.kind == ExploreShopKind.SkillLevelUp)
+            {
+                offer.price = policy?.exploreSkillLevelUpPrice ?? -1;
+                offer.sold = offer.purchases >= (policy?.exploreSkillLevelUpLimit ?? 0);
             }
         }
     }
@@ -320,6 +335,10 @@ public sealed partial class ExploreManager
             error = PlayerManager.Instance?.GetRunCharacterStatus(CurrentSetupData?.SelectedCharacterId ?? -1)?.level >= CharStatusData.MaxLevel
             ? "캐릭터가 최대 레벨(20)에 도달했습니다." : "레벨을 올릴 탐사 캐릭터가 없습니다.";
         }
+        else if (offer.kind == ExploreShopKind.SkillLevelUp && GetUpgradeableRunSkills().Count == 0)
+        {
+            error = "강화할 수 있는 장착 스킬이 없습니다.";
+        }
         else if ((offer.kind == ExploreShopKind.Heal15 || offer.kind == ExploreShopKind.Heal60) &&
                     runHealth.Any(h => h.current > 0 && h.current < h.maximum) == false)
         {
@@ -336,7 +355,8 @@ public sealed partial class ExploreManager
 
     public bool BuyShopOffer(MapNodeInfo node, ExploreShopOffer offer)
     {
-        if (CanBuyShopOffer(node, offer) == false)
+        // 스킬 강화는 대상을 고른 뒤 BuySkillLevelUp에서 결제합니다.
+        if (offer?.kind == ExploreShopKind.SkillLevelUp || CanBuyShopOffer(node, offer) == false)
         {
             return false;
         }

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a2b811d279aa744799d4b227bff7491, type: 3}
+  m_Name: SO_MemoryRestoreSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SO_MemoryRestoreSettings
+  combatFragments: 1
+  eliteFragments: 3
+  bossFragments: 0500000008000000
+  traits:
+  - type: 1
+    nameKey: memory_trait_starting_skill_level
+    descriptionKey: memory_trait_starting_skill_level_desc
+    icon: {fileID: 21300000, guid: 2786d44b6b5da644d91747d7cb16c959, type: 3}
+    costs: 14000000
+  - type: 2
+    nameKey: memory_trait_starting_skill_reroll
+    descriptionKey: memory_trait_starting_skill_reroll_desc
+    icon: {fileID: 21300000, guid: 23228b3caa452a94b8e423d85dc9a334, type: 3}
+    costs: 050000000f000000
+  - type: 7
+    nameKey: memory_trait_high_skill_weight
+    descriptionKey: memory_trait_high_skill_weight_desc
+    icon: {fileID: 21300000, guid: bc2510b6aff2c554ca4d9ca7d889b502, type: 3}
+    costs: 0a000000140000001e000000
+  - type: 3
+    nameKey: memory_trait_record_reroll
+    descriptionKey: memory_trait_record_reroll_desc
+    icon: {fileID: 21300000, guid: 7081e7cc5d754174db80513790a0f59f, type: 3}
+    costs: 050000000f000000
+  - type: 4
+    nameKey: memory_trait_free_shop_reroll
+    descriptionKey: memory_trait_free_shop_reroll_desc
+    icon: {fileID: 21300000, guid: e5d14c42c5e178d47939a8e69432add1, type: 3}
+    costs: 08000000
+  - type: 5
+    nameKey: memory_trait_record_ban
+    descriptionKey: memory_trait_record_ban_desc
+    icon: {fileID: 21300000, guid: 9e940d55128e9694da85097fe40c9f57, type: 3}
+    costs: 0a00000019000000
+  - type: 6
+    nameKey: memory_trait_record_inherit
+    descriptionKey: memory_trait_record_inherit_desc
+    icon: {fileID: 21300000, guid: 0fb0d25da4c29ae4f81ca123db8f8507, type: 3}
+    costs: 14000000

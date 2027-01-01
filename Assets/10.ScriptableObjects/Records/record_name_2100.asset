@@ -19,7 +19,11 @@ MonoBehaviour:
   recordName: record_name_2100
   description: record_desc_magicbulletload
   icon: {fileID: -1796133093, guid: c93b8447255acbd4cb8be2f0f008cb3a, type: 3}
-  keywords: []
+  modifierTargetSkillID: 0
+  modifierFrameOrder: 0
+  modifierFrame: {fileID: 0}
+  keywords:
+  - "\uB9C8\uD0C4"
   targetFilter: 1
   type: 2
   rarity: 0

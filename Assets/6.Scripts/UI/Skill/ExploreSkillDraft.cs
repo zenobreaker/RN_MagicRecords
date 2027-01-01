@@ -10,6 +10,7 @@ public sealed class ExploreSkillDraft
     public int jobId;
     public bool starting;
     public int remaining = 3;
+    public int rerollsUsed;
     public List<int> choices = new();
     public int pendingSkillId;
 
@@ -46,8 +47,38 @@ public sealed class ExploreSkillDraft
             jobId = setup.SelectedClassId,
             starting = starting
         };
+        draft.RefreshStartingRerolls();
         draft.Draw(draft.Candidates());
         return draft.choices.Count > 0 ? draft : null;
+    }
+
+    /// <summary>저장된 탐사 준비를 이어 할 때도 현재 설정과 특성으로 남은 횟수를 다시 계산합니다.</summary>
+    public void RefreshStartingRerolls()
+    {
+        if (starting == false)
+        {
+            return;
+        }
+
+        int total = SO_GameSettings.Instance.SafeInvoke(game => game.StartingSkillSettings)
+            .SafeInvoke(settings => settings.BaseRerollCount, 1);
+        total += PlayerManager.Instance.SafeInvoke(
+            players => players.GetMemoryTraitLevel(MemoryTraitType.STARTING_SKILL_REROLL));
+        remaining = Mathf.Max(0, total - rerollsUsed);
+    }
+
+    /// <summary>시작 스킬은 전용 설정과 영구 특성을 적용하고, 매직 스크롤은 기존 가중치를 유지합니다.</summary>
+    private System.Func<SO_ActiveSkillData, float> WeightSelector()
+    {
+        var settings = SO_GameSettings.Instance.SafeInvoke(game => game.StartingSkillSettings);
+        if (starting == false || settings == null)
+        {
+            return Weight;
+        }
+
+        int traitLevel = PlayerManager.Instance.SafeInvoke(
+            players => players.GetMemoryTraitLevel(MemoryTraitType.HIGH_SKILL_WEIGHT));
+        return skill => settings.GetWeight(skill.learnableLevel, traitLevel);
     }
 
     /// <summary>첫 행의 0은 1레벨로 보고 이후 5레벨마다 상대 가중치를 줄입니다.</summary>
@@ -59,13 +90,14 @@ public sealed class ExploreSkillDraft
     /// <summary>가중치에 따라 중복 없이 최대 세 개를 뽑습니다.</summary>
     private void Draw(List<SO_ActiveSkillData> pool)
     {
+        var weight = WeightSelector();
         while (choices.Count < 3 && pool.Count > 0)
         {
-            float roll = Random.value * pool.Sum(Weight);
+            float roll = Random.value * pool.Sum(weight);
             int index = 0;
-            while (index < pool.Count - 1 && roll >= Weight(pool[index]))
+            while (index < pool.Count - 1 && roll >= weight(pool[index]))
             {
-                roll -= Weight(pool[index]);
+                roll -= weight(pool[index]);
                 index++;
             }
 
@@ -97,6 +129,7 @@ public sealed class ExploreSkillDraft
             Draw(pool);
         }
         remaining--;
+        rerollsUsed++;
         return true;
     }
 
@@ -144,11 +177,19 @@ public sealed class ExploreSkillDraft
             manager.GetRunSkills(characterId, jobId);
         }
 
+        // 영구 특성은 시작 스킬에만 적용하고 매직 스크롤은 1레벨로 배웁니다.
+        int level = 1;
+        if (starting)
+        {
+            level += PlayerManager.Instance.SafeInvoke(
+                players => players.GetMemoryTraitLevel(MemoryTraitType.STARTING_SKILL_LEVEL));
+        }
+
         pendingSkillId = 0;
         manager.EquipActiveSkill(characterId, slot, new SkillRuntimeData
         {
             template = skill,
-            currentLevel = 1,
+            currentLevel = Mathf.Clamp(level, 1, Mathf.Max(1, skill.maxLevel)),
             isUnlocked = true
         });
         return true;

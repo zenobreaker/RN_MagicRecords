@@ -1175,6 +1175,16 @@ public sealed class ExploreNodeSettingsWindow : EditorWindow
     {
         int lastNormalLevel = GetLastNormalLevel(target);
         DrawPercentSlider(
+            target.FindPropertyRelative("erosionChance"),
+            "괴이 침식 확률",
+            "우회 가능한 전투가 있는 단계마다 최대 한 곳에 침식이 발생합니다.");
+        EditorGUILayout.IntSlider(
+            target.FindPropertyRelative("erosionMinLevel"),
+            1,
+            Mathf.Max(1, lastNormalLevel),
+            new GUIContent("침식 시작 단계"));
+        EditorGUILayout.Space(4f);
+        DrawPercentSlider(
             target.FindPropertyRelative(EliteChanceField),
             "엘리트 확률",
             "전투 노드가 엘리트 스테이지가 될 확률입니다.");

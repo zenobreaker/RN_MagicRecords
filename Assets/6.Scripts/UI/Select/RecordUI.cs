@@ -18,6 +18,11 @@ public class RecordUI : UIPopUp
     [SerializeField] private TextMeshProUGUI titleText;
     [SerializeField] private TextMeshProUGUI draftHint;
     [SerializeField] private Sprite emptySlotIcon;
+    [Header("Record Ban UI")]
+    [Tooltip("기억의 거부 특성이 있을 때만 표시합니다.")]
+    [SerializeField] private Button banButton;
+    [SerializeField] private TextMeshProUGUI banText;
+
     private string recordHint;
     private string recordTitle;
     private ExploreSkillDraft skillDraft;
@@ -25,6 +30,11 @@ public class RecordUI : UIPopUp
     private System.Action saveDraft;
     private System.Action draftCompleted;
     private System.Action draftCancelled;
+    private List<SkillRuntimeData> upgradeSkills;
+    private System.Func<SkillRuntimeData, bool> upgradeHandler;
+    private System.Action<SkillRuntimeData> upgradeCompleted;
+    private System.Action upgradeCancelled;
+    private System.Action inheritanceFinished;
 
     private RecordUIMode currentMode;
     private RecordCard selectCard;
@@ -33,15 +43,42 @@ public class RecordUI : UIPopUp
     private int keyboardCardIndex;
 
     public override bool UsesKeyboardNavigation =>
-        skillDraft != null || currentMode == RecordUIMode.DRAFT || currentMode == RecordUIMode.VIEW;
+        skillDraft != null || upgradeSkills != null || inheritanceFinished != null || currentMode == RecordUIMode.DRAFT || currentMode == RecordUIMode.VIEW;
 
     private bool cachedRerollFlag;
     private System.Func<RecordData, bool> selectionHandler;
     private System.Action<RecordData> selectionCompleted;
+    private bool erosionSelection;
 
     /// <summary>튜토리얼의 첫 레코드는 선택을 완료한 후에만 닫을 수 있습니다.</summary>
     public override void CloseUI()
     {
+        if (erosionSelection && selectionHandler != null)
+        {
+            return;
+        }
+        if (upgradeSkills != null)
+        {
+            // 이미 확정된 보상은 선택하기 전까지 닫지 않습니다.
+            if (upgradeCancelled == null)
+            {
+                return;
+            }
+
+            var cancelUpgrade = upgradeCancelled;
+            base.CloseUI();
+            cancelUpgrade();
+            return;
+        }
+
+        if (inheritanceFinished != null)
+        {
+            var finished = inheritanceFinished;
+            base.CloseUI();
+            finished();
+            return;
+        }
+
         if (skillDraft != null)
         {
             if (skillDraft.pendingSkillId != 0)
@@ -75,6 +112,7 @@ public class RecordUI : UIPopUp
     {
         base.Awake();
         skillBackButton.SafeInvoke(button => button.onClick.AddListener(CloseUI));
+        banButton.SafeInvoke(button => button.onClick.AddListener(BanSelectedRecord));
         recordTitle = titleText.SafeInvoke(label => label.text);
         recordHint = draftHint.SafeInvoke(label => label.text);
         if (completeButton != null)
@@ -104,7 +142,14 @@ public class RecordUI : UIPopUp
     /// <summary>공유 팝업이 다음 레코드 선택에 이전 스킬 콜백을 전달하지 않도록 합니다.</summary>
     protected override void OnDisable()
     {
+        erosionSelection = false;
         skillBackButton.SafeInvoke(button => button.gameObject.SetActive(false));
+        banButton.SafeInvoke(button => button.gameObject.SetActive(false));
+        upgradeSkills = null;
+        upgradeHandler = null;
+        upgradeCompleted = null;
+        upgradeCancelled = null;
+        inheritanceFinished = null;
         skillDraft = null;
         skillOptions = null;
         saveDraft = null;
@@ -127,6 +172,125 @@ public class RecordUI : UIPopUp
         selectionCompleted = null;
         currentMode = RecordUIMode.DRAFT;
         DrawSkillDraft();
+    }
+
+    /// <summary>장착 스킬을 카드로 표시하고 하나를 골라 레벨을 올립니다. 취소 콜백이 없으면 반드시 선택해야 합니다.</summary>
+    public void SetSkillUpgrade(List<SkillRuntimeData> skills, string title, System.Func<SkillRuntimeData, bool> handler,
+        System.Action<SkillRuntimeData> completed, System.Action cancel = null)
+    {
+        skillDraft = null;
+        selectionHandler = null;
+        selectionCompleted = null;
+        inheritanceFinished = null;
+        upgradeSkills = skills;
+        upgradeHandler = handler;
+        upgradeCompleted = completed;
+        upgradeCancelled = cancel;
+        currentMode = RecordUIMode.DRAFT;
+        cachedRerollFlag = false;
+        selectCard = null;
+        keyboardCardIndex = 0;
+
+        titleText.SafeInvoke(label => label.text = title);
+        rerollHint.SafeInvoke(hint => hint.SetActive(true));
+        draftHint.SafeInvoke(label => label.text = cancel != null
+            ? "[방향키] 스킬 이동   [X / Space] 강화   [Esc] 취소"
+            : "[방향키] 스킬 이동   [X / Space] 강화");
+        rerollButton.SafeInvoke(button => button.gameObject.SetActive(false));
+        rerollText.SafeInvoke(label => label.gameObject.SetActive(false));
+        banButton.SafeInvoke(button => button.gameObject.SetActive(false));
+        skillBackButton.SafeInvoke(button => button.gameObject.SetActive(cancel != null));
+
+        cards.Clear();
+        InitReplaceContentObject(skills.Count);
+        SetContentChildObjectsCallback<RecordCard>(card =>
+        {
+            int index = cards.Count;
+            if (index >= skills.Count)
+            {
+                card.gameObject.SetActive(false);
+                return;
+            }
+
+            var skill = skills[index];
+            cards.Add(card);
+            card.SetupBuildEntry(new BuildEntryViewData(skill.GetSkillName(), UpgradeDescription(skill),
+                skill.template.skillImage, $"Lv.{skill.currentLevel} → Lv.{skill.currentLevel + 1}",
+                keywords: skill.template.keywords), () => Card_Clicked(card));
+            card.ShowCard();
+        });
+        ShowPopUp();
+    }
+
+    /// <summary>다음 레벨에서 바뀌는 수치만 보여줍니다.</summary>
+    private static string UpgradeDescription(SkillRuntimeData skill)
+    {
+        var levels = skill.template.levelDatas;
+        if (levels == null || levels.Count == 0)
+        {
+            return skill.GetSkillDesc();
+        }
+
+        var current = levels[Mathf.Clamp(skill.currentLevel - 1, 0, levels.Count - 1)];
+        var next = levels[Mathf.Clamp(skill.currentLevel, 0, levels.Count - 1)];
+        var lines = new List<string>();
+        AddChangedValue(lines, "기본 피해", current.damageData.baseDamage, next.damageData.baseDamage, string.Empty);
+        AddChangedValue(lines, "피해 계수", current.damageData.statCoefficient * 100f,
+            next.damageData.statCoefficient * 100f, "%");
+        AddChangedValue(lines, "쿨타임", current.cooldown, next.cooldown, "초");
+        AddChangedValue(lines, "유지 시간", current.duration, next.duration, "초");
+        return lines.Count > 0 ? string.Join("\n", lines) : ExploreBuildViewData.Localize(skill.GetSkillDesc());
+    }
+
+    private static void AddChangedValue(List<string> lines, string label, float current, float next, string unit)
+    {
+        if (Mathf.Approximately(current, next) == false)
+        {
+            lines.Add($"{label} {current:0.#}{unit} → {next:0.#}{unit}");
+        }
+    }
+
+    /// <summary>보관한 레코드를 표시합니다. 선택하지 않고 닫아도 다음 단계로 진행합니다.</summary>
+    public void SetInheritance(List<RecordData> options, System.Func<RecordData, bool> handler, System.Action finished)
+    {
+        SetData(options, false, RecordUIMode.SELECT_OWNED);
+        SetSelectionHandler(handler, null);
+        inheritanceFinished = finished;
+        titleText.SafeInvoke(label => label.text = "잊혀진 유산 · 인계받을 레코드 선택");
+        rerollHint.SafeInvoke(hint => hint.SetActive(true));
+        draftHint.SafeInvoke(label => label.text = "이번 탐사에 가져갈 보관 레코드를 하나 고르세요.   [Esc] 건너뛰기");
+        skillBackButton.SafeInvoke(button => button.gameObject.SetActive(true));
+    }
+
+    /// <summary>선택한 후보를 이번 탐사에서 제외합니다.</summary>
+    private void BanSelectedRecord()
+    {
+        var selected = selectCard.SafeInvoke(card => card.myData);
+        if (selected == null)
+        {
+            UIManager.Instance.SafeInvoke(ui => ui.ShowToast("제외할 레코드를 먼저 선택하세요."));
+            return;
+        }
+        if (rm == null || rm.TryBanOption(selected) == false)
+        {
+            return;
+        }
+
+        UIManager.Instance.SafeInvoke(ui => ui.ShowToast(
+            $"{ExploreBuildViewData.Localize(selected.recordName)}은(는) 이번 탐사에 등장하지 않습니다."));
+        SetData(rm.CurrentOptions, cachedRerollFlag, currentMode);
+        keyboardCardIndex = Mathf.Clamp(keyboardCardIndex, 0, Mathf.Max(0, cards.Count - 1));
+    }
+
+    /// <summary>남은 횟수가 있는 레코드 추첨에서만 제외 버튼을 표시합니다.</summary>
+    private void DrawBanButton(List<RecordData> options)
+    {
+        bool visible = currentMode == RecordUIMode.DRAFT && rm != null && rm.CanBanFrom(options);
+        banButton.SafeInvoke(button => button.gameObject.SetActive(visible));
+        if (visible)
+        {
+            banText.SafeInvoke(label => label.text = $"[B] 거부 · {rm.RemainingBanCount}");
+        }
     }
 
     /// <summary>스킬명과 설명, 아이콘을 기존 레코드 카드에 표시합니다.</summary>
@@ -252,7 +416,7 @@ public class RecordUI : UIPopUp
 
     public override void HandleKeyboard(UIKeyboardInput input)
     {
-        if (skillDraft != null)
+        if (skillDraft != null || upgradeSkills != null)
         {
             HandleSkillKeyboard(input);
             return;
@@ -276,6 +440,15 @@ public class RecordUI : UIPopUp
 
         var card = cards[keyboardCardIndex];
         UIManager.Instance.ShowKeyboardCursor(card, UIKeyboardCursorStyle.Record);
+        if (banButton != null && banButton.gameObject.activeSelf && input.Keyboard.bKey.wasPressedThisFrame)
+        {
+            if (selectCard != card)
+            {
+                UIKeyboardNavigation.Press(card.KeyboardSelectButton);
+            }
+            UIKeyboardNavigation.Press(banButton);
+            return;
+        }
         if (cachedRerollFlag && input.Keyboard.tKey.wasPressedThisFrame)
         {
             card.ToggleRerollLock();
@@ -291,10 +464,22 @@ public class RecordUI : UIPopUp
         }
     }
 
+    /// <summary>침식 보상은 보유 레코드 처분이나 일반 드래프트와 분리해 한 장을 지급합니다.</summary>
+    public void SetErosionRecords(List<RecordData> options, System.Func<RecordData, bool> receive)
+    {
+        SetData(options, false, RecordUIMode.DRAFT);
+        erosionSelection = true;
+        SetSelectionHandler(receive, null);
+        banButton.SafeInvoke(button => button.gameObject.SetActive(false));
+        titleText.SafeInvoke(label => label.text = UIRecordSkillUpPopUp.Text("ui_erosion_record", "괴이 침식 · 레코드 획득"));
+    }
+
     public void SetData(List<RecordData> options, bool canReroll, RecordUIMode mode = RecordUIMode.DRAFT)
     {
         selectionHandler = null;
         selectionCompleted = null;
+        upgradeSkills = null;
+        inheritanceFinished = null;
         selectCard = null;
         cachedRerollFlag = canReroll;
         currentMode = mode;
@@ -359,6 +544,8 @@ public class RecordUI : UIPopUp
             DrawRerollText();
         }
 
+        DrawBanButton(options);
+
         ShowPopUp();
     }
 
@@ -419,6 +606,26 @@ public class RecordUI : UIPopUp
 
     private void OnCompleteSelectRecord()
     {
+        if (upgradeSkills != null)
+        {
+            int index = cards.IndexOf(selectCard);
+            if (index < 0 || index >= upgradeSkills.Count)
+            {
+                return;
+            }
+
+            var skill = upgradeSkills[index];
+            if (upgradeHandler == null || upgradeHandler(skill) == false)
+            {
+                return;
+            }
+
+            var completed = upgradeCompleted;
+            base.CloseUI();
+            completed?.Invoke(skill);
+            return;
+        }
+
         if (skillDraft != null)
         {
             int index = cards.IndexOf(selectCard);

@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db3eaca52d797aa469e9f3727565875b, type: 3}
   m_Name: ExploreNodeSettings
   m_EditorClassIdentifier: Assembly-CSharp::SO_ExploreNodeSettings
+  mistAttackBonus: 0.25
+  mistCoinBonus: 0.5
+  overgrowthBonus: 0.5
+  timeSpeedBonus: 0.2
+  silencePenalty: 0.4
+  bonusFragments: 3
   defaultSettings:
     chapter: 1
     levelCount: 6
@@ -20,6 +26,8 @@ MonoBehaviour:
     eventChance: 0.25
     eventMinLevel: 2
     eventWeights: []
+    erosionChance: 0.5
+    erosionMinLevel: 2
     eliteChance: 0
     eliteMinLevel: 2
     eliteStageIds: 
@@ -31,9 +39,11 @@ MonoBehaviour:
     eventChance: 0.25
     eventMinLevel: 2
     eventWeights: []
+    erosionChance: 0.5
+    erosionMinLevel: 2
     eliteChance: 0.15
     eliteMinLevel: 3
-    eliteStageIds: 421f0000
+    eliteStageIds: 421f0000431f0000441f0000451f0000
   - chapter: 2
     levelCount: 8
     minBranchCount: 2
@@ -41,6 +51,8 @@ MonoBehaviour:
     eventChance: 0.25
     eventMinLevel: 2
     eventWeights: []
+    erosionChance: 0.5
+    erosionMinLevel: 2
     eliteChance: 0.2
     eliteMinLevel: 2
     eliteStageIds: 411f0000

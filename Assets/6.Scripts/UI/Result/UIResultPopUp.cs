@@ -17,6 +17,7 @@ public class UITotalResultPopUp : UIPopUp
     [SerializeField] protected TextMeshProUGUI playTimeText;
     [SerializeField] protected TextMeshProUGUI killCountText;
     [SerializeField] protected TextMeshProUGUI maxExploreText;
+    [SerializeField] private TextMeshProUGUI memoryFragmentText;
     [SerializeField] protected GameObject recordParent;
     [SerializeField] protected GameObject recordCard;
     [SerializeField] protected Button confirmButton; // 확인 버튼 추가
@@ -26,6 +27,7 @@ public class UITotalResultPopUp : UIPopUp
     [SerializeField] private CanvasGroup playTimeGroup;
     [SerializeField] private CanvasGroup killCountGroup;
     [SerializeField] private CanvasGroup exploreNodeGroup;
+    [SerializeField] private CanvasGroup memoryFragmentGroup;
     [SerializeField] private CanvasGroup recordListGroup;
     [SerializeField] private CanvasGroup buttonGroup;
 
@@ -153,6 +155,11 @@ public class UITotalResultPopUp : UIPopUp
             exploreNodeGroup.alpha = 1f;
         }
 
+        if (memoryFragmentGroup != null)
+        {
+            memoryFragmentGroup.alpha = 1f;
+        }
+
         if (recordListGroup != null)
         {
             recordListGroup.alpha = 1f;
@@ -201,6 +208,8 @@ public class UITotalResultPopUp : UIPopUp
             maxExploreText.text = $"{battleReport.reachedChapter}-{battleReport.reachedDepth}";
         }
 
+        memoryFragmentText.SafeInvoke(label => label.text = battleReport.memoryFragments.ToString());
+
         // 초기 텍스트 세팅 (0부터 시작)
         playTimeText.text = "00:00";
         killCountText.text = "0";
@@ -228,6 +237,11 @@ public class UITotalResultPopUp : UIPopUp
         {
             exploreNodeGroup.alpha = 0;
             exploreNodeGroup.gameObject.SetActive(false);
+        }
+        if (memoryFragmentGroup != null)
+        {
+            memoryFragmentGroup.alpha = 0;
+            memoryFragmentGroup.gameObject.SetActive(false);
         }
         if (recordListGroup != null)
         {
@@ -288,6 +302,7 @@ public class UITotalResultPopUp : UIPopUp
         playTimeGroup.SafeInvoke(component => component.gameObject.SetActive(true));
         killCountGroup.SafeInvoke(component => component.gameObject.SetActive(true));
         exploreNodeGroup.SafeInvoke(component => component.gameObject.SetActive(true));
+        memoryFragmentGroup.SafeInvoke(component => component.gameObject.SetActive(true));
         recordListGroup.SafeInvoke(component => component.gameObject.SetActive(true));
         buttonGroup.SafeInvoke(component => component.gameObject.SetActive(true));
 
@@ -424,6 +439,15 @@ public class UITotalResultPopUp : UIPopUp
             await FadeInGroup(exploreNodeGroup, token);
             await ScrollToBottom(token);
             await UniTask.Delay(TimeSpan.FromSeconds(delayBetweenGroups), ignoreTimeScale: true, cancellationToken: token);
+
+            // 획득한 기록 파편
+            if (memoryFragmentGroup != null)
+            {
+                memoryFragmentGroup.gameObject.SetActive(true);
+                await FadeInGroup(memoryFragmentGroup, token);
+                await ScrollToBottom(token);
+                await UniTask.Delay(TimeSpan.FromSeconds(delayBetweenGroups), ignoreTimeScale: true, cancellationToken: token);
+            }
 
             // 5. 획득 레코드 리스트
             recordListGroup.gameObject.SetActive(true);

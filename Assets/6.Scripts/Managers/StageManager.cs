@@ -45,6 +45,9 @@ public sealed class StageManager : MonoBehaviour
         }
     }
 
+    [SerializeField, Range(0f, 1f), Tooltip("남은 적이 이 비율 이하가 되면 다음 웨이브가 겹쳐 등장합니다. 0이면 전멸 후 등장합니다.")]
+    private float waveOverlapRatio = 0.3f;
+
     private SpawnManager spawnManager;
     private RoomMaker roomMaker;
 
@@ -123,6 +126,14 @@ public sealed class StageManager : MonoBehaviour
                 throw new InvalidOperationException(passiveError);
             }
 
+            var node = explore.GetReplacedNodeInfo();
+            if (explore.IsTutorialStage || explore.IsEventCombat || node == null ||
+                node.type != StageType.Combat || node.contentId != currentStage.id)
+            {
+                node = null;
+            }
+            spawnManager.SetCombatNode(node);
+
             await spawnManager.SpawnCharacterAsync(explore.CurrentSetupData.SelectedCharacterId,
                             roomData.MainSpawnPoints, token);
             if (spawnManager.ActivePlayerCount == 0)
@@ -155,9 +166,18 @@ public sealed class StageManager : MonoBehaviour
                 tutorial.ObserveRecordEffect();
             }
 
+            bool isEliteStage = node != null && node.IsElite;
+            if (explore.IsEventCombat)
+            {
+                // 이벤트가 직접 지정한 엘리트 전투는 기존처럼 스폰 시 수식어를 정합니다.
+                isEliteStage = SO_GameSettings.Instance.SafeInvoke(game => game.ExploreNodeSettings)
+                    .SafeInvoke(settings => settings.GetChapterSettings(currentStage.chapter).IsEliteStage(currentStage.id));
+            }
+
             // 웨이브 루프 시작!
             while (currentWave <= currentStage.wave)
             {
+                bool isOverlapping = spawnManager.ActiveEnemyCount > 0;
                 var groupIds = currentStage.groupIds;
                 if (groupIds != null && groupIds.Count > 0)
                 {
@@ -167,7 +187,8 @@ public sealed class StageManager : MonoBehaviour
                         throw new InvalidOperationException("Missing monster group for stage wave.");
                     }
 
-                    await spawnManager.SpawnNPCAsync(groupIds[currentWave - 1], roomData.EnemySpawnPoints, true, token);
+                    await spawnManager.SpawnNPCAsync(groupIds[currentWave - 1], roomData.EnemySpawnPoints, true, token,
+                        isEliteStage && currentWave == 1);
                 }
 
                 if (currentWave == 1)
@@ -180,11 +201,20 @@ public sealed class StageManager : MonoBehaviour
                         PlayerManager.Instance.SafeInvoke(manager => manager.GetCurrentPlayer()));
                 }
                 stageState = StageState.Battle;
-                OnProcessBattle?.Invoke();
+                // 겹쳐 나온 적은 등록될 때 전투에 합류하므로, 이미 싸우던 적의 행동을 다시 초기화하지 않습니다.
+                if (isOverlapping == false)
+                {
+                    OnProcessBattle?.Invoke();
+                }
 
-                // 💡 [핵심] 전투 끝날 때까지 여기서 무한 대기! (이벤트 체인 불필요)
+                // 튜토리얼은 같은 무리를 다시 제시할 수 있어 전멸을 기다립니다.
+                bool canOverlap = currentWave < currentStage.wave && explore.TutorialStep != TutorialStep.RecordEffect;
+                int nextWaveThreshold = canOverlap
+                    ? GetNextWaveThreshold(spawnManager.ActiveEnemyCount, waveOverlapRatio) : 0;
+
+                // 💡 [핵심] 마지막 웨이브는 전멸까지, 그 전에는 남은 적이 기준 이하가 될 때까지 대기합니다.
                 await UniTask.WaitUntil(() =>
-                    spawnManager.ActiveEnemyCount == 0 || spawnManager.ActivePlayerCount == 0,
+                    spawnManager.ActiveEnemyCount <= nextWaveThreshold || spawnManager.ActivePlayerCount == 0,
                     cancellationToken: token);
 
                 if (spawnManager.ActivePlayerCount == 0)
@@ -234,6 +264,20 @@ public sealed class StageManager : MonoBehaviour
             Debug.Log("[StageManager] 스테이지 진행 취소됨");
             throw;
         }
+    }
+
+    /// <summary>
+    /// 다음 웨이브를 부를 남은 적 수를 계산합니다. 소규모 웨이브도 겹치도록 최소 1기를 보장하되,
+    /// 등장하자마자 다음 웨이브가 나오지 않게 전체 수보다는 작게 제한합니다.
+    /// </summary>
+    internal static int GetNextWaveThreshold(int enemyCount, float ratio)
+    {
+        if (ratio <= 0f || enemyCount <= 1)
+        {
+            return 0;
+        }
+
+        return Mathf.Clamp(Mathf.FloorToInt(enemyCount * ratio), 1, enemyCount - 1);
     }
 
     public void SetEnteredStage(StageInfo stage)

@@ -51,6 +51,14 @@ public sealed class ExploreChapterNodeSettings
     [Tooltip("목록에 없는 이벤트는 기본 가중치 1로 등장합니다.")]
     [SerializeField] private List<ExploreEventWeight> eventWeights = new();
 
+    [Header("괴이 침식")]
+    [SerializeField, Range(0f, 1f), Tooltip("우회 가능한 전투가 있는 단계마다 최대 한 곳에 적용합니다.")]
+    private float erosionChance = 0.5f;
+    [SerializeField, Min(1)] private int erosionMinLevel = 2;
+
+    public float ErosionChance => SanitizeChance(erosionChance);
+    public int ErosionMinLevel => Mathf.Max(1, erosionMinLevel);
+
     [Header("엘리트")]
     [Tooltip("전투 노드가 엘리트 스테이지가 될 확률입니다.")]
     [Range(0f, 1f)]
@@ -176,6 +184,8 @@ public sealed class ExploreChapterNodeSettings
         eventChance = EventChance;
         eventMinLevel = EventMinLevel;
         eliteChance = EliteChance;
+        erosionChance = ErosionChance;
+        erosionMinLevel = ErosionMinLevel;
         eliteMinLevel = EliteMinLevel;
         eventWeights ??= new List<ExploreEventWeight>();
         eliteStageIds ??= new List<int>();
@@ -197,6 +207,14 @@ public sealed class ExploreChapterNodeSettings
 [CreateAssetMenu(fileName = "SO_ExploreNodeSettings", menuName = "Scriptable Objects/Explore Node Settings")]
 public sealed class SO_ExploreNodeSettings : ScriptableObject
 {
+    [Header("괴이 침식 효과")]
+    [Min(0f)] public float mistAttackBonus = 0.25f;
+    [Min(0f)] public float mistCoinBonus = 0.5f;
+    [Min(0f)] public float overgrowthBonus = 0.5f;
+    [Min(0f)] public float timeSpeedBonus = 0.2f;
+    [Range(0f, 1f)] public float silencePenalty = 0.4f;
+    [Min(1)] public int bonusFragments = 3;
+
     [Tooltip("챕터별 설정이 없을 때 사용하는 기본 규칙입니다.")]
     [SerializeField] private ExploreChapterNodeSettings defaultSettings = new();
 

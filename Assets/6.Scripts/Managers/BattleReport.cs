@@ -15,5 +15,6 @@ public sealed class BattleReport
     public int reachedDepth;
     public float totalDamageDealt;
     public float totalDamageTaken;
+    public int memoryFragments;
     public List<int> recordIds = new();
 }

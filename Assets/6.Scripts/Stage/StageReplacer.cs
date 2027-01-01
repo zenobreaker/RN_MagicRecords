@@ -67,6 +67,7 @@ public class StageReplacer
     {
         cheatUnlockedBoss = null;
         currentChapter = chapter;
+        nodeSettings = ResolveNodeSettings(chapter);
         if (mapData != null)
         {
             nodeReplacer?.RestoreMap(mapData.nodes);
@@ -89,7 +90,13 @@ public class StageReplacer
             }
 
             // 저장된 껍데기를 깊은 복사(Copy)해서 딕셔너리에 연결!
-            nodeInfoDict[savedInfo.nodeId] = savedInfo.Copy();
+            var restored = savedInfo.Copy();
+            // 구버전 지도에는 수식어가 없습니다. 이미 정해진 값이나 침식은 다시 추첨하지 않습니다.
+            if (restored.type == StageType.Combat && restored.IsElite == false)
+            {
+                AssignEliteAffix(restored);
+            }
+            nodeInfoDict[savedInfo.nodeId] = restored;
         }
         if (System.Linq.Enumerable.Any(nodeInfoDict.Values, n => n.type == StageType.Shop) == false)
         {
@@ -268,7 +275,114 @@ public class StageReplacer
 
                 nodeInfoDict[node.id] = info;
             }
+
+            if (level >= nodeSettings.ErosionMinLevel && level < levels.Count - 2 &&
+                nodeSettings.ErosionChance > 0f && Random.value < nodeSettings.ErosionChance)
+            {
+                AssignErosion(levels[level - 1], levels[level]);
+            }
         }
+    }
+
+    /// <summary>첫 웨이브에서 실제 승격될 개체를 기준으로 지도와 전투가 공유하는 수식어를 뽑습니다.</summary>
+    private void AssignEliteAffix(MapNodeInfo info)
+    {
+        if (nodeSettings.IsEliteStage(info.contentId) == false)
+        {
+            return;
+        }
+
+        int leader = GetLeaderID(info);
+        if (leader > 0)
+        {
+            info.affix = SO_GameSettings.Instance.SafeInvoke(game => game.EliteAffixSettings)
+                .SafeInvoke(settings => settings.PickForLeader(leader));
+        }
+    }
+
+    /// <summary>스폰과 동일한 순서로 첫 웨이브의 리더를 찾습니다.</summary>
+    private static int GetLeaderID(MapNodeInfo info)
+    {
+        var stage = DataBaseManager.Instance.SafeInvoke(db => db.GetStageInfo(info.contentId));
+        if (stage?.groupIds == null || stage.groupIds.Count == 0)
+        {
+            return 0;
+        }
+
+        var monsters = DataBaseManager.Instance.SafeInvoke(db => db.GetMonsterGroupData(stage.groupIds[0]))?.CreateSpawnList();
+        if (monsters == null || monsters.Count == 0)
+        {
+            return 0;
+        }
+        return monsters[SpawnManager.FindEliteLeaderIndex(monsters)];
+    }
+
+    /// <summary>어느 이전 노드에서도 침식 전투가 유일한 길이 되지 않도록 한 열에 하나만 배치합니다.</summary>
+    private void AssignErosion(List<MapNode> previous, List<MapNode> current)
+    {
+        var choices = new List<MapNodeInfo>();
+        foreach (var node in current)
+        {
+            if (nodeInfoDict.TryGetValue(node.id, out var info) == false || info.type != StageType.Combat)
+            {
+                continue;
+            }
+
+            if (previous.Exists(parent => parent.nextNodeIds.Contains(node.id) &&
+                parent.nextNodeIds.Exists(id => id != node.id && nodeInfoDict.ContainsKey(id)) == false))
+            {
+                continue;
+            }
+            choices.Add(info);
+        }
+        if (choices.Count == 0)
+        {
+            return;
+        }
+
+        var target = choices[Random.Range(0, choices.Count)];
+        var options = new List<NodeErosion>
+        {
+            NodeErosion.RedMist,
+            NodeErosion.WarpedTime,
+            NodeErosion.Silence
+        };
+        if (target.IsElite)
+        {
+            options.Add(NodeErosion.UnstableMemory);
+        }
+        else if (HasNormalMonster(target))
+        {
+            options.Add(NodeErosion.Overgrowth);
+        }
+
+        target.erosion = options[Random.Range(0, options.Count)];
+        if (target.erosion == NodeErosion.UnstableMemory)
+        {
+            int leader = GetLeaderID(target);
+            target.extraAffix = SO_GameSettings.Instance.SafeInvoke(game => game.EliteAffixSettings)
+                .SafeInvoke(settings => settings.PickForLeader(leader, target.affix));
+            if (target.extraAffix == EliteAffixType.None)
+            {
+                target.erosion = NodeErosion.RedMist;
+            }
+        }
+    }
+
+    /// <summary>일반 몬스터가 하나도 없는 전투에는 증식 보상을 배치하지 않습니다.</summary>
+    private static bool HasNormalMonster(MapNodeInfo info)
+    {
+        var db = DataBaseManager.Instance;
+        var stage = db.GetStageInfo(info.contentId);
+        foreach (int groupID in stage.groupIds)
+        {
+            var group = db.GetMonsterGroupData(groupID);
+            if (group != null && group.CreateSpawnList().Exists(SpawnManager.IsNormalMonster))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>
@@ -318,6 +432,7 @@ public class StageReplacer
         info.contentId = stage.id;
         info.mapIndex = stage.mapIndex;
         info.clearRewardId = stage.clearRewardId;
+        AssignEliteAffix(info);
         return true;
     }
 

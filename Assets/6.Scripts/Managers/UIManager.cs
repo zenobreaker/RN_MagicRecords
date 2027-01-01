@@ -588,6 +588,25 @@ public class UIManager : Singleton<UIManager>
     private void SetStageSelectScene()
     {
         OnReturnedStageSelect?.Invoke();
+        var explore = AppManager.Instance.SafeInvoke(app => app.GetExploreManager());
+        var node = explore.SafeInvoke(manager => manager.GetReplacedNodeInfo());
+        if (node != null && node.erosionRewardPending)
+        {
+            StartCoroutine(ShowErosionReward(explore, node));
+        }
+    }
+
+    /// <summary>수령 카드와 획득 내역이 같은 RecordUI를 사용할 수 있어 두 창이 모두 닫힐 때까지 기다립니다.</summary>
+    private System.Collections.IEnumerator ShowErosionReward(ExploreManager explore, MapNodeInfo node)
+    {
+        while (currLocate == GameLocate.STAGE_SELCT && GetTopUI() != null)
+        {
+            yield return null;
+        }
+        if (currLocate == GameLocate.STAGE_SELCT)
+        {
+            explore.SafeInvoke(manager => manager.OpenErosionReward(node));
+        }
     }
 
     private void SetLobbyProgress()
@@ -622,6 +641,14 @@ public class UIManager : Singleton<UIManager>
     // 💡 여기서부터 팝업들은 명시적으로 isPopup = true 를 전달합니다.
     public void OpenStageInfo(MapNode node, MapNodeInfo mapNodeInfo)
     {
+        // 일반 보상창이 닫힌 프레임에 지도 클릭이 추가 보상창을 덮지 않게 합니다.
+        var current = AppManager.Instance.SafeInvoke(app => app.GetExploreManager())
+            .SafeInvoke(explore => explore.GetReplacedNodeInfo());
+        if (current != null && current.erosionRewardPending)
+        {
+            return;
+        }
+
         var ui = OpenUI<UIStageInfo>(false); // 스테이지 인포는 메인 UI라면 false
         if (ui != null && ui.TryGetComponent<UIStageInfo>(out var target))
         {
@@ -741,6 +768,13 @@ public class UIManager : Singleton<UIManager>
     public void OpenGuideDronePopUp()
     {
         var ui = OpenUI<UIGuideDronePopup>(true);
+        ui.SafeInvoke(value => value.RefreshUI());
+    }
+
+    /// <summary>기록 파편으로 영구 특성을 개방하는 기억 복원 화면을 엽니다.</summary>
+    public void OpenMemoryRestorePopUp()
+    {
+        var ui = OpenUI<UIMemoryRestorePopUp>(true);
         ui.SafeInvoke(value => value.RefreshUI());
     }
 

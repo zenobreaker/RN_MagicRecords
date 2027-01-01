@@ -38,8 +38,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -30}
-  m_SizeDelta: {x: -80, y: -380}
+  m_AnchoredPosition: {x: 0, y: -110}
+  m_SizeDelta: {x: -80, y: -540}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5692120983681550189
 CanvasRenderer:
@@ -1069,6 +1069,9 @@ MonoBehaviour:
   childObject: {fileID: 0}
   titleText: {fileID: 8131095986113385036}
   descriptionText: {fileID: 3326260455586764801}
+  riskColor: {r: 1, g: 0.49, b: 0.604, a: 1}
+  rewardColor: {r: 0.4392, g: 0.8392, b: 0.7647, a: 1}
+  eliteColor: {r: 1, g: 0.718, b: 0.322, a: 1}
 --- !u!114 &-6852632393262917957
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1486,7 +1489,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -187}
-  m_SizeDelta: {x: -80, y: 130}
+  m_SizeDelta: {x: -80, y: 188}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8146313555007759305
 CanvasRenderer:
@@ -1546,7 +1549,7 @@ MonoBehaviour:
   m_fontSize: 22
   m_fontSizeBase: 22
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 22
   m_fontStyle: 0

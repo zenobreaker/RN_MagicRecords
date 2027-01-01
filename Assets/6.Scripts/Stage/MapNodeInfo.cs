@@ -1,3 +1,14 @@
+/// <summary>저장된 노드의 침식 종류입니다. 새 값은 뒤에 추가합니다.</summary>
+public enum NodeErosion
+{
+    None,
+    RedMist,
+    Overgrowth,
+    WarpedTime,
+    UnstableMemory,
+    Silence
+}
+
 ﻿// 💡 UI와 맵 생성을 위한 가벼운 "봉투(Envelope)" 클래스
 [System.Serializable]
 public class MapNodeInfo
@@ -10,6 +21,14 @@ public class MapNodeInfo
 
     public bool isCleared;
     public int clearRewardId;
+    public EliteAffixType affix;
+    public EliteAffixType extraAffix;
+    public NodeErosion erosion;
+    public bool erosionRewardPending;
+    public int[] erosionRecordIds;
+    public bool IsElite => type == StageType.Combat && affix != EliteAffixType.None;
+    public bool IsEroded => type == StageType.Combat && erosion != NodeErosion.None;
+
     public ExploreShopStock shopStock;
     public MapNodeInfo Copy()
     {
@@ -22,6 +41,11 @@ public class MapNodeInfo
             mapIndex = this.mapIndex,
             isCleared = this.isCleared,
             clearRewardId = this.clearRewardId,
+            affix = affix,
+            extraAffix = extraAffix,
+            erosion = erosion,
+            erosionRewardPending = erosionRewardPending,
+            erosionRecordIds = (int[])erosionRecordIds?.Clone(),
             shopStock = shopStock?.Copy()
         };
     }

@@ -9,6 +9,11 @@ public sealed class UIStageMapNode : UIMapNode
     [SerializeField] private Image stageIcon;
     [SerializeField] private Image nodeImage;
     [SerializeField] private Color currentColor;
+    [Header("특수 전투")]
+    [SerializeField] private TMPro.TMP_Text combatBadge;
+    [SerializeField] private Color eliteColor;
+    [SerializeField] private Color erosionColor;
+
 
     [Header("Node State Colors")]
     [Tooltip("잠긴 노드의 틴트색")]
@@ -48,6 +53,7 @@ public sealed class UIStageMapNode : UIMapNode
         nodeInfo = AppManager.Instance.GetNodeInfoMatchedMapNode(mapNode);
 
         DrawStageIcon();
+        DrawCombatBadge();
     }
 
     // 매니저가 이 노드의 상태를 결정해서 던져줌
@@ -83,6 +89,44 @@ public sealed class UIStageMapNode : UIMapNode
                 nodeImage.color = clearedNodeColor;
                 break;
         }
+        DrawCombatBadge();
+    }
+
+    /// <summary>잠긴 경로도 위험 종류를 읽을 수 있도록 색과 문구를 함께 표시합니다.</summary>
+    private void DrawCombatBadge()
+    {
+        if (combatBadge == null)
+        {
+            return;
+        }
+
+        bool special = nodeInfo != null && (nodeInfo.IsElite || nodeInfo.IsEroded);
+        combatBadge.gameObject.SetActive(special);
+        if (special == false)
+        {
+            return;
+        }
+
+        bool elite = nodeInfo.IsElite;
+        string label = elite ? "ELITE" : UIRecordSkillUpPopUp.Text("ui_node_eroded", "침식");
+        if (elite && nodeInfo.IsEroded)
+        {
+            label = UIRecordSkillUpPopUp.Text("ui_node_eroded_elite", "침식 · ELITE");
+        }
+
+        var accent = nodeInfo.IsEroded ? erosionColor : eliteColor;
+        combatBadge.text = label;
+        if (currentState == MapNodeState.Selectable)
+        {
+            nodeImage.color = accent;
+            stageIcon.color = elite ? eliteColor : accent;
+        }
+        if (currentState == MapNodeState.Locked)
+        {
+            nodeImage.color = Color.Lerp(lockedNodeColor, accent, 0.35f);
+            accent = Color.Lerp(lockedIconColor, accent, 0.7f);
+        }
+        combatBadge.color = currentState == MapNodeState.Cleared ? clearedIconColor : accent;
     }
 
 

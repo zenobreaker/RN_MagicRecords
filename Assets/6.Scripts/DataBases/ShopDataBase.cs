@@ -33,6 +33,8 @@ public class ShopJsonAllData
     public int exploreHeal60Price = 50;
     public int exploreCharacterLevelUpPrice = 10;
     public int exploreCharacterLevelUpLimit = 1;
+    public int exploreSkillLevelUpPrice = 40;
+    public int exploreSkillLevelUpLimit = 1;
 }
 
 public class ShopDataBase : DataBase

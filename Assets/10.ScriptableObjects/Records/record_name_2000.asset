@@ -19,7 +19,11 @@ MonoBehaviour:
   recordName: record_name_2000
   description: record_desc_forbidden-curse
   icon: {fileID: 2054049702, guid: c93b8447255acbd4cb8be2f0f008cb3a, type: 3}
-  keywords: []
+  modifierTargetSkillID: 0
+  modifierFrameOrder: 0
+  modifierFrame: {fileID: 0}
+  keywords:
+  - "\uC800\uC8FC"
   targetFilter: 1
   type: 2
   rarity: 0

@@ -2819,6 +2819,241 @@
       "key": "skill_desc_manabarrier",
       "kr": "캐스팅이 끝나면 일정량의 피해를 대신 흡수하는 보호막을 두릅니다. 흡수량을 모두 소진하거나 시간이 지나면 사라집니다.",
       "en": ""
+    },
+    {
+      "key": "ui_memory_restore_title",
+      "kr": "기억 복원",
+      "en": "Memory Restoration"
+    },
+    {
+      "key": "ui_memory_restore_subtitle",
+      "kr": "흩어진 기록을 모아 잃어버린 기억을 복원합니다.",
+      "en": "Gather scattered records to restore lost memories."
+    },
+    {
+      "key": "ui_memory_restore_complete",
+      "kr": "복원 완료",
+      "en": "Restored"
+    },
+    {
+      "key": "ui_memory_fragment_earned",
+      "kr": "기록 파편",
+      "en": "Memory Fragments Earned"
+    },
+    {
+      "key": "ui_toast_memory_fragment",
+      "kr": "기록 파편 +{0}",
+      "en": "Memory Fragment +{0}"
+    },
+    {
+      "key": "ui_toast_not_enough_memory_fragment",
+      "kr": "기록 파편이 부족합니다.",
+      "en": "Not enough Memory Fragments."
+    },
+    {
+      "key": "ui_skill_growth_boss",
+      "kr": "보스 처치 보상 · 스킬 강화",
+      "en": "Boss Reward · Skill Upgrade"
+    },
+    {
+      "key": "ui_skill_growth_event",
+      "kr": "마법 시험 합격 · 스킬 강화",
+      "en": "Trial Passed · Skill Upgrade"
+    },
+    {
+      "key": "memory_trait_starting_skill_level",
+      "kr": "숙련의 흔적",
+      "en": "Trace of Mastery"
+    },
+    {
+      "key": "memory_trait_starting_skill_level_desc",
+      "kr": "시작 액티브 스킬의 레벨이 1 높아집니다.",
+      "en": "Your starting active skill begins 1 level higher."
+    },
+    {
+      "key": "memory_trait_starting_skill_reroll",
+      "kr": "기억의 재탐색",
+      "en": "Memory Re-search"
+    },
+    {
+      "key": "memory_trait_starting_skill_reroll_desc",
+      "kr": "단계마다 시작 액티브 스킬 리롤 횟수가 1회 늘어납니다.",
+      "en": "+1 starting active skill reroll per rank."
+    },
+    {
+      "key": "memory_trait_record_reroll",
+      "kr": "선별된 기록",
+      "en": "Curated Records"
+    },
+    {
+      "key": "memory_trait_record_reroll_desc",
+      "kr": "단계마다 시작 레코드 리롤 횟수가 1회 늘어납니다.",
+      "en": "+1 starting record reroll per rank."
+    },
+    {
+      "key": "memory_trait_free_shop_reroll",
+      "kr": "익숙한 거래",
+      "en": "Familiar Trade"
+    },
+    {
+      "key": "memory_trait_free_shop_reroll_desc",
+      "kr": "상점마다 첫 리롤이 무료입니다.",
+      "en": "The first reroll in each shop is free."
+    },
+    {
+      "key": "memory_trait_record_ban",
+      "kr": "기억의 거부",
+      "en": "Rejected Memory"
+    },
+    {
+      "key": "memory_trait_record_ban_desc",
+      "kr": "탐사마다 단계 수만큼 레코드를 골라 등장 후보에서 제외합니다.",
+      "en": "Each run, exclude one record per rank from appearing."
+    },
+    {
+      "key": "memory_trait_record_inherit",
+      "kr": "잊혀진 유산",
+      "en": "Forgotten Legacy"
+    },
+    {
+      "key": "memory_trait_record_inherit_desc",
+      "kr": "탐사를 시작할 때 보관한 레코드 하나를 인계받을 수 있습니다.",
+      "en": "Inherit one archived record when a run begins."
+    },
+    {
+      "key": "evt_1005_c3",
+      "kr": "장착한 마법을 갈고닦아 시연한다. (50% 확률, 스킬 레벨 +1)",
+      "en": "Demonstrate an equipped spell. (50% chance, skill level +1)"
+    },
+    {
+      "key": "evt_1005_r3",
+      "kr": "갈고닦은 마법이 시험관을 사로잡았습니다. 손끝에 익은 감각이 한층 또렷해집니다.",
+      "en": "Your practiced spell captivates the examiner. The feel of it grows sharper in your hands."
+    },
+    {
+      "key": "memory_trait_high_skill_weight",
+      "kr": "고등 마술의 이해",
+      "en": "Understanding of High Magic"
+    },
+    {
+      "key": "memory_trait_high_skill_weight_desc",
+      "kr": "단계마다 고레벨 시작 스킬의 등장 가중치가 50% 증가합니다.",
+      "en": "High-level starting skills are 50% more likely to appear per rank."
+    },
+    {
+      "key": "ui_affix_shield",
+      "kr": "보호막 · 보호막을 먼저 파괴하세요.",
+      "en": "Shield · Break the barrier first."
+    },
+    {
+      "key": "ui_affix_split",
+      "kr": "분열 · 쓰러지면 두 기로 나뉩니다.",
+      "en": "Split · Spawns two enemies on death."
+    },
+    {
+      "key": "ui_affix_explosion",
+      "kr": "폭발 · 처치 후 폭발 범위에서 벗어나세요.",
+      "en": "Explosion · Leave the blast zone after the kill."
+    },
+    {
+      "key": "ui_affix_signal",
+      "kr": "신호 증원 · 브레이크로 호출을 끊으세요.",
+      "en": "Signal · Break the enemy to stop reinforcements."
+    },
+    {
+      "key": "ui_mist_risk",
+      "kr": "붉은 안개 · 적 공격력 +{0}%",
+      "en": "Red mist · Enemy attack +{0}%"
+    },
+    {
+      "key": "ui_mist_reward",
+      "kr": "탐사 코인 +{0}%",
+      "en": "Exploration coins +{0}%"
+    },
+    {
+      "key": "ui_overgrowth_risk",
+      "kr": "증식하는 육질 · 일반 적 수 +{0}%",
+      "en": "Overgrowth · Normal enemies +{0}%"
+    },
+    {
+      "key": "ui_overgrowth_reward",
+      "kr": "레코드 선택 1회",
+      "en": "One extra record choice"
+    },
+    {
+      "key": "ui_time_risk",
+      "kr": "뒤틀린 시간 · 적 행동 속도 +{0}%",
+      "en": "Warped time · Enemy action speed +{0}%"
+    },
+    {
+      "key": "ui_time_reward",
+      "kr": "액티브 스킬 강화 1회",
+      "en": "One active skill upgrade"
+    },
+    {
+      "key": "ui_unstable_risk",
+      "kr": "불안정한 기억 · 수식어 2개 동시 적용",
+      "en": "Unstable memory · Two affixes active"
+    },
+    {
+      "key": "ui_unstable_reward",
+      "kr": "유니크 이상 레코드 1장 확정",
+      "en": "One guaranteed Unique or higher record"
+    },
+    {
+      "key": "ui_silence_risk",
+      "kr": "침묵의 영역 · 마나 자연 회복 -{0}%",
+      "en": "Silence · Passive mana regen -{0}%"
+    },
+    {
+      "key": "ui_silence_reward",
+      "kr": "기록 파편 +{0}",
+      "en": "Memory fragments +{0}"
+    },
+    {
+      "key": "ui_erosion_bonus",
+      "kr": "추가 보상 · ",
+      "en": "Bonus · "
+    },
+    {
+      "key": "ui_elite_reward",
+      "kr": "기록 파편 +{0} · 고등급 레코드 확률 증가",
+      "en": "Memory fragments +{0} · Better rarity odds"
+    },
+    {
+      "key": "ui_node_elite_erosion",
+      "kr": "괴이 침식 · 엘리트",
+      "en": "Eroded elite"
+    },
+    {
+      "key": "ui_node_erosion",
+      "kr": "괴이 침식",
+      "en": "Anomaly"
+    },
+    {
+      "key": "ui_node_elite",
+      "kr": "엘리트 전투",
+      "en": "Elite battle"
+    },
+    {
+      "key": "ui_node_eroded",
+      "kr": "침식",
+      "en": "ERODED"
+    },
+    {
+      "key": "ui_node_eroded_elite",
+      "kr": "침식 · ELITE",
+      "en": "ERODED ELITE"
+    },
+    {
+      "key": "ui_erosion_skill",
+      "kr": "괴이 침식 · 스킬 강화",
+      "en": "Anomaly · Skill upgrade"
+    },
+    {
+      "key": "ui_erosion_record",
+      "kr": "괴이 침식 · 레코드 획득",
+      "en": "Anomaly · Record reward"
     }
   ]
 }

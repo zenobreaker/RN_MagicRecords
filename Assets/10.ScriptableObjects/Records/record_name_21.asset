@@ -14,11 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 21
   isImplemented: 1
+  levelsPassiveOnly: 0
   importNote: 
   recordName: record_name_21
   description: record_desc_21
   icon: {fileID: 12059965, guid: 84c09ba676cfad148979f1e21cf4a052, type: 3}
-  keywords: []
+  modifierTargetSkillID: 0
+  modifierFrameOrder: 0
+  modifierFrame: {fileID: 0}
+  keywords:
+  - "\uCE58\uBA85"
+  - "\uB9C8\uD0C4"
   targetFilter: 0
   type: 5
   rarity: 3

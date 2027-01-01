@@ -235,6 +235,7 @@ public sealed partial class ExploreManager : MonoBehaviour
         pendingEventCombatReward = null;
         ClearReservedBattleDebuff();
         bAllCleared = false;
+        pendingSkillLevelUps = 0;
         Chapter = 1;
         MapNodeID = 0;
         BiomeName = "";
@@ -330,6 +331,7 @@ public sealed partial class ExploreManager : MonoBehaviour
                 return;
             }
             SkillManager.Instance?.RestoreRunSkills(loadData.activeSkills);
+            pendingSkillLevelUps = Mathf.Max(0, loadData.pendingSkillLevelUps);
 
             // 세팅 중이었다면 맵/스테이지는 없으므로 로드 중단
             if (RunStatus == RunStatus.SetupIncomplete)
@@ -500,6 +502,11 @@ public sealed partial class ExploreManager : MonoBehaviour
 
         if (currentNodeInfo != null)
         {
+            if (currentNodeInfo.isCleared == false)
+            {
+                GrantNodeFragments(currentNodeInfo);
+            }
+
             currentNodeInfo.isCleared = true;
         }
 
@@ -530,6 +537,7 @@ public sealed partial class ExploreManager : MonoBehaviour
         CaptureBattleReport();
         if (TryAdvanceChapter())
         {
+            ReserveBossSkillLevelUp();
             ChangeState(ExploreState.ON_EXPLORE);
         }
         else
@@ -703,6 +711,8 @@ public sealed partial class ExploreManager : MonoBehaviour
                 node.isCleared = true;
             }
 
+            GrantEventCombatFragments();
+
             // 보상을 먼저 지급한 선택지는 전투 승리 후 보상을 다시 지급하지 않습니다.
             if (choice.ActionParam != EventActionParam.STAGE_REWARD_FIRST)
             {
@@ -784,6 +794,8 @@ public sealed partial class ExploreManager : MonoBehaviour
             EventRewardProcessor.GiveReward(choice);
             AppManager.Instance.SaveIfDirty();
         }
+
+        OpenPendingSkillLevelUp();
     }
 
     // 유령 재저장을 막기 위해 메모리 데이터까지 폭파하는 함수
@@ -859,7 +871,8 @@ public sealed partial class ExploreManager : MonoBehaviour
             startingPassiveVersion = startingPassivesInitialized ? 1 : 0,
             startingPassives = CaptureStartingPassiveState(),
             activeSkills = SkillManager.Instance.SafeInvoke(skills => skills.CaptureRunSkills(
-                CurrentSetupData.SelectedCharacterId, CurrentSetupData.SelectedClassId)) ?? new()
+                CurrentSetupData.SelectedCharacterId, CurrentSetupData.SelectedClassId)) ?? new(),
+            pendingSkillLevelUps = pendingSkillLevelUps
         };
 
         if (RunStatus != RunStatus.SetupIncomplete)

@@ -93,6 +93,7 @@ public enum CurrencyType
     GOLD,
     DIAMOND,
     EXPOLORE_COIN,
+    MEMORY_FRAGMENT,
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -427,6 +428,9 @@ public enum EventActionParam
 
     MODIFY_RECORD,
     OWNED_PASSIVE,
+
+    // RECORD_SKILL_UP : 장착한 액티브 스킬 하나를 골라 레벨을 올립니다.
+    EQUIPPED_SKILL,
 }
 
 ///////////////////////////////////////////////////////////////////////////////

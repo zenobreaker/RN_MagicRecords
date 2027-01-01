@@ -4,7 +4,7 @@ using System.Linq;
 
 public enum ExploreShopKind
 {
-    Record, MagicScroll, Heal15, Heal60, CharacterLevelUp
+    Record, MagicScroll, Heal15, Heal60, CharacterLevelUp, SkillLevelUp
 }
 
 [Serializable]
@@ -40,13 +40,24 @@ public sealed class ExploreShopStock
     {
         get
         {
-            long price = 15;
-            for (int i = 0; i < rerollCount && price < int.MaxValue; i++)
-            {
-                price = System.Math.Min(int.MaxValue, price * 6 / 5);
-            }
-            return (int)price;
+            return GetRerollPrice(0);
         }
+    }
+
+    /// <summary>무료 횟수를 제외한 리롤 횟수로 가격을 계산합니다.</summary>
+    public int GetRerollPrice(int freeCount)
+    {
+        if (rerollCount < freeCount)
+        {
+            return 0;
+        }
+
+        long price = 15;
+        for (int i = Math.Max(0, freeCount); i < rerollCount && price < int.MaxValue; i++)
+        {
+            price = System.Math.Min(int.MaxValue, price * 6 / 5);
+        }
+        return (int)price;
     }
 
     public ExploreShopStock Copy()

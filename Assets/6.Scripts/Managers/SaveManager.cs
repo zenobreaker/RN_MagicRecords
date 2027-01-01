@@ -18,6 +18,7 @@ public sealed class ExploreRunSaveData
     public List<ExplorePassiveSaveData> startingPassives = new();
     public List<ExploreActiveSkillSaveData> activeSkills = new();
     public List<CharacterSaveData> characterLevels = new();
+    public int pendingSkillLevelUps;
 }
 
 
@@ -117,6 +118,7 @@ public sealed class RecordSaveListData
     public bool isReceived = false;
     public int highestRarityMissCount;
     public int legendaryRarityMissCount;
+    public List<int> bannedRecordIDs = new();
     public List<MythBulletProgressData> mythBulletProgress = new();
 }
 

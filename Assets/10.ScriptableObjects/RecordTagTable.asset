@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 580812986e8668241bfb8be63a2c54bd, type: 3}
+  m_Name: RecordTagTable
+  m_EditorClassIdentifier: Assembly-CSharp::SO_RecordTagTable
+  weightPerOwned: 0.4
+  maximumWeight: 3
+  sets:
+  - tag: "\uD654\uB825"
+    tiers:
+    - requiredCount: 3
+      description: "\uACF5\uACA9\uB825 +5%"
+      stats:
+      - Status: 1
+        ValueType: 1
+        Value: 0.05
+    - requiredCount: 5
+      description: "\uACF5\uACA9\uB825 +10%"
+      stats:
+      - Status: 1
+        ValueType: 1
+        Value: 0.1
+  - tag: "\uCE58\uBA85"
+    tiers:
+    - requiredCount: 3
+      description: "\uCE58\uBA85\uD0C0 \uD655\uB960 +5%p"
+      stats:
+      - Status: 5
+        ValueType: 0
+        Value: 0.05
+    - requiredCount: 5
+      description: "\uCE58\uBA85\uD0C0 \uD53C\uD574 +20%p"
+      stats:
+      - Status: 6
+        ValueType: 0
+        Value: 0.2
+  - tag: "\uC2E0\uC18D"
+    tiers:
+    - requiredCount: 3
+      description: "\uACF5\uACA9\uC18D\uB3C4 +5%"
+      stats:
+      - Status: 3
+        ValueType: 1
+        Value: 0.05
+    - requiredCount: 5
+      description: "\uACF5\uACA9\uC18D\uB3C4 +10%"
+      stats:
+      - Status: 3
+        ValueType: 1
+        Value: 0.1
+  - tag: "\uC0DD\uC874"
+    tiers:
+    - requiredCount: 3
+      description: "\uBC1B\uB294 \uD53C\uD574 -5%"
+      stats:
+      - Status: 15
+        ValueType: 0
+        Value: 0.05
+    - requiredCount: 5
+      description: "\uBC1B\uB294 \uD53C\uD574 -8%"
+      stats:
+      - Status: 15
+        ValueType: 0
+        Value: 0.08
+  - tag: "\uB9C8\uB825"
+    tiers:
+    - requiredCount: 3
+      description: "\uCD08\uB2F9 \uB9C8\uB098 \uD68C\uBCF5\uB7C9 +10%"
+      stats:
+      - Status: 18
+        ValueType: 0
+        Value: 0.1
+    - requiredCount: 5
+      description: "\uC5D0\uB108\uC9C0 \uD68D\uB4DD \uC2DC \uCD94\uAC00 +1"
+      stats:
+      - Status: 17
+        ValueType: 0
+        Value: 1
+  - tag: "\uC800\uC8FC"
+    tiers:
+    - requiredCount: 3
+      description: "\uAC00\uD558\uB294 \uD53C\uD574 +4%"
+      stats:
+      - Status: 9
+        ValueType: 0
+        Value: 0.04
+    - requiredCount: 5
+      description: "\uAC00\uD558\uB294 \uD53C\uD574 +8%"
+      stats:
+      - Status: 9
+        ValueType: 0
+        Value: 0.08
+  - tag: "\uB9C8\uD0C4"
+    tiers:
+    - requiredCount: 3
+      description: "\uAE30\uBCF8 \uACF5\uACA9 \uD53C\uD574 +10%"
+      stats:
+      - Status: 10
+        ValueType: 0
+        Value: 0.1
+    - requiredCount: 5
+      description: "\uAE30\uBCF8 \uACF5\uACA9 \uD53C\uD574 +20%"
+      stats:
+      - Status: 10
+        ValueType: 0
+        Value: 0.2
+  - tag: "\uC0AC\uCD9C"
+    tiers:
+    - requiredCount: 3
+      description: "\uAC00\uD558\uB294 \uD53C\uD574 +4%"
+      stats:
+      - Status: 9
+        ValueType: 0
+        Value: 0.04
+    - requiredCount: 5
+      description: "\uAC00\uD558\uB294 \uD53C\uD574 +8%"
+      stats:
+      - Status: 9
+        ValueType: 0
+        Value: 0.08

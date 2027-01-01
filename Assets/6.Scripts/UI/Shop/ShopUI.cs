@@ -128,7 +128,8 @@ public class ShopUI : UiBase
 
         shelfLabel.text = (stock.recordSlotCount == 8 ? "특별 상점" : "일반 상점") +
             $"\n보유 {CurrencyManager.Instance.SafeInvoke(wallet => wallet.GetCurrency(CurrencyType.EXPOLORE_COIN))} 코인";
-        rerollLabel.text = $"[2] 리롤 · {stock.RerollPrice} 코인";
+        int rerollPrice = explore.GetShopRerollPrice(stock);
+        rerollLabel.text = rerollPrice > 0 ? $"[2] 리롤 · {rerollPrice} 코인" : "[2] 리롤 · 무료";
         cardIndex = 0;
         int serviceIndex = 0;
         if (page == StockPage.Buy)
@@ -146,6 +147,7 @@ public class ShopUI : UiBase
                 {
                     ExploreShopKind.MagicScroll => "매직 스크롤",
                     ExploreShopKind.CharacterLevelUp => "캐릭터 레벨업",
+                    ExploreShopKind.SkillLevelUp => "스킬 강화",
                     ExploreShopKind.Heal15 => "체력 15% 회복",
                     _ => "체력 60% 회복"
                 };
@@ -243,7 +245,8 @@ public class ShopUI : UiBase
                 return;
             }
             lastRerollFrame = Time.frameCount;
-            if (app.GetExploreManager().RerollShop(shopNode, shopNode.shopStock.RerollPrice) == false)
+            var explore = app.GetExploreManager();
+            if (explore.RerollShop(shopNode, explore.GetShopRerollPrice(shopNode.shopStock)) == false)
             {
                 return;
             }
@@ -306,7 +309,11 @@ public class ShopUI : UiBase
         openingOffer = true;
         try
         {
-            if (offer.kind == ExploreShopKind.MagicScroll)
+            if (offer.kind == ExploreShopKind.SkillLevelUp)
+            {
+                OpenSkillLevelUp(offer, title);
+            }
+            else if (offer.kind == ExploreShopKind.MagicScroll)
             {
                 var popup = UIManager.Instance.OpenUI<UIPopUpShop>(true);
                 offerPopup = popup;
@@ -345,6 +352,31 @@ public class ShopUI : UiBase
             openingOffer = false;
 
         }
+    }
+
+    /// <summary>강화할 장착 스킬을 고른 뒤에만 결제하며, 뒤로 가면 아무것도 사용하지 않습니다.</summary>
+    private void OpenSkillLevelUp(ExploreShopOffer offer, string title)
+    {
+        var popup = UIManager.Instance.OpenUI<RecordUI>(true);
+        if (popup == null)
+        {
+            return;
+        }
+
+        offerPopup = popup;
+        var node = shopNode;
+        var explore = app.GetExploreManager();
+        popup.SetSkillUpgrade(explore.GetUpgradeableRunSkills(), $"{title} · {offer.price} 코인",
+            skill => shopNode == node && explore.BuySkillLevelUp(node, offer, skill),
+            _ =>
+            {
+                offerPopup = null;
+                DrawExploreShop();
+            },
+            () =>
+            {
+                offerPopup = null;
+            });
     }
 
     /// <summary>선택 화면을 확보한 뒤 결제하고 실패하면 상세 화면으로 돌아갑니다.</summary>

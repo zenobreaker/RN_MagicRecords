@@ -27,6 +27,55 @@ public class PlayerManager :
         SaveManager.SavePlayerData(Data);
     }
 
+    /// <summary>개방한 영구 특성의 단계를 반환합니다. 설정된 최대 단계를 넘지 않습니다.</summary>
+    public int GetMemoryTraitLevel(MemoryTraitType type)
+    {
+        var definition = SO_GameSettings.Instance.SafeInvoke(settings => settings.MemoryRestoreSettings)
+            .SafeInvoke(settings => settings.FindTrait(type));
+        var saved = Data.memoryTraits?.Find(trait => trait != null && trait.type == type);
+        if (definition == null || saved == null)
+        {
+            return 0;
+        }
+
+        return Mathf.Clamp(saved.level, 0, definition.MaxLevel);
+    }
+
+    /// <summary>기록 파편을 사용해 영구 특성을 한 단계 개방하고 즉시 저장합니다.</summary>
+    public bool TryUpgradeMemoryTrait(MemoryTraitType type)
+    {
+        var definition = SO_GameSettings.Instance.SafeInvoke(settings => settings.MemoryRestoreSettings)
+            .SafeInvoke(settings => settings.FindTrait(type));
+        if (definition == null)
+        {
+            return false;
+        }
+
+        int level = GetMemoryTraitLevel(type);
+        int cost = definition.GetNextCost(level);
+        if (cost < 0 || (cost > 0 && CurrencyManager.Instance.SafeInvoke(
+            wallet => wallet.SpendCurrency(CurrencyType.MEMORY_FRAGMENT, cost)) == false))
+        {
+            return false;
+        }
+
+        Data.memoryTraits ??= new List<MemoryTraitSaveData>();
+        var saved = Data.memoryTraits.Find(trait => trait != null && trait.type == type);
+        if (saved == null)
+        {
+            saved = new MemoryTraitSaveData
+            {
+                type = type
+            };
+            Data.memoryTraits.Add(saved);
+        }
+
+        saved.level = level + 1;
+        SaveManager.SavePlayerData(Data);
+        InventoryManager.Instance.SafeInvoke(inventory => inventory.SaveIfDirty());
+        return true;
+    }
+
     /// <summary>진행 단계를 캐릭터나 탐사 저장과 별도로 즉시 저장합니다.</summary>
     public void SetTutorialProgress(TutorialStep step)
     {

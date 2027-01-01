@@ -22,6 +22,7 @@ public sealed class RecordManager : MonoBehaviour
 
     private Dictionary<int, SO_RecordData> recordsDict = new();
     private readonly Dictionary<string, PassiveSkill> recordPassives = new();
+    private readonly Dictionary<RecordTagSetTier, PassiveSkill> activeTagSets = new();
     private int generateCount = 3;
     private int rerollCount;
     public int RerollCount
@@ -38,6 +39,9 @@ public sealed class RecordManager : MonoBehaviour
     private RecordInventory transferInventory = new();
     private bool isReceived = false;
     private bool filterStartingSkills;
+    private bool draftModifiersOnly;
+    private bool inheritanceOffered;
+    private readonly HashSet<int> bannedRecordIds = new();
 
     private bool isDirty = false;
     private readonly Dictionary<int, MythBulletProgressData> mythBulletProgress = new();
@@ -98,13 +102,18 @@ public sealed class RecordManager : MonoBehaviour
         }
 
         recordPassives.Clear();
+        ClearTagSets();
         isReceived = false;
         mythBulletProgress.Clear();
         isDirty = true;
         filterStartingSkills = false;
+        draftModifiersOnly = false;
+        inheritanceOffered = false;
+        bannedRecordIds.Clear();
         SetHighestRarityMissCount(0);
         legendaryRarityMissCount = 0;
-        rerollCount = maxRerollCount;
+        rerollCount = maxRerollCount + PlayerManager.Instance.SafeInvoke(
+            players => players.GetMemoryTraitLevel(MemoryTraitType.RECORD_REROLL));
         recordInventory.ClearAll();
         SelectedRecords.Clear();
         CurrentOptions.Clear();
@@ -181,6 +190,8 @@ public sealed class RecordManager : MonoBehaviour
         }
 
         isReceived = saveData.isReceived;
+        bannedRecordIds.Clear();
+        bannedRecordIds.UnionWith(saveData.bannedRecordIDs ?? new List<int>());
         highestRarityMissCount = Mathf.Clamp(saveData.highestRarityMissCount, 0, MaximumRarityMissCount);
         legendaryRarityMissCount = Mathf.Clamp(saveData.legendaryRarityMissCount, 0, MaximumRarityMissCount);
         mythBulletProgress.Clear();
@@ -302,6 +313,7 @@ public sealed class RecordManager : MonoBehaviour
 
         passives.ResetRecordPassives();
         recordPassives.Clear();
+        ClearTagSets();
         foreach (var record in recordInventory.Records)
         {
             if (record.id != RecordDataBase.EmptyRecordId && IsRuntimePassiveRecord(record) == false)
@@ -309,7 +321,98 @@ public sealed class RecordManager : MonoBehaviour
                 RegisterRecordPassive(record);
             }
         }
+        RefreshTagSets(false);
         OnModifierFramesChanged?.Invoke();
+    }
+
+    /// <summary>보유 레코드의 태그별 장수를 셉니다. 한 장에 같은 태그가 여러 번 있어도 한 번만 셉니다.</summary>
+    public Dictionary<string, int> GetOwnedTagCounts()
+    {
+        var counts = new Dictionary<string, int>(System.StringComparer.OrdinalIgnoreCase);
+        foreach (var owned in recordInventory.Records)
+        {
+            if (owned == null || recordsDict.TryGetValue(owned.id, out var definition) == false ||
+                definition == null || definition.keywords == null)
+            {
+                continue;
+            }
+
+            foreach (string tag in definition.keywords
+                .Where(value => string.IsNullOrWhiteSpace(value) == false)
+                .Distinct(System.StringComparer.OrdinalIgnoreCase))
+            {
+                counts.TryGetValue(tag, out int count);
+                counts[tag] = count + 1;
+            }
+        }
+
+        return counts;
+    }
+
+    /// <summary>현재 보유 태그를 기준으로 한 추첨 가중치 함수를 만듭니다. 설정이 없으면 null을 반환합니다.</summary>
+    internal System.Func<RecordData, float> CreateBuildWeight()
+    {
+        SO_RecordTagTable table = SO_GameSettings.Instance.RecordTagTable;
+        if (table == null)
+        {
+            return null;
+        }
+
+        var counts = GetOwnedTagCounts();
+        return record => table.GetDrawWeight(record.keywords, counts);
+    }
+
+    /// <summary>보유 태그 수에 맞춰 세트 효과를 켜고 끕니다. 레코드를 얻거나 잃을 때마다 호출합니다.</summary>
+    private void RefreshTagSets(bool announce)
+    {
+        var passives = AppManager.Instance.SafeInvoke(app => app.GetPassiveSystem());
+        SO_RecordTagTable table = SO_GameSettings.Instance.RecordTagTable;
+        if (passives == null || table == null)
+        {
+            return;
+        }
+
+        var counts = GetOwnedTagCounts();
+        foreach (RecordTagSet set in table.Sets)
+        {
+            if (set == null || string.IsNullOrWhiteSpace(set.tag))
+            {
+                continue;
+            }
+
+            counts.TryGetValue(set.tag, out int count);
+            foreach (RecordTagSetTier tier in set.tiers)
+            {
+                bool isActive = activeTagSets.TryGetValue(tier, out var active);
+                if (count >= tier.requiredCount && isActive == false)
+                {
+                    var passive = new RecordTagSetPassive(tier);
+                    activeTagSets.Add(tier, passive);
+                    passives.Add(Constants.GLOBAL_RECORD_JOB_ID, passive);
+                    if (announce)
+                    {
+                        UIManager.Instance.SafeInvoke(ui =>
+                            ui.ShowToast($"{set.tag} {tier.requiredCount}세트 효과: {tier.description}"));
+                    }
+                }
+                else if (count < tier.requiredCount && isActive)
+                {
+                    passives.Remove(Constants.GLOBAL_RECORD_JOB_ID, active);
+                    activeTagSets.Remove(tier);
+                }
+            }
+        }
+    }
+
+    private void ClearTagSets()
+    {
+        var passives = AppManager.Instance.SafeInvoke(app => app.GetPassiveSystem());
+        foreach (var passive in activeTagSets.Values)
+        {
+            passives?.Remove(Constants.GLOBAL_RECORD_JOB_ID, passive);
+        }
+
+        activeTagSets.Clear();
     }
     public List<RecordData> GetTransferedRecordIDs()
     {
@@ -405,6 +508,8 @@ public sealed class RecordManager : MonoBehaviour
     public void GenerateModifierRewards(int count)
     {
         var candidates = GetModifierRewardCandidates();
+        draftModifiersOnly = true;
+        filterStartingSkills = false;
         SelectedRecords.Clear();
         CurrentOptions.Clear();
         for (int i = 0; i < Mathf.Max(1, count) && candidates.Count > 0; i++)
@@ -510,7 +615,85 @@ public sealed class RecordManager : MonoBehaviour
             return;
         }
 
+        if (TryOfferInheritance(() => GenerateDraftRecords(count, canReroll, true)))
+        {
+            return;
+        }
+
         GenerateDraftRecords(count, canReroll, true);
+    }
+
+    /// <summary>특성을 개방했다면 시작 레코드보다 먼저 보관한 레코드를 인계받을 기회를 한 번 제공합니다.</summary>
+    private bool TryOfferInheritance(System.Action onFinished)
+    {
+        if (inheritanceOffered || PlayerManager.Instance.SafeInvoke(
+            players => players.GetMemoryTraitLevel(MemoryTraitType.RECORD_INHERIT)) <= 0)
+        {
+            return false;
+        }
+
+        var options = GetInheritableRecords();
+        if (options.Count == 0)
+        {
+            return false;
+        }
+
+        var popup = UIManager.Instance.SafeInvoke(ui => ui.OpenUI<RecordUI>(true));
+        if (popup == null)
+        {
+            return false;
+        }
+
+        inheritanceOffered = true;
+        popup.SetInheritance(options, TryInheritRecord, onFinished);
+        return true;
+    }
+
+    public bool IsBannedRecord(RecordData record)
+    {
+        return record != null && bannedRecordIds.Contains(record.id);
+    }
+
+    /// <summary>이번 탐사에서 더 제외할 수 있는 레코드 수입니다.</summary>
+    public int RemainingBanCount => Mathf.Max(0, PlayerManager.Instance.SafeInvoke(
+        players => players.GetMemoryTraitLevel(MemoryTraitType.RECORD_BAN)) - bannedRecordIds.Count);
+
+    /// <summary>현재 추첨 중인 후보일 때만 제외 기능을 제공합니다.</summary>
+    public bool CanBanFrom(List<RecordData> options)
+    {
+        return RemainingBanCount > 0 && options != null && ReferenceEquals(options, CurrentOptions) &&
+            AppManager.Instance.SafeInvoke(app => app.GetExploreManager())
+                .SafeInvoke(explore => explore.TutorialStep == TutorialStep.Record) == false;
+    }
+
+    /// <summary>선택한 후보를 이번 탐사에서 제외하고 같은 자리에 새 후보를 채웁니다.</summary>
+    public bool TryBanOption(RecordData record)
+    {
+        int index = CurrentOptions.IndexOf(record);
+        if (CanBanFrom(CurrentOptions) == false || index < 0 || record.id == RecordDataBase.EmptyRecordId)
+        {
+            return false;
+        }
+
+        bannedRecordIds.Add(record.id);
+        CurrentOptions.RemoveAt(index);
+        var candidates = (draftModifiersOnly ? GetModifierRewardCandidates() :
+            FilterDraftCandidates(GetAllEnrichedRecordData(), filterStartingSkills))
+            .Where(candidate => CurrentOptions.Any(option => option.id == candidate.id) == false).ToList();
+        var replacement = candidates.Count > 0 ? PickRandomRewardRecord(candidates) : null;
+        if (replacement == null && CurrentOptions.Count == 0)
+        {
+            replacement = GetEmptyRecord();
+        }
+        if (replacement != null)
+        {
+            CurrentOptions.Insert(index, replacement);
+        }
+
+        SelectedRecords.Clear();
+        isDirty = true;
+        SaveIfDirty();
+        return true;
     }
 
     /// <summary>튜토리얼에서는 기존 스타팅 선택 UI에 할로포인트 한 장만 표시합니다.</summary>
@@ -571,6 +754,7 @@ public sealed class RecordManager : MonoBehaviour
         }
 
         filterStartingSkills = startingSkillsOnly;
+        draftModifiersOnly = false;
         generateCount = Mathf.Max(1, count);
         SelectedRecords = new List<RecordData>();
 
@@ -661,10 +845,11 @@ public sealed class RecordManager : MonoBehaviour
         return targets.Count > 0 ? targets.Overlaps(equipped) : standalone;
     }
 
-    /// <summary>등급별 가중치에 최고 등급 미등장 보정을 적용하고 해당 등급 안에서 균등 추첨합니다.</summary>
+    /// <summary>등급별 가중치에 최고 등급 미등장 보정을 적용하고 해당 등급 안에서는 보유 태그 가중치로 추첨합니다.</summary>
     public RecordData PickRandomRewardRecord(List<RecordData> candidates, bool eliteReward = false)
     {
-        var selected = PickWeightedRecord(candidates, highestRarityMissCount, out bool hasHighest, out var highestRarity, legendaryRarityMissCount, eliteReward);
+        var selected = PickWeightedRecord(candidates, highestRarityMissCount, out bool hasHighest, out var highestRarity,
+            legendaryRarityMissCount, eliteReward, CreateBuildWeight());
         int nextLegendaryMisses = NextLegendaryMissCount(candidates, selected, legendaryRarityMissCount);
         if (legendaryRarityMissCount != nextLegendaryMisses)
         {
@@ -676,9 +861,13 @@ public sealed class RecordManager : MonoBehaviour
         return selected;
     }
 
-    /// <summary>전달받은 보정으로 추첨만 하고 탐사 보상 및 상점의 상태를 변경하지 않습니다.</summary>
+    /// <summary>
+    /// 전달받은 보정으로 추첨만 하고 탐사 보상 및 상점의 상태를 변경하지 않습니다.
+    /// buildWeight는 등급이 정해진 뒤 같은 등급 안에서만 적용해 등급 확률을 바꾸지 않습니다.
+    /// </summary>
     internal static RecordData PickWeightedRecord(List<RecordData> candidates, int misses, out bool hasHighest,
-        out RecordRarity highestRarity, int legendaryMisses = 0, bool eliteReward = false)
+        out RecordRarity highestRarity, int legendaryMisses = 0, bool eliteReward = false,
+        System.Func<RecordData, float> buildWeight = null)
     {
         var rarityTable = SO_GameSettings.Instance.RecordRarityTable;
         var groups = (candidates ?? new List<RecordData>())
@@ -753,7 +942,29 @@ public sealed class RecordManager : MonoBehaviour
         }
 
         var recordsOfRarity = groups.First(group => group.Key == selectedRarity).ToList();
-        return recordsOfRarity[Random.Range(0, recordsOfRarity.Count)];
+        return PickByBuildWeight(recordsOfRarity, buildWeight);
+    }
+
+    /// <summary>가중치 함수가 없거나 합이 0이면 기존처럼 균등 추첨합니다.</summary>
+    private static RecordData PickByBuildWeight(List<RecordData> records, System.Func<RecordData, float> buildWeight)
+    {
+        float total = buildWeight != null ? records.Sum(record => Mathf.Max(0f, buildWeight(record))) : 0f;
+        if (total <= 0f)
+        {
+            return records[Random.Range(0, records.Count)];
+        }
+
+        float roll = Random.value * total;
+        foreach (var record in records)
+        {
+            roll -= Mathf.Max(0f, buildWeight(record));
+            if (roll < 0f)
+            {
+                return record;
+            }
+        }
+
+        return records[records.Count - 1];
     }
 
     /// <summary>레전더리 후보가 있었는데 등장하지 않은 추첨만 누적합니다.</summary>
@@ -941,7 +1152,7 @@ public sealed class RecordManager : MonoBehaviour
 
     public bool IsRewardCandidate(RecordData record)
     {
-        if (record == null || record.id == RecordDataBase.EmptyRecordId ||
+        if (record == null || record.id == RecordDataBase.EmptyRecordId || IsBannedRecord(record) ||
             HasConflictingRecord(record))
         {
             return false;
@@ -1108,6 +1319,7 @@ public sealed class RecordManager : MonoBehaviour
             AppManager.Instance?.GetPassiveSystem()?.Remove(Constants.GLOBAL_RECORD_JOB_ID, passive);
             recordPassives.Remove(owned.uniqueID);
         }
+        RefreshTagSets(false);
         SaveIfDirty();
         OnModifierFramesChanged?.Invoke();
         return true;
@@ -1151,6 +1363,7 @@ public sealed class RecordManager : MonoBehaviour
             // 강화 레코드는 한 장만 보관하며 중복 획득은 빈 레코드 대신 레벨로 반영합니다.
             var result = owned ?? recordInventory.AddRecord(recordData);
             result.ownedLevels = previous + 1;
+            RefreshTagSets(true);
             isReceived = true;
             isDirty = true;
             SaveIfDirty();
@@ -1170,6 +1383,7 @@ public sealed class RecordManager : MonoBehaviour
             RegisterRecordPassive(granted);
         }
 
+        RefreshTagSets(true);
         SaveIfDirty();
         return granted;
     }
@@ -1507,6 +1721,7 @@ public sealed class RecordManager : MonoBehaviour
         }
 
         save.isReceived = isReceived;
+        save.bannedRecordIDs = bannedRecordIds.ToList();
         save.highestRarityMissCount = highestRarityMissCount;
         save.legendaryRarityMissCount = legendaryRarityMissCount;
         foreach (int characterId in mythBulletProgress.Keys)
