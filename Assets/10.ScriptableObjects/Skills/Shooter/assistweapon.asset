@@ -65,7 +65,7 @@ MonoBehaviour:
     damageData:
       damageType: 0
       baseDamage: 17
-      statCoefficient: 0.5
+      statCoefficient: 0.51
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -97,8 +97,8 @@ MonoBehaviour:
     duration: 25
     damageData:
       damageType: 0
-      baseDamage: 19
-      statCoefficient: 0.5
+      baseDamage: 20
+      statCoefficient: 0.52
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -130,8 +130,8 @@ MonoBehaviour:
     duration: 30
     damageData:
       damageType: 0
-      baseDamage: 21
-      statCoefficient: 0.5
+      baseDamage: 22
+      statCoefficient: 0.53
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -163,8 +163,8 @@ MonoBehaviour:
     duration: 35
     damageData:
       damageType: 0
-      baseDamage: 23
-      statCoefficient: 0.5
+      baseDamage: 24
+      statCoefficient: 0.54
       bDownable: 0
       bLauncher: 0
       SoundName: 
@@ -186,6 +186,171 @@ MonoBehaviour:
         HitParticleScaleOffset: {x: 0, y: 0, z: 0}
       ignoreDefenseRate: 0
     bonusOptionList: 
+    spawnCount: 1
+    angle: 0
+  - range: 0
+    limitMinCooldown: 20
+    cooldown: 40
+    castingTime: 0.25
+    chargeTime: 0
+    duration: 35
+    damageData:
+      damageType: 0
+      baseDamage: 24
+      statCoefficient: 0.55
+      bDownable: 0
+      bLauncher: 0
+      SoundName:
+      impulseDirection: {x: 0, y: 0, z: 0}
+      csp: {fileID: 0}
+      hitData:
+        Reaction: 0
+        DamageType: 0
+        Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
+        HeightValue: 0
+        StopFrame: 0
+        HitImpactIndex: 0
+        HitSoundName:
+        HitParticle: {fileID: 0}
+        HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+        HitParticleScaleOffset: {x: 0, y: 0, z: 0}
+      ignoreDefenseRate: 0
+    bonusOptionList:
+    spawnCount: 1
+    angle: 0
+  - range: 0
+    limitMinCooldown: 20
+    cooldown: 40
+    castingTime: 0.25
+    chargeTime: 0
+    duration: 35
+    damageData:
+      damageType: 0
+      baseDamage: 24
+      statCoefficient: 0.56
+      bDownable: 0
+      bLauncher: 0
+      SoundName:
+      impulseDirection: {x: 0, y: 0, z: 0}
+      csp: {fileID: 0}
+      hitData:
+        Reaction: 0
+        DamageType: 0
+        Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
+        HeightValue: 0
+        StopFrame: 0
+        HitImpactIndex: 0
+        HitSoundName:
+        HitParticle: {fileID: 0}
+        HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+        HitParticleScaleOffset: {x: 0, y: 0, z: 0}
+      ignoreDefenseRate: 0
+    bonusOptionList:
+    spawnCount: 1
+    angle: 0
+  - range: 0
+    limitMinCooldown: 20
+    cooldown: 40
+    castingTime: 0.25
+    chargeTime: 0
+    duration: 35
+    damageData:
+      damageType: 0
+      baseDamage: 24
+      statCoefficient: 0.57
+      bDownable: 0
+      bLauncher: 0
+      SoundName:
+      impulseDirection: {x: 0, y: 0, z: 0}
+      csp: {fileID: 0}
+      hitData:
+        Reaction: 0
+        DamageType: 0
+        Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
+        HeightValue: 0
+        StopFrame: 0
+        HitImpactIndex: 0
+        HitSoundName:
+        HitParticle: {fileID: 0}
+        HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+        HitParticleScaleOffset: {x: 0, y: 0, z: 0}
+      ignoreDefenseRate: 0
+    bonusOptionList:
+    spawnCount: 1
+    angle: 0
+  - range: 0
+    limitMinCooldown: 20
+    cooldown: 40
+    castingTime: 0.25
+    chargeTime: 0
+    duration: 35
+    damageData:
+      damageType: 0
+      baseDamage: 24
+      statCoefficient: 0.58
+      bDownable: 0
+      bLauncher: 0
+      SoundName:
+      impulseDirection: {x: 0, y: 0, z: 0}
+      csp: {fileID: 0}
+      hitData:
+        Reaction: 0
+        DamageType: 0
+        Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
+        HeightValue: 0
+        StopFrame: 0
+        HitImpactIndex: 0
+        HitSoundName:
+        HitParticle: {fileID: 0}
+        HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+        HitParticleScaleOffset: {x: 0, y: 0, z: 0}
+      ignoreDefenseRate: 0
+    bonusOptionList:
+    spawnCount: 1
+    angle: 0
+  - range: 0
+    limitMinCooldown: 20
+    cooldown: 40
+    castingTime: 0.25
+    chargeTime: 0
+    duration: 35
+    damageData:
+      damageType: 0
+      baseDamage: 24
+      statCoefficient: 0.59
+      bDownable: 0
+      bLauncher: 0
+      SoundName:
+      impulseDirection: {x: 0, y: 0, z: 0}
+      csp: {fileID: 0}
+      hitData:
+        Reaction: 0
+        DamageType: 0
+        Distance: 0
+        PushDistance: 0
+        StrongHitShake: 0
+        DisableHitShake: 0
+        HeightValue: 0
+        StopFrame: 0
+        HitImpactIndex: 0
+        HitSoundName:
+        HitParticle: {fileID: 0}
+        HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+        HitParticleScaleOffset: {x: 0, y: 0, z: 0}
+      ignoreDefenseRate: 0
+    bonusOptionList:
     spawnCount: 1
     angle: 0
   range: -1
