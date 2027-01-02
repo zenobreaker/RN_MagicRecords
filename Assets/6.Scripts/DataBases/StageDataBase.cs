@@ -427,6 +427,21 @@ public sealed class StageDataBase : DataBase
         return null;
     }
 
+    /// <summary>지역에 맞는 보스 스테이지 ID를 고르고, 없으면 챕터 전체에서 고릅니다.</summary>
+    public int GetRandomBossStageId(int chapter, string theme)
+    {
+        if (string.IsNullOrEmpty(theme) == false && bossChapterTable.TryGetValue(chapter, out List<int> ids))
+        {
+            List<int> candidates = ids.FindAll(id => stageInfoTable[id].theme == theme);
+            if (candidates.Count > 0)
+            {
+                return candidates[Random.Range(0, candidates.Count)];
+            }
+        }
+
+        return GetRandomBossStageId(chapter);
+    }
+
     public int GetRandomBossStageId(int chapter)
     {
         if (bossChapterTable.TryGetValue(chapter, out List<int> ids))

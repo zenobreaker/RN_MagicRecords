@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Monster_LostPilgrim
+  m_Controller: {fileID: 9100000, guid: c427e47516b89934daa889aa7f52f4a9, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 55806c12db909714693ce580759e6c32, type: 2}
+    m_OverrideClip: {fileID: -3100369314251171874, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: b450ce35743e71549bd637d307f9639f, type: 2}
+    m_OverrideClip: {fileID: 1358262452650834379, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 09d2807fa9652cd4cae5719a855a768e, type: 2}
+    m_OverrideClip: {fileID: -1304387373167265313, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 41586878038fa5348b8cce51bd0b3cda, type: 2}
+    m_OverrideClip: {fileID: 8273325049105940540, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: cab3afa3d6a892344b8fe734612372e6, type: 2}
+    m_OverrideClip: {fileID: 7666019288946695810, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 9a25057c97ed46542b1d967ccf0f2704, type: 2}
+    m_OverrideClip: {fileID: 5036976166214097535, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 1eda41b6dae085a47ae5e4c53b3f81ec, type: 2}
+    m_OverrideClip: {fileID: -1468836656878711329, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: dcc2a5535a41caa4c9a2359ee7ec3f6e, type: 2}
+    m_OverrideClip: {fileID: 4863956522703448088, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}
+  - m_OriginalClip: {fileID: 7400000, guid: 66be34d789e36324fb75fc9c7fc1885f, type: 2}
+    m_OverrideClip: {fileID: -8702481376345124411, guid: 3f62762d4b5263b43b996e109ff65fb9, type: 3}

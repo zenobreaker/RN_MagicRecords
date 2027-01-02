@@ -13,12 +13,21 @@ public sealed class FrontalGuardComponent : MonoBehaviour
     [SerializeField, Min(0f), Tooltip("연사 공격을 막을 때 효과음이 겹치지 않게 하는 최소 간격입니다.")]
     private float blockSoundInterval = 0.12f;
 
-    private float nextBlockSoundTime;
+    [SerializeField, Tooltip("켜면 패턴과 관계없이 항상 정면을 막습니다. 브레이크 동안에는 멈춥니다.")]
+    private bool alwaysGuard;
+    [SerializeField, Min(0f), Tooltip("등 뒤 120도 안에서 받은 직접 공격의 피해 증가 비율입니다.")]
+    private float rearDamageBonus;
 
-    public bool IsGuarding
+    private const float RearAngle = 120f;
+    private float nextBlockSoundTime;
+    private bool patternGuard;
+    private StateComponent state;
+
+    public bool IsGuarding => (patternGuard || alwaysGuard) && state.SafeInvoke(value => value.IsBroken) == false;
+
+    private void Awake()
     {
-        get;
-        private set;
+        state = GetComponent<StateComponent>();
     }
 
     private void OnDisable()
@@ -28,12 +37,12 @@ public sealed class FrontalGuardComponent : MonoBehaviour
 
     public void BeginGuard()
     {
-        IsGuarding = true;
+        patternGuard = true;
     }
 
     public void EndGuard()
     {
-        IsGuarding = false;
+        patternGuard = false;
     }
 
     /// <summary>공격자가 정면 각도 안에 있는 직접 공격인지 확인합니다. 지속 피해는 막지 않습니다.</summary>
@@ -45,11 +54,29 @@ public sealed class FrontalGuardComponent : MonoBehaviour
             return false;
         }
 
+        return GetAttackAngle(attacker) <= guardAngle * 0.5f;
+    }
+
+    /// <summary>등 뒤에서 들어온 직접 공격이면 늘어난 피해를 반환합니다.</summary>
+    public float ApplyRearBonus(GameObject attacker, DamageEvent damageEvent, float damage)
+    {
+        if (rearDamageBonus <= 0f || attacker == null || damageEvent == null ||
+            damageEvent.IsDOTEffect() || damageEvent.IsStatusEffectDamage ||
+            GetAttackAngle(attacker) < 180f - RearAngle * 0.5f)
+        {
+            return damage;
+        }
+
+        return damage * (1f + rearDamageBonus);
+    }
+
+    private float GetAttackAngle(GameObject attacker)
+    {
         Vector3 direction = attacker.transform.position - transform.position;
         direction.y = 0f;
         Vector3 forward = transform.forward;
         forward.y = 0f;
-        return Vector3.Angle(forward, direction) <= guardAngle * 0.5f;
+        return Vector3.Angle(forward, direction);
     }
 
     /// <summary>막은 피해에 감소 비율을 적용하고 효과음을 재생합니다.</summary>

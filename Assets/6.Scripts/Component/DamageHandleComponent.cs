@@ -71,6 +71,10 @@ public class DamageHandleComponent : MonoBehaviour
         {
             value = frontalGuard.ReduceDamage(value);
         }
+        else if (frontalGuard != null)
+        {
+            value = frontalGuard.ApplyRearBonus(attacker, damageEvent, value);
+        }
         if (status.HasDebuffImmunity && (damageEvent.IsDOTEffect() || damageEvent.IsStatusEffectDamage))
         {
             value = 0f;

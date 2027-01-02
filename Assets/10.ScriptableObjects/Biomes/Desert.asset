@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b945e14b7e652458e03825cdc085cc, type: 3}
+  m_Name: Desert
+  m_EditorClassIdentifier: Assembly-CSharp::SO_Theme
+  themeName: Desert
+  themeBgSpt: {fileID: 21300000, guid: d9a528ddc6e7da84989a8a2794ab499b, type: 3}
+  possibleRoomPrefabs:
+  - {fileID: 1337590941514605006, guid: 453a442534c93ca41a6b9f3e061afeb0, type: 3}
+  - {fileID: 6944413648172673258, guid: 21f8b9ab273ecaf4aaea5a27d13511cf, type: 3}

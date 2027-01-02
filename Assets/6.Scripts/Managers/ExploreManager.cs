@@ -267,7 +267,7 @@ public sealed partial class ExploreManager : MonoBehaviour
         // new-run path and erases CurrentSetupData (character/class become -1).
         BiomeName = DataBaseManager.Instance.GetRandTheme(Chapter);
         stageReplacer ??= new StageReplacer();
-        stageReplacer.StartChapter(Chapter);
+        stageReplacer.StartChapter(Chapter, BiomeName);
         var startNode = stageReplacer.GetReplacedNodeInfo(MapNodeID);
         if (startNode != null)
         {
@@ -386,7 +386,7 @@ public sealed partial class ExploreManager : MonoBehaviour
 
         BiomeName = DataBaseManager.Instance.GetRandTheme(Chapter);
 
-        stageReplacer.StartChapter(Chapter);
+        stageReplacer.StartChapter(Chapter, BiomeName);
 
         MapNodeInfo starteNode =
             stageReplacer.GetReplacedNodeInfo(MapNodeID);
@@ -444,7 +444,7 @@ public sealed partial class ExploreManager : MonoBehaviour
         MapNodeID = 0;
 
         stageReplacer ??= new StageReplacer();
-        stageReplacer.StartChapter(Chapter);
+        stageReplacer.StartChapter(Chapter, BiomeName);
         MapNodeInfo startNode = stageReplacer.GetReplacedNodeInfo(0);
 
         if (startNode != null)

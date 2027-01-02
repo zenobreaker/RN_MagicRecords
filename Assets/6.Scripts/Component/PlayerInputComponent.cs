@@ -205,7 +205,8 @@ public class PlayerInputComponent : MonoBehaviour
         for (int i = 0; i < candidates.Count; i++)
         {
             Character enemy = candidates[i];
-            if (IsAlive(enemy) == false || CombatHelper.IsFriendly(player, enemy.gameObject, null))
+            if (IsAlive(enemy) == false || CombatHelper.IsFriendly(player, enemy.gameObject, null) ||
+                (enemy is Enemy monster && monster.IsBurrowed))
             {
                 continue;
             }

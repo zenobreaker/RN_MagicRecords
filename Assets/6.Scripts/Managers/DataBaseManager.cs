@@ -130,14 +130,15 @@ public class DataBaseManager : Singleton<DataBaseManager>
         return stageDataBase.GetBossStageInfo(chapter, stageID);
     }
 
-    public StageInfo GetRandomBossStageInfo(int chapter)
+    /// <summary>지역에 맞는 보스를 우선하고, 없으면 챕터 전체의 보스에서 고릅니다.</summary>
+    public StageInfo GetRandomBossStageInfo(int chapter, string theme)
     {
         if (stageDataBase == null)
         {
             return null;
         }
 
-        int stageid = GetRandomBossStageID(chapter);
+        int stageid = stageDataBase.GetRandomBossStageId(chapter, theme);
 
         return stageDataBase.GetBossStageInfo(chapter, stageid);
     }

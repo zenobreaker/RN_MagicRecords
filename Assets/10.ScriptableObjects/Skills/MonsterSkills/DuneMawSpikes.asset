@@ -1,0 +1,266 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a45f9791fc77e874c9cfd4fd8604a80c, type: 3}
+  m_Name: DuneMawSpikes
+  m_EditorClassIdentifier: 
+  id: 7949
+  skillName: DuneMawSpikes
+  skillDescription: 
+  keywords: []
+  element: 0
+  isDevelopmentLocked: 0
+  learnableLevel: 0
+  maxLevel: 1
+  skillUpgradeCost: 
+  skillImage: {fileID: 0}
+  leadingSkillList: 
+  levelDatas: []
+  range: 7
+  aimAngle: 0
+  aimDistance: 0
+  aimTiming: 0
+  manaCost: 0
+  recoveryTimeMultiplier: 1
+  isConcurrentSkill: 0
+  actionData:
+    subStateName: 
+    stateName: 
+    layerName: 
+    actionSpeed: 1
+    droneReactionType: 0
+    weaponActionName: 
+    SoundName: 
+    impulseDirection: {x: 0, y: 0, z: 0}
+    csp: {fileID: 0}
+    bCanMove: 0
+  phaseList:
+  - phaseName: Aim
+    isInstant: 0
+    modules:
+    - rid: 6191970745669649247
+    - rid: 6191970745669649248
+    - rid: 6191970745669649249
+    - rid: 6191970745669649250
+    - rid: 6191970745669649251
+    - rid: 1000
+  - phaseName: Fire
+    isInstant: 0
+    modules:
+    - rid: 6191970745669649252
+    - rid: 6191970745669649253
+    - rid: 6191970745669649254
+    - rid: 6191970745669649255
+  - phaseName: Recovery
+    isInstant: 0
+    modules:
+    - rid: 6191970745669649256
+    - rid: 6191970745669649257
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        actionData:
+          subStateName: 
+          stateName: Skill02
+          layerName: 
+          actionSpeed: 1
+          droneReactionType: 0
+          weaponActionName: 
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          bCanMove: 0
+        restartFromBeginning: 0
+        useMovementAnimation: 0
+        syncFireInterval: 0
+        fireInterval: 0.1
+    - rid: 6191970745669649247
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669649248
+      type: {class: Module_SetTargetByPerception, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        isAutoTarget: 1
+        defaultDistance: 8
+    - rid: 6191970745669649249
+      type: {class: Module_LookAtTarget, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 6191970745669649250
+      type: {class: Module_SetPatternData, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        spawnCount: 5
+        angleBetween: 16
+    - rid: 6191970745669649251
+      type: {class: Module_SpawnWarningSign, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useBlackboardPattern: 0
+        signType: 1
+        duration: 0.8
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 5
+        fallbackAngleBetween: 16
+        startAngleOffset: 0
+        endPhaseOnFinish: 1
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 1
+        rectSize: {x: 0.089999996, y: 0}
+        maxRectSize: {x: 0.089999996, y: 0.75}
+        fanRadius: 2
+        fanAngle: 90
+    - rid: 6191970745669649252
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669649253
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        soundName: sfx_mon_spike_throw
+    - rid: 6191970745669649254
+      type: {class: Module_SpawnObject, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        damageApplyType: 2
+        damageMultiplier: 1
+        damageData:
+          damageType: 0
+          baseDamage: 5
+          statCoefficient: 0.3
+          bDownable: 0
+          bLauncher: 0
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          hitData:
+            Reaction: 1
+            DamageType: 0
+            Distance: 0
+            PushDistance: 0.2
+            StrongHitShake: 0
+            DisableHitShake: 0
+            BreakMultiplier: 1
+            HeightValue: 0
+            StopFrame: 0
+            HitImpactIndex: 0
+            HitSoundName: 
+            HitParticle: {fileID: 0}
+            HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+            HitParticleScaleOffset: {x: 1, y: 1, z: 1}
+          ignoreDefenseRate: 0
+        spawnPosition: {x: 0, y: 0.55, z: 0.3}
+        spawnRotation: {x: 0, y: 0, z: 0}
+        patternType: 0
+        baseSpawnCount: 5
+        baseAngleBetween: 16
+        spawnObj: {fileID: 0}
+        objectName: SpikeShot
+        broadcastAttackOnSpawn: 0
+        cancelMortarWithSkill: 0
+        trackUntilPhaseEnd: 0
+        baseLifeTime: 0.45
+        useLevelDuration: 0
+        lifetimeBonusPerBullet: 0
+        childRangeBonusPerBullet: 0
+    - rid: 6191970745669649255
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 0
+        targetPhaseIndex: 0
+        delayTime: 0.1
+        useCastRecoveryDelay: 0
+    - rid: 6191970745669649256
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669649257
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 0
+        targetPhaseIndex: 0
+        delayTime: 1.1
+        useCastRecoveryDelay: 0

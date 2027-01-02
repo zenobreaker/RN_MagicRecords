@@ -1,0 +1,358 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a45f9791fc77e874c9cfd4fd8604a80c, type: 3}
+  m_Name: PilgrimAfterglow
+  m_EditorClassIdentifier: 
+  id: 7951
+  skillName: PilgrimAfterglow
+  skillDescription: 
+  keywords: []
+  element: 0
+  isDevelopmentLocked: 0
+  learnableLevel: 0
+  maxLevel: 1
+  skillUpgradeCost: 
+  skillImage: {fileID: 0}
+  leadingSkillList: 
+  levelDatas: []
+  range: 10
+  aimAngle: 0
+  aimDistance: 0
+  aimTiming: 0
+  manaCost: 0
+  recoveryTimeMultiplier: 1
+  isConcurrentSkill: 0
+  actionData:
+    subStateName: 
+    stateName: 
+    layerName: 
+    actionSpeed: 1
+    droneReactionType: 0
+    weaponActionName: 
+    SoundName: 
+    impulseDirection: {x: 0, y: 0, z: 0}
+    csp: {fileID: 0}
+    bCanMove: 0
+  phaseList:
+  - phaseName: Aim
+    isInstant: 0
+    modules:
+    - rid: 6191970745669649270
+    - rid: 6191970745669649271
+    - rid: 6191970745669649272
+    - rid: 6191970745669649274
+    - rid: 1000
+  - phaseName: Slash
+    isInstant: 0
+    modules:
+    - rid: 6191970745669649275
+    - rid: 6191970745669649276
+    - rid: 6191970745669649277
+    - rid: 6191970745669649278
+    - rid: 6191970745669649279
+    - rid: 6191970745669649280
+  - phaseName: Recovery
+    isInstant: 0
+    modules:
+    - rid: 6191970745669649281
+    - rid: 6191970745669649282
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        actionData:
+          subStateName: 
+          stateName: Skill01
+          layerName: 
+          actionSpeed: 1
+          droneReactionType: 0
+          weaponActionName: 
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          bCanMove: 0
+        restartFromBeginning: 0
+        useMovementAnimation: 0
+        syncFireInterval: 0
+        fireInterval: 0.1
+    - rid: 6191970745669649270
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669649271
+      type: {class: Module_SetTargetByPerception, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        isAutoTarget: 1
+        defaultDistance: 8
+    - rid: 6191970745669649272
+      type: {class: Module_LookAtTarget, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useBlackboardPos: 1
+        lookAtOwnerTarget: 0
+        turnSpeed: 0
+    - rid: 6191970745669649274
+      type: {class: Module_SpawnWarningSign, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useBlackboardPattern: 0
+        signType: 1
+        duration: 0.65
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 1
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules: []
+        radius: 1
+        rectSize: {x: 0.15, y: 0}
+        maxRectSize: {x: 0.15, y: 0.95}
+        fanRadius: 2
+        fanAngle: 90
+    - rid: 6191970745669649275
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669649276
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        soundName: sfx_mon_charge_action
+    - rid: 6191970745669649277
+      type: {class: Module_SetDamageData, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        DamageData:
+          damageType: 0
+          baseDamage: 10
+          statCoefficient: 0.45
+          bDownable: 0
+          bLauncher: 0
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          hitData:
+            Reaction: 3
+            DamageType: 0
+            Distance: 0
+            PushDistance: 1.5
+            StrongHitShake: 0
+            DisableHitShake: 0
+            BreakMultiplier: 1
+            HeightValue: 0
+            StopFrame: 0
+            HitImpactIndex: 0
+            HitSoundName: 
+            HitParticle: {fileID: 0}
+            HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+            HitParticleScaleOffset: {x: 1, y: 1, z: 1}
+          ignoreDefenseRate: 0
+    - rid: 6191970745669649278
+      type: {class: Module_HitDetection, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 9
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useEnemyMeleeSounds: 0
+        impactSoundName: sfx_mon_dull_hit_02
+        shape: 0
+        localCenter: {x: 0, y: 0.7, z: 0.7}
+        detectionDuration: 0
+        CheckInterval: 0.02
+        preventDuplicateHit: 1
+        targetLayer:
+          serializedVersion: 2
+          m_Bits: 264
+        detectImmediately: 1
+        radius: 0.95
+        localEnd: {x: 0, y: 0, z: 2}
+        capsuleRadius: 0.5
+        fanRadius: 3
+        fanAngle: 90
+    - rid: 6191970745669649279
+      type: {class: Module_SpawnWarningSign, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useBlackboardPattern: 0
+        signType: 1
+        duration: 1
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 0
+        waitForSignBeforeSkillEnd: 1
+        onSignEndModules:
+        - rid: 6191970745669649283
+        radius: 1
+        rectSize: {x: 0.15, y: 0}
+        maxRectSize: {x: 0.15, y: 0.95}
+        fanRadius: 2
+        fanAngle: 90
+    - rid: 6191970745669649280
+      type: {class: Module_Dash, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        distance: 8
+        duration: 0.22
+        useTargetPosition: 0
+        directionType: 2
+        backwardWhenNoInput: 1
+        speedCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        advancePhaseOnFinish: 1
+        bIsMoveOverTime: 1
+        bIsGhostMode: 1
+    - rid: 6191970745669649281
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669649282
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 0
+        targetPhaseIndex: 0
+        delayTime: 1.2
+        useCastRecoveryDelay: 0
+    - rid: 6191970745669649283
+      type: {class: Module_AreaStrike, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        shape: 1
+        radius: 3
+        fanAngle: 180
+        rectSize: {x: 1.5, y: 9.5}
+        damageData:
+          damageType: 0
+          baseDamage: 8
+          statCoefficient: 0.35
+          bDownable: 0
+          bLauncher: 0
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          hitData:
+            Reaction: 2
+            DamageType: 0
+            Distance: 0
+            PushDistance: 0.6
+            StrongHitShake: 0
+            DisableHitShake: 0
+            BreakMultiplier: 1
+            HeightValue: 0
+            StopFrame: 0
+            HitImpactIndex: 0
+            HitSoundName: 
+            HitParticle: {fileID: 0}
+            HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+            HitParticleScaleOffset: {x: 1, y: 1, z: 1}
+          ignoreDefenseRate: 0
+        soundName: Ice_Spell_02
+        effectTag: 

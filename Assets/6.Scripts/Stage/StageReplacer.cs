@@ -4,6 +4,7 @@ using UnityEngine;
 public class StageReplacer
 {
     private int currentChapter; // 스테이지 ID를 뽑기 위한 챕터 기억용
+    private string currentTheme = string.Empty; // 같은 챕터 안에서 이번 탐사에 뽑힌 지역
     private NodeReplacer nodeReplacer;
     private Dictionary<int, MapNodeInfo> nodeInfoDict = new(); // key : node id value : stage
     private ExploreChapterNodeSettings nodeSettings = new();
@@ -34,11 +35,14 @@ public class StageReplacer
         nodeReplacer = new NodeReplacer();
     }
 
+    /// <summary>뽑힌 지역의 전투와 보스만으로 지도를 만듭니다. 지역이 비어 있으면 챕터 전체에서 고릅니다.</summary>
     public void StartChapter(int chapter,
+        string theme,
         float width = 0.0f,
         float height = 0.0f)
     {
         currentChapter = chapter;
+        currentTheme = theme;
         nodeSettings = ResolveNodeSettings(chapter);
         cheatUnlockedBoss = null;
         nodeReplacer ??= new NodeReplacer();
@@ -249,7 +253,7 @@ public class StageReplacer
                     info.type = StageType.Boss_Combat;
                     StageInfo bossStage
                         = DataBaseManager.Instance.
-                        SafeInvoke(v => v.GetRandomBossStageInfo(currentChapter));
+                        SafeInvoke(v => v.GetRandomBossStageInfo(currentChapter, currentTheme));
                     if (bossStage == null)
                     {
                         continue;
@@ -443,15 +447,15 @@ public class StageReplacer
     {
         DataBaseManager dataBase = DataBaseManager.Instance;
 
-        // 엘리트 스테이지가 지정되지 않았으면 기존처럼 챕터 전투 스테이지 전체에서 선택한다.
+        // 엘리트 스테이지가 지정되지 않았으면 지역 전투 스테이지 전체에서 선택한다.
         if (nodeSettings.HasEliteStages == false)
         {
-            return dataBase.GetRandomStageID(currentChapter);
+            return PickThemeStageId();
         }
 
         if (isElite)
         {
-            int eliteStageId = dataBase.GetRandomStageID(currentChapter, nodeSettings.IsEliteStage);
+            int eliteStageId = dataBase.GetRandomStageID(currentChapter, IsThemeEliteStage);
             if (eliteStageId >= 0)
             {
                 return eliteStageId;
@@ -465,12 +469,33 @@ public class StageReplacer
             return normalStageId;
         }
 
-        return dataBase.GetRandomStageID(currentChapter);
+        return PickThemeStageId();
     }
 
-    /// <summary>엘리트로 지정되지 않은 일반 전투 스테이지인지 확인합니다.</summary>
+    /// <summary>이번 지역의 전투 스테이지를 고르고, 하나도 없으면 챕터 전체에서 고릅니다.</summary>
+    private int PickThemeStageId()
+    {
+        DataBaseManager dataBase = DataBaseManager.Instance;
+        int stageId = dataBase.GetRandomStageID(currentChapter, IsThemeStage);
+        return stageId >= 0 ? stageId : dataBase.GetRandomStageID(currentChapter);
+    }
+
+    /// <summary>엘리트로 지정되지 않은 이번 지역의 일반 전투 스테이지인지 확인합니다.</summary>
     private bool IsNormalCombatStage(int stageId)
     {
-        return nodeSettings.IsEliteStage(stageId) == false;
+        return IsThemeStage(stageId) && nodeSettings.IsEliteStage(stageId) == false;
+    }
+
+    /// <summary>이번 지역의 엘리트 스테이지인지 확인합니다.</summary>
+    private bool IsThemeEliteStage(int stageId)
+    {
+        return IsThemeStage(stageId) && nodeSettings.IsEliteStage(stageId);
+    }
+
+    /// <summary>스테이지가 이번에 뽑힌 지역에 속하는지 확인합니다.</summary>
+    private bool IsThemeStage(int stageId)
+    {
+        return string.IsNullOrEmpty(currentTheme) ||
+            DataBaseManager.Instance.GetStageInfo(stageId)?.theme == currentTheme;
     }
 }

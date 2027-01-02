@@ -275,5 +275,13 @@ MonoBehaviour:
     prefab: {fileID: 9131906113477983004, guid: b2ade9b13cb9dc2478829fdf21e75274, type: 3}
     size: 24
     parentTransform: {fileID: 0}
+  - tag: GlassShatter
+    prefab: {fileID: 4501794140801441927, guid: 325482e2a33779840b19bd29d2c650d8, type: 3}
+    size: 12
+    parentTransform: {fileID: 0}
+  - tag: GlassDebris
+    prefab: {fileID: 9131906113477983004, guid: ec65e3757a1673244972027378367eaa, type: 3}
+    size: 16
+    parentTransform: {fileID: 0}
   prewarmBatchSize: 24
   prewarmFrameBudgetMs: 4

@@ -18,7 +18,12 @@ public sealed class GroundZone : MonoBehaviour
     [SerializeField, Tooltip("장판을 만든 몬스터가 쓰러지면 함께 사라집니다.")]
     private bool endWithOwner;
     [SerializeField, Min(0.05f)] private float fadeTime = 0.6f;
+    [SerializeField, Min(0f), Tooltip("밟고 있는 플레이어에게 주기마다 주는 피해입니다. 0이면 피해가 없습니다.")]
+    private float tickDamage;
+    [SerializeField, Min(0.1f)] private float tickInterval = 0.5f;
 
+    // 여러 장판이 겹친 자리에서도 피해는 한 주기에 한 번만 들어갑니다.
+    private static float nextTickTime;
     private readonly Collider[] hits = new Collider[8];
     private Character owner;
     private StateComponent ownerState;
@@ -148,8 +153,29 @@ public sealed class GroundZone : MonoBehaviour
             if (offset.magnitude <= Radius)
             {
                 movement.ApplyGroundEffect(GetPull(player.transform.position), speedRatio, slideAcceleration);
+                ApplyTickDamage(player);
             }
         }
+    }
+
+    private void ApplyTickDamage(Player player)
+    {
+        // 플레이를 다시 시작해 시간이 되감겼으면 이전 기록을 무시합니다.
+        bool isWaiting = Time.time < nextTickTime && nextTickTime - Time.time <= tickInterval;
+        if (tickDamage <= 0f || owner == null || isWaiting)
+        {
+            return;
+        }
+
+        nextTickTime = Time.time + tickInterval;
+        var damageEvent = new DamageEvent(tickDamage, false, false, new HitData
+        {
+            DisableHitShake = true,
+        })
+        {
+            IsStatusEffectDamage = true,
+        };
+        CombatHelper.ApplyDamage(owner, damageEvent, player.gameObject, player.transform.position);
     }
 
     private Vector3 GetPull(Vector3 position)

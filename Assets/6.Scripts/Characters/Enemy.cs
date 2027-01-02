@@ -54,6 +54,8 @@ public class Enemy
 
     private LaunchComponent launch;
 
+    private BurrowComponent burrow;
+
     protected SkillComponent skill;
     protected WeaponComponent weapon;
 
@@ -83,6 +85,7 @@ public class Enemy
         }
 
         launch = GetComponent<LaunchComponent>();
+        burrow = GetComponent<BurrowComponent>();
         skill = GetComponent<SkillComponent>();
         weapon = GetComponent<WeaponComponent>();
 
@@ -177,6 +180,15 @@ public class Enemy
             skill.EndJudgeAttack(e);
         }
     }
+
+    /// <summary>모래 아래에 숨은 동안에는 어떤 피해도 받지 않습니다.</summary>
+    protected override bool CanReceiveDamage(DamageEvent damageEvent)
+    {
+        return IsBurrowed == false;
+    }
+
+    /// <summary>잠복 중인 적은 조준 보정 대상에서도 제외합니다.</summary>
+    public bool IsBurrowed => burrow.SafeInvoke(value => value.IsBurrowed);
 
     protected override void OnDamageDeath()
     {
