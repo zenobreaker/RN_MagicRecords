@@ -1,0 +1,193 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a45f9791fc77e874c9cfd4fd8604a80c, type: 3}
+  m_Name: HeliosWhiteNight
+  m_EditorClassIdentifier: 
+  id: 7961
+  skillName: HeliosWhiteNight
+  skillDescription: 
+  keywords: []
+  element: 0
+  isDevelopmentLocked: 0
+  learnableLevel: 0
+  maxLevel: 1
+  skillUpgradeCost: 
+  skillImage: {fileID: 0}
+  leadingSkillList: 
+  levelDatas: []
+  range: 45
+  aimAngle: 0
+  aimDistance: 0
+  aimTiming: 0
+  manaCost: 0
+  recoveryTimeMultiplier: 1
+  isConcurrentSkill: 0
+  actionData:
+    subStateName: 
+    stateName: 
+    layerName: 
+    actionSpeed: 1
+    droneReactionType: 0
+    weaponActionName: 
+    SoundName: 
+    impulseDirection: {x: 0, y: 0, z: 0}
+    csp: {fileID: 0}
+    bCanMove: 0
+  phaseList:
+  - phaseName: Charge
+    isInstant: 0
+    modules:
+    - rid: 6191970745669649473
+    - rid: 6191970745669649474
+    - rid: 6191970745669649475
+    - rid: 6191970745669649476
+    - rid: 6191970745669649477
+  - phaseName: Recovery
+    isInstant: 0
+    modules:
+    - rid: 6191970745669649478
+    - rid: 6191970745669649479
+  references:
+    version: 2
+    RefIds:
+    - rid: 6191970745669649473
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669649474
+      type: {class: Module_PlayAnimation, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        actionData:
+          subStateName: 
+          stateName: Skill04
+          layerName: 
+          actionSpeed: 1
+          droneReactionType: 0
+          weaponActionName: 
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          bCanMove: 0
+        restartFromBeginning: 0
+        useMovementAnimation: 0
+        syncFireInterval: 0
+        fireInterval: 0.1
+    - rid: 6191970745669649475
+      type: {class: Module_Sound, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        soundName: Laser_Charging
+    - rid: 6191970745669649476
+      type: {class: Module_SpawnWarningSign, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        useBlackboardPattern: 0
+        signType: 0
+        duration: 5
+        isSetTargetPos: 0
+        fillMode: 0
+        spawnPattern: 0
+        fallbackSpawnCount: 1
+        fallbackAngleBetween: 0
+        startAngleOffset: 0
+        endPhaseOnFinish: 0
+        waitForSignBeforeSkillEnd: 0
+        onSignEndModules: []
+        radius: 25
+        rectSize: {x: 1, y: 1}
+        maxRectSize: {x: 1, y: 1}
+        fanRadius: 2
+        fanAngle: 90
+    - rid: 6191970745669649477
+      type: {class: Module_WhiteNight, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        chargeTime: 5
+        damageData:
+          damageType: 0
+          baseDamage: 20
+          statCoefficient: 1.1
+          bDownable: 0
+          bLauncher: 0
+          SoundName: 
+          impulseDirection: {x: 0, y: 0, z: 0}
+          csp: {fileID: 0}
+          hitData:
+            Reaction: 2
+            DamageType: 0
+            Distance: 0
+            PushDistance: 1.2
+            StrongHitShake: 0
+            DisableHitShake: 0
+            BreakMultiplier: 1
+            HeightValue: 0
+            StopFrame: 0
+            HitImpactIndex: 0
+            HitSoundName: 
+            HitParticle: {fileID: 0}
+            HitParticlePositionOffset: {x: 0, y: 0, z: 0}
+            HitParticleScaleOffset: {x: 1, y: 1, z: 1}
+          ignoreDefenseRate: 0
+        lineKeys:
+        - mon_helios_alert_1
+        - mon_helios_alert_2
+        soundName: Explode_02
+        effectTag: SolarBurst
+    - rid: 6191970745669649478
+      type: {class: Module_MovementControl, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        controlType: 0
+        speedMultiplier: 0.5
+        unlockOnPhaseExit: 1
+        useChargeMovementOverride: 0
+    - rid: 6191970745669649479
+      type: {class: Module_PhaseTransition, ns: , asm: Assembly-CSharp}
+      data:
+        triggerTime: 0
+        triggerDelay: 0
+        movementRepeatInterval: 0.1
+        executeOncePerPhase: 0
+        useFireIntervalMultiplier: 0
+        transitionType: 0
+        targetPhaseIndex: 0
+        delayTime: 2.2
+        useCastRecoveryDelay: 0

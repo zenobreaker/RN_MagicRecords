@@ -41,6 +41,21 @@ public partial class StateComponent
     private SO_HUDHandler breakHud;
 
     public bool IsBroken => breakEffect != null;
+
+    /// <summary>직접 타격으로 채우는 게이지의 배율입니다. 보스 패턴이 끝나면 1로 되돌립니다.</summary>
+    public float BreakGainMultiplier
+    {
+        get;
+        set;
+    } = 1f;
+
+    /// <summary>다음 브레이크의 무력화 시간에 더하는 값(초)입니다. 보스 패턴이 끝나면 0으로 되돌립니다.</summary>
+    public float BreakDurationBonus
+    {
+        get;
+        set;
+    }
+
     /// <summary>브레이크가 시작될 때 무력화 시간(초)을 전달합니다.</summary>
     public event System.Action<float> OnBroken;
 
@@ -73,7 +88,25 @@ public partial class StateComponent
         float required = RequiredBreakGauge;
         float hitPower = Mathf.Min(CalculateBreakPower(damageEvent, attackerStatus), required * maximumHitBreakRatio);
         // 공격력이 오를수록 처치만 빨라져 브레이크 전에 쓰러지지 않도록, 깎은 체력 비율과 비교해 큰 쪽을 채웁니다.
-        breakGauge += Mathf.Max(hitPower, CalculateHealthBreakPower(damageEvent, healthDamage));
+        return AddBreakGauge(
+            Mathf.Max(hitPower, CalculateHealthBreakPower(damageEvent, healthDamage)) * BreakGainMultiplier, attacker);
+    }
+
+    /// <summary>필요 게이지의 일정 비율을 채웁니다. 보스의 부속 장치를 부쉈을 때 사용합니다.</summary>
+    public bool AddBreakRatio(float ratio, GameObject attacker)
+    {
+        if (ratio <= 0f || breakGaugeMax <= 0f || DeadMode || IsBroken || isActiveAndEnabled == false)
+        {
+            return false;
+        }
+
+        return AddBreakGauge(RequiredBreakGauge * ratio, attacker);
+    }
+
+    private bool AddBreakGauge(float amount, GameObject attacker)
+    {
+        float required = RequiredBreakGauge;
+        breakGauge += amount;
         breakDecayDelayRemaining = breakDecayDelay;
         if (breakGauge < required || TryGetComponent<EffectComponent>(out var effects) == false)
         {
@@ -83,7 +116,7 @@ public partial class StateComponent
 
         breakGauge = 0f;
         breakCount++;
-        float duration = IsBossGrade() ? bossBreakDuration : eliteBreakDuration;
+        float duration = (IsBossGrade() ? bossBreakDuration : eliteBreakDuration) + Mathf.Max(0f, BreakDurationBonus);
         breakEffect = new BreakEffect(duration, breakDamageBonus);
         breakEffect.OnRemovedUI += OnBreakEnded;
         effects.ApplyEffect(breakEffect, gameObject, attacker);
@@ -192,6 +225,8 @@ public partial class StateComponent
         breakGauge = 0f;
         breakDecayDelayRemaining = 0f;
         breakCount = 0;
+        BreakGainMultiplier = 1f;
+        BreakDurationBonus = 0f;
         // 보스 체력바는 캐릭터별로 재사용되므로 비워 둡니다. 엘리트의 머리 위 게이지는 다음 등장 때 숨깁니다.
         if (IsBossGrade())
         {

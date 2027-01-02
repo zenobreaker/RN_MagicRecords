@@ -100,6 +100,17 @@ public class SO_ChapterData : ScriptableObject
         return null;
     }
 
+    /// <summary>보스 전용 맵을 반환합니다. 따로 지정하지 않은 테마는 일반 맵에서 무작위로 고릅니다.</summary>
+    public GameObject GetThemeBossObj(string themeName)
+    {
+        if (themeDict.TryGetValue(themeName, out var theme) && theme.BossRoomPrefab != null)
+        {
+            return theme.BossRoomPrefab;
+        }
+
+        return GetTargetThemeRandObj(themeName);
+    }
+
     public GameObject GetTargetThemeRandObj(string themeName)
     {
         if (themeDict.ContainsKey(themeName))

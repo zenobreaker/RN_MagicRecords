@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,6 +19,9 @@ public sealed class GlassCrystal : MonoBehaviour, IDamagable, ITeamAgent
     [SerializeField, Min(0f)] private float burstDamage = 40f;
     [SerializeField] private string effectTag = "GlassShatter";
     [SerializeField] private string soundName = "Ice_Crack";
+
+    /// <summary>플레이어가 부순 직후 한 번 호출합니다. 코드로 끈 경우에는 호출하지 않습니다.</summary>
+    public event Action<GlassCrystal> OnShattered;
 
     private float remaining;
     private GenenricTeamId teamId = new GenenricTeamId(EnemyTeamId);
@@ -69,5 +73,6 @@ public sealed class GlassCrystal : MonoBehaviour, IDamagable, ITeamAgent
         ObjectPooler.SpawnFromPool(effectTag, center + Vector3.up * 0.8f);
         SoundManager.Instance.SafeInvoke(sound => sound.PlaySFX(soundName));
         GlassShardBurstComponent.DamageNearby(player, center, burstRadius, burstDamage, 0, null);
+        OnShattered?.Invoke(this);
     }
 }

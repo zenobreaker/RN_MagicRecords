@@ -72,6 +72,11 @@ public sealed class RoomMaker
 
         if (stageInfo.mapIndex < 0)
         {
+            if (stageInfo.type == StageType.Boss_Combat)
+            {
+                return DataBaseManager.Instance.SafeInvoke(v => v.GetThemeBossObj(stageInfo.theme));
+            }
+
             return DataBaseManager.Instance.SafeInvoke(
         v => v.GetRandThemeObj(stageInfo.theme));
         }

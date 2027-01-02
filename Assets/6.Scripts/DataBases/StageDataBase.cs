@@ -322,6 +322,11 @@ public sealed class StageDataBase : DataBase
         return chapterData.GetTargetThemeObj(themeName, idx);
     }
 
+    public GameObject GetThemeBossObj(string themeName)
+    {
+        return chapterData.SafeInvoke(data => data.GetThemeBossObj(themeName));
+    }
+
     public GameObject GetRandomThemeObj(string themeName)
     {
         if (chapterData == null)

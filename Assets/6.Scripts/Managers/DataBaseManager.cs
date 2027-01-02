@@ -74,6 +74,10 @@ public class DataBaseManager : Singleton<DataBaseManager>
     {
         return stageDataBase.SafeInvoke(v => v.GetTargetThemeObj(themeName, idx));
     }
+    public GameObject GetThemeBossObj(string themeName)
+    {
+        return stageDataBase.SafeInvoke(v => v.GetThemeBossObj(themeName));
+    }
     public GameObject GetRandThemeObj(string themeName)
     {
         return stageDataBase.SafeInvoke(v => v.GetRandomThemeObj(themeName));

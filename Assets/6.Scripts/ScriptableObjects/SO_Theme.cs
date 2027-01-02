@@ -9,6 +9,10 @@ public class SO_Theme : ScriptableObject
 
     [Header("이 테마에서 나올 수 있는 맵 구조들")]
     [SerializeField] private List<GameObject> possibleRoomPrefabs;
+    [Tooltip("보스전에서만 사용하는 맵입니다. 비워 두면 위 목록에서 무작위로 고릅니다.")]
+    [SerializeField] private GameObject bossRoomPrefab;
+
+    public GameObject BossRoomPrefab => bossRoomPrefab;
 
     public string GetThemeName
     {

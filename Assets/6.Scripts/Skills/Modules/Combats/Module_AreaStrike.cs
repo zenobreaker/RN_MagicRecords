@@ -14,6 +14,8 @@ public sealed class Module_AreaStrike : SkillModule
     [Range(0f, 360f)] public float fanAngle = 180f;
     [Tooltip("직사각형의 폭과 길이입니다.")]
     public Vector2 rectSize = new Vector2(1.5f, 8f);
+    [Tooltip("켜면 직사각형의 시작점이 아니라 중심을 예고 위치로 봅니다.")]
+    public bool rectFromCenter;
     public DamageData damageData = new();
     public string soundName = "sfx_mon_bodyslam_hit";
     [Tooltip("공격한 자리에 재생할 풀 이펙트입니다. 비워 두면 재생하지 않습니다.")]
@@ -62,8 +64,9 @@ public sealed class Module_AreaStrike : SkillModule
         switch (shape)
         {
             case WarningSignType.Rectangle:
+                float depth = rectFromCenter ? local.z + rectSize.y * 0.5f : local.z;
                 return Mathf.Abs(local.x) <= rectSize.x * 0.5f + TargetRadius &&
-                    local.z >= -TargetRadius && local.z <= rectSize.y + TargetRadius;
+                    depth >= -TargetRadius && depth <= rectSize.y + TargetRadius;
             case WarningSignType.Fan:
                 return local.magnitude <= radius + TargetRadius &&
                     Vector3.Angle(Vector3.forward, local) <= fanAngle * 0.5f;

@@ -283,5 +283,21 @@ MonoBehaviour:
     prefab: {fileID: 9131906113477983004, guid: ec65e3757a1673244972027378367eaa, type: 3}
     size: 16
     parentTransform: {fileID: 0}
+  - tag: SolarFall
+    prefab: {fileID: 6992834505921645769, guid: fcab862f5d0bc994299f083925373501, type: 3}
+    size: 8
+    parentTransform: {fileID: 0}
+  - tag: SolarBurst
+    prefab: {fileID: 3309956405123049978, guid: 27cd7bfdf275c714db806614c505089f, type: 3}
+    size: 2
+    parentTransform: {fileID: 0}
+  - tag: SolarBurn
+    prefab: {fileID: 7597428462909676843, guid: 1ea8cac69eaf9ce4bba1c67f8b10d6e6, type: 3}
+    size: 26
+    parentTransform: {fileID: 0}
+  - tag: PhotonOrb
+    prefab: {fileID: 2611960551036223264, guid: 12ce1be46ca8ec448b6381d32c160bc3, type: 3}
+    size: 24
+    parentTransform: {fileID: 0}
   prewarmBatchSize: 24
   prewarmFrameBudgetMs: 4
